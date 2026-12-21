@@ -195,14 +195,24 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
   /* com largura e altura anotadas, a imagem encolhe na proporção certa para caber na coluna */
   height: auto;
 }
+/* imagem com legenda (figures.ts): solta do texto, centralizada, com a legenda colada embaixo */
 .post-body figure {
-  margin: 2em 0;
+  margin: 2.4em 0;
+  text-align: center;
+}
+.post-body figure img {
+  margin: 0 auto;
+}
+.post-body h2 + figure {
+  margin-top: 0.4em;
 }
 .post-body figcaption {
-  font-family: var(--mono);
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--muted);
-  margin-top: 6px;
+  margin: 10px auto 0;
+  max-width: 34em;
+  text-wrap: balance;
 }
 .post-body :not(pre) > code {
   font-family: var(--mono);

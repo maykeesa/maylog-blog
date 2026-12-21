@@ -11,6 +11,7 @@ import { writeStatic404 } from './static404'
 import { codeTitle } from './codeTitle'
 import { containerLabels } from './containerLabels'
 import { imageDimensions } from './imageSize'
+import { figures } from './figures'
 
 const site = readContent()
 
@@ -92,6 +93,7 @@ export default defineConfig({
       md.use(codeTitle)
       md.use(containerLabels)
       md.use(imageDimensions, process.cwd())
+      md.use(figures)
     }
   },
   /* mapa do site para buscadores (usa o domínio do conteudo.yml) */
