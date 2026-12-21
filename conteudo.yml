@@ -100,6 +100,11 @@ redes:
     usuario_en: what I play most
     url: https://stats.fm/user/maykeesa
 
+  - assunto: livros
+    nome: skoob
+    usuario: /maykeesa
+    url: https://skoob.com.br/profile/8156454-maykeesa
+
   - assunto: filmes
     nome: letterboxd
     usuario: /MaykeESA

@@ -365,5 +365,5 @@ export const CENAS_EN: Record<string, string> = {
   coqueiros: 'palm trees', galaxia: 'galaxy'
 }
 export const ASSUNTOS_EN: Record<string, string> = {
-  código: 'code', trabalho: 'work', fotos: 'photos', jogos: 'games', música: 'music', filmes: 'film', anime: 'anime'
+  código: 'code', trabalho: 'work', fotos: 'photos', jogos: 'games', música: 'music', livros: 'books', filmes: 'film', anime: 'anime'
 }

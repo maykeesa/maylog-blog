@@ -6,12 +6,15 @@ import VisitCounter from './VisitCounter.vue'
 
 defineProps<{ footline?: string }>()
 const { t, lang, assunto, href } = useI18n()
+/* colunas da grade das redes: 4 ou 3, a que fecha as linhas sem sobra (8 → 4×2, 9 → 3×3) */
+const n = site.redes.length
+const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4
 </script>
 
 <template>
   <footer class="foot">
     <Section id="redes" :label="t('foot.findMe')" :side="`${site.redes.length} ${t('foot.networks')}`">
-      <div class="sgrid">
+      <div class="sgrid" :style="{ '--cols': cols }">
         <a v-for="r in site.redes" :key="r.url" :href="r.url" rel="me noopener" target="_blank">
           <span class="cat">{{ assunto(r.assunto) }}</span>
           <b>{{ r.nome }}</b>
@@ -52,7 +55,7 @@ const { t, lang, assunto, href } = useI18n()
 }
 .sgrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
 }
@@ -103,6 +106,10 @@ const { t, lang, assunto, href } = useI18n()
 @media (max-width: 560px) {
   .sgrid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  /* no celular, com número ímpar de redes, a última ocupa a linha inteira */
+  .sgrid a:last-child:nth-child(odd) {
+    grid-column: span 2;
   }
 }
 .footline {
