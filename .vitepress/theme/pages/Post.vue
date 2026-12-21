@@ -121,17 +121,25 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
   color: var(--muted);
   margin-top: 6px;
 }
+/* título de seção: grande, em serifa como o título do post, com o "##" pequeno à frente */
 .post-body h2 {
-  font-family: var(--mono);
-  font-size: 15px;
-  font-weight: 700;
-  margin: 40px 0 8px;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 2.4em 0 0.7em;
+  text-wrap: balance;
   scroll-margin-top: 84px;
 }
 .post-body h2::before {
   content: '## ';
-  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.55em;
   font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  vertical-align: 0.25em;
 }
 .post-body h3 {
   font-family: var(--mono);
@@ -397,6 +405,9 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
 @media (max-width: 560px) {
   .post h1 {
     font-size: 30px;
+  }
+  .post-body h2 {
+    font-size: 23px;
   }
 }
 </style>
