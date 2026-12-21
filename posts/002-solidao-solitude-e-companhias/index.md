@@ -27,4 +27,4 @@ Estive sozinho na maioria do tempo, assim como estou no momento. Fiz muitas cois
 
 *“O Monge à Beira-Mar” de Caspar David Friedrich (1808–1810)*
 
-Já é domingo às 21:47 do dia 20 de dezembro de 2026. Estou mais tranquilo e estou cada vez mais nu, ao mesmo tempo o passar dos dias não descarregados de alguma forma forma e prega mais peças em nós. Escrevam.
+Já é domingo às 21:47 do dia 20 de dezembro de 2026. Estou mais tranquilo e estou cada vez mais nu, ao mesmo tempo o passar dos dias não descarregados de alguma forma formam e pregam mais peças em nós. Escrevam.
