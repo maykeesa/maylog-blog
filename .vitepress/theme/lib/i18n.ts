@@ -357,7 +357,7 @@ export const DICT: Record<Lang, Record<Key, string>> = { pt, en }
 export type I18nKey = Key
 
 /* nomes de temas, cenas e assuntos em inglês (o resto fica como está) */
-export const TEMAS_EN: Record<string, string> = { ensaio: 'essay', técnica: 'tech', tecnica: 'tech', notas: 'notes', cinema: 'film' }
+export const TEMAS_EN: Record<string, string> = { ensaio: 'essay', técnica: 'tech', tecnica: 'tech', notas: 'notes', cinema: 'film', crônica: 'chronicle', cronica: 'chronicle' }
 export const CENAS_EN: Record<string, string> = {
   mar: 'sea', lua: 'moon', cidade: 'city', serra: 'ridge', ondas: 'waves', planeta: 'planet',
   deserto: 'desert', floresta: 'forest', chuva: 'rain', neve: 'snow', farol: 'lighthouse', aurora: 'aurora',
