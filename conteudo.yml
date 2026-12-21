@@ -26,16 +26,16 @@ site:
 
 # Bloco "agora" da página inicial
 agora:
-  atualizado: "2026-11-14" # aparece no canto da barra (dia.mês)
+  atualizado: "2026-12-20" # aparece no canto da barra (dia.mês)
   itens:
     - rotulo: lendo
       rotulo_en: reading
-      valor: Sozinho ao Redor do Mundo, de Joshua Slocum
-      valor_en: Sailing Alone Around the World, by Joshua Slocum
+      valor: O Estrangeiro, de Albert Camus
+      valor_en: The Stranger, by Albert Camus
 
     - rotulo: ouvindo
       rotulo_en: listening
-      valor: Belchior
+      valor: Black Sabbath
 
     - rotulo: aprendendo
       rotulo_en: learning
