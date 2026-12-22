@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import type { Plugin } from 'vite'
 import { atkinson, bestCrop, bestDither } from './autoDither'
 import { coverOf } from './postCover'
+import { readPost, type Contraste, type PostFields } from './readPost'
 
 /*
   Converte o banner de cada post (ou, sem banner, a primeira imagem do texto) em uma imagem pontilhada de 1 bit (PNG com fundo transparente),
@@ -22,18 +23,7 @@ import { coverOf } from './postCover'
 
 export const BANNER_W = 340
 export const BANNER_H = 190
-const CONTRASTE: Record<string, number> = { baixo: 1.0, normal: 1.3, alto: 1.7 }
-
-function frontmatter(md: string): Record<string, string> {
-  const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  const out: Record<string, string> = {}
-  if (!m) return out
-  for (const line of m[1].split(/\r?\n/)) {
-    const kv = line.match(/^([a-zA-Z_]+):\s*(.*)$/)
-    if (kv) out[kv[1]] = kv[2].trim().replace(/^['"]|['"]$/g, '')
-  }
-  return out
-}
+const CONTRASTE: Record<Contraste, number> = { baixo: 1.0, normal: 1.3, alto: 1.7 }
 
 export function ditherOutput(file: string) {
   return file.replace(/\.[^.]+$/, '.dither.png')
@@ -56,10 +46,10 @@ async function savePng(bits: Uint8Array, w: number, h: number, out: string) {
   Cenas: mantêm o formato da imagem, só reduzidas para a largura pedida. Fotos coloridas ganham
   escala de tons esticada e contraste; as que já vêm em tons de cinza são pontilhadas como estão.
 */
-async function convertScene(src: string, out: string, contraste: string, width: number) {
+async function convertScene(src: string, out: string, contraste: Contraste, width: number) {
   const meta = await sharp(src).metadata()
   const faithful = meta.space === 'b-w' || (meta.channels as number) === 1
-  const a = CONTRASTE[contraste] ?? CONTRASTE.normal
+  const a = CONTRASTE[contraste]
   let img = sharp(src).rotate().resize({ width }).grayscale()
   if (!faithful) img = img.normalise().linear(a, -(128 * (a - 1)))
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true })
@@ -68,19 +58,11 @@ async function convertScene(src: string, out: string, contraste: string, width: 
   await savePng(atkinson(gray, info.width, info.height), info.width, info.height, out)
 }
 
-const FOCO: Record<string, number> = { topo: 0, esquerda: 0, centro: 0.5, base: 1, direita: 1 }
-function focoOf(v?: string): number | undefined {
-  if (!v) return undefined
-  if (v in FOCO) return FOCO[v]
-  const n = parseFloat(v)
-  return Number.isFinite(n) ? n / 100 : undefined
-}
-
 /* imagem de um post (340×190): a versão pontilhada e a foto real, no mesmo corte */
-async function convertCover(src: string, out: string, preview: string, fm: Record<string, string>) {
+async function convertCover(src: string, out: string, preview: string, campos: PostFields) {
   const photo = await sharp(src).rotate().resize(1400, 1400, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
-  const box = await bestCrop(photo, BANNER_W / BANNER_H, focoOf(fm.foco))
-  const { bits } = await bestDither(photo, box, BANNER_W, BANNER_H, CONTRASTE[fm.contraste])
+  const box = await bestCrop(photo, BANNER_W / BANNER_H, campos.foco)
+  const { bits } = await bestDither(photo, box, BANNER_W, BANNER_H, campos.contraste && CONTRASTE[campos.contraste])
   await savePng(bits, BANNER_W, BANNER_H, out)
   await sharp(photo).extract(box).resize(BANNER_W * 3, BANNER_H * 3, { fit: 'fill' }).webp({ quality: 80 }).toFile(preview)
 }
@@ -101,7 +83,7 @@ function imagesIn(dir: string): string[] {
   Cenas pontilhadas: cenas/home/ e cenas/404/ (340 de largura, como estão),
   e a foto da página sobre em cenas/sobre/ (160 de largura, o tamanho do retrato, com contraste alto).
 */
-function sceneOptions(rel: string): { width: number; contraste: string } {
+function sceneOptions(rel: string): { width: number; contraste: Contraste } {
   if (rel.startsWith('sobre/')) return { width: 160, contraste: 'alto' }
   return { width: BANNER_W, contraste: 'normal' }
 }
@@ -127,9 +109,13 @@ export async function ditherAll(root: string, log = (m: string) => console.log(m
   for (const dir of fs.readdirSync(postsDir)) {
     const md = path.join(postsDir, dir, 'index.md')
     if (!fs.existsSync(md)) continue
-    const text = fs.readFileSync(md, 'utf8')
-    const fm = frontmatter(text)
-    const cover = coverOf(path.join(postsDir, dir), text, fm.banner)
+    let post
+    try {
+      post = readPost(md)
+    } catch {
+      continue /* topo ilegível: o checkPosts.ts já diz qual é o post e o motivo */
+    }
+    const cover = coverOf(path.join(postsDir, dir), post.content, post.campos.banner)
     if (!cover) continue
     const src = path.join(postsDir, dir, cover)
     if (!fs.existsSync(src)) {
@@ -140,7 +126,7 @@ export async function ditherAll(root: string, log = (m: string) => console.log(m
     const preview = previewOutput(src)
     if (Math.min(mtime(out), mtime(preview)) >= Math.max(mtime(src), mtime(md))) continue
     try {
-      await convertCover(src, out, preview, fm)
+      await convertCover(src, out, preview, post.campos)
       log(`[maylog] imagem pontilhada: posts/${dir}/${path.basename(out)}`)
     } catch (e) {
       log(`[maylog] não deu para converter posts/${dir}/${cover}: ${(e as Error).message}`)

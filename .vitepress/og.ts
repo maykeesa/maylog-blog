@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import sharp from 'sharp'
 import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
 import { readContent } from './readContent'
 import { ditherOutput, previewOutput } from './banners'
 import { coverOf } from './postCover'
+import { readPost, type ParsedPost } from './readPost'
 import { feedLinks } from './feed'
 
 const site = readContent()
@@ -32,23 +32,25 @@ interface Meta {
 
 const root = process.cwd()
 const postsDir = path.join(root, 'posts')
-type Parsed = { data: Record<string, unknown>; content: string }
-const cache = new Map<string, Parsed>()
+const cache = new Map<string, ParsedPost>()
 
-function read(file: string): Parsed {
-  if (!cache.has(file)) cache.set(file, fs.existsSync(file) ? matter(fs.readFileSync(file, 'utf8')) : { data: {}, content: '' })
-  return cache.get(file)!
+function read(file: string): ParsedPost | undefined {
+  const known = cache.get(file)
+  if (known || !fs.existsSync(file)) return known
+  const post = readPost(file)
+  cache.set(file, post)
+  return post
 }
 
 function meta(folder: string, lang: 'pt' | 'en'): Meta {
-  const { data: pt, content } = read(path.join(postsDir, folder, 'index.md'))
-  const en = lang === 'en' ? read(path.join(postsDir, folder, 'index.en.md')).data : {}
-  const pick = (k: string) => String((en[k] as string) ?? (pt[k] as string) ?? '')
+  const pt = read(path.join(postsDir, folder, 'index.md'))
+  const en = lang === 'en' ? read(path.join(postsDir, folder, 'index.en.md')) : undefined
+  const pick = (k: 'titulo' | 'subtitulo' | 'resumo') => en?.campos[k] ?? pt?.campos[k]
   return {
-    titulo: pick('titulo') || folder,
-    descricao: pick('subtitulo') || pick('resumo') || site.frase,
+    titulo: pick('titulo') ?? folder,
+    descricao: pick('subtitulo') ?? pick('resumo') ?? site.frase,
     n: (folder.match(/^(\d+)-/) || [])[1] || '000',
-    capa: coverOf(path.join(postsDir, folder), content, pt.banner ? String(pt.banner) : undefined)
+    capa: pt && coverOf(path.join(postsDir, folder), pt.content, pt.campos.banner)
   }
 }
 

@@ -137,16 +137,17 @@ Mais texto, com **negrito**, *itálico* e [links](https://exemplo.com).
 | Campo | Obrigatório | O que é |
 |---|---|---|
 | `titulo` | sim | Título do post, em minúsculas no estilo do site |
-| `data` | sim | Data no formato `AAAA-MM-DD` |
+| `data` | sim | Data no formato `AAAA-MM-DD`; se faltar ou estiver errada, a publicação para e diz qual é o post |
 | `tema` | sim | Uma palavra: `ensaio`, `técnica`, `notas`, `cinema`… (sem ele, vira `notas`) |
 | `subtitulo` | não | Frase embaixo do título; também vira a descrição da prévia do link |
-| `tags` | não | Lista entre colchetes: `[java, livros]` |
+| `tags` | não | Lista: `[java, livros]` ou `java, livros` |
 | `banner` | não | Caminho da foto de capa (passo 3) |
 | `contraste` | não | `baixo`, `normal` ou `alto`, para forçar o contraste do pontilhado (sem ele, é escolhido sozinho) |
 | `foco` | não | Parte da foto que fica no corte: `topo`, `centro`, `base`, `esquerda`, `direita` ou de `0` a `100` (sem ele, é escolhida sozinha) |
 | `resumo` | não | Resumo escolhido à mão para listas e busca (sem ele, usa o primeiro parágrafo) |
 
 * O tempo de leitura é calculado sozinho.
+* Um valor que o site não conhece, como `foco: baze`, aparece como aviso no terminal, e vale o automático.
 * Com 3 ou mais subtítulos `##`, o post ganha o sumário no topo.
 * Cada tema e cada tag viram links para os arquivos filtrados.
 * **Tema novo em inglês:** os temas `ensaio`, `técnica`, `notas` e `cinema` já têm tradução. Para um tema novo aparecer traduzido nas páginas em inglês, adicione-o em `TEMAS_EN`, no fim de `.vitepress/theme/lib/i18n.ts`; sem isso, ele aparece em português.

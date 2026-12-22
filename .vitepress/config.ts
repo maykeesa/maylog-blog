@@ -5,6 +5,7 @@ import { readContent } from './readContent'
 import { createCssVariablesTheme } from 'shiki'
 import footnote from 'markdown-it-footnote'
 import { ditherBanners } from './banners'
+import { checkPosts } from './checkPosts'
 import { feedDevServer, writeFeed } from './feed'
 import { ogHead, pageInfo, writeOgImages } from './og'
 import { writeStatic404 } from './static404'
@@ -73,7 +74,7 @@ export default defineConfig({
     en: { label: 'en', lang: 'en', link: '/en/', description: 'notes on whatever feels worth writing.' }
   },
   vite: {
-    plugins: [ditherBanners(), feedDevServer()]
+    plugins: [checkPosts(), ditherBanners(), feedDevServer()]
   },
   markdown: {
     theme: codeTheme,

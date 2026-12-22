@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import { plain } from './plainText'
 import { coverOf } from '../../postCover'
+import { readPost, type PostFields } from '../../readPost'
 
 /*
   Lê todos os posts durante o build:
@@ -38,12 +38,6 @@ export interface Post extends PostText {
 declare const data: Post[]
 export { data }
 
-function isoDate(v: unknown): string {
-  if (v instanceof Date) return v.toISOString().slice(0, 10)
-  return String(v ?? '').slice(0, 10)
-}
-
-
 function firstParagraph(body: string): string {
   const para = body
     .trim()
@@ -52,18 +46,16 @@ function firstParagraph(body: string): string {
   return para ? plain(para) : ''
 }
 
-function readText(file: string, fallbackTitle: string): { fm: Record<string, unknown>; content: string; text: PostText } {
-  const { data: fm, content } = matter(fs.readFileSync(file, 'utf8'))
-  const texto = plain(content)
+function readText(file: string, fallbackTitle: string): { campos: PostFields; content: string; text: PostText } {
+  const { campos, content } = readPost(file)
   return {
-    fm,
+    campos,
     content,
     text: {
-      titulo: String(fm.titulo ?? fallbackTitle),
-      subtitulo: String(fm.subtitulo ?? ''),
-      resumo: String(fm.resumo ?? firstParagraph(content)),
-
-      minutos: Math.max(1, Math.round(texto.split(' ').length / 200))
+      titulo: campos.titulo ?? fallbackTitle,
+      subtitulo: campos.subtitulo ?? '',
+      resumo: campos.resumo ?? firstParagraph(content),
+      minutos: Math.max(1, Math.round(plain(content).split(' ').length / 200))
     }
   }
 }
@@ -76,10 +68,10 @@ export default {
       .map((file) => {
         const folder = path.basename(path.dirname(file))
         const n = (folder.match(/^(\d+)-/) || [])[1] || '000'
-        const { fm, content, text } = readText(file, folder)
+        const { campos, content, text } = readText(file, folder)
         const enFile = path.join(path.dirname(file), 'index.en.md')
         const en = fs.existsSync(enFile) ? readText(enFile, text.titulo).text : undefined
-        const data = isoDate(fm.data)
+        const data = campos.data ?? ''
         return {
           ...text,
           n,
@@ -89,11 +81,11 @@ export default {
           data,
           dataLog: data.replace(/-/g, '.'),
           ano: data.slice(0, 4),
-          tema: String(fm.tema ?? 'notas'),
-          tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
-          banner: fm.banner ? String(fm.banner) : undefined,
-          capa: coverOf(path.dirname(file), content, fm.banner ? String(fm.banner) : undefined),
-          contraste: fm.contraste ? String(fm.contraste) : undefined,
+          tema: campos.tema ?? 'notas',
+          tags: campos.tags,
+          banner: campos.banner,
+          capa: coverOf(path.dirname(file), content, campos.banner),
+          contraste: campos.contraste,
           en
         }
       })

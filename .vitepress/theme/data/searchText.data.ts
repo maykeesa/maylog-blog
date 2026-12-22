@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import { plain } from './plainText'
+import { readPost } from '../../readPost'
 
 /*
   Texto completo de cada post, só para a busca.
@@ -17,7 +17,7 @@ export interface SearchText {
 declare const data: Record<string, SearchText>
 export { data }
 
-const read = (file: string) => (fs.existsSync(file) ? plain(matter(fs.readFileSync(file, 'utf8')).content) : undefined)
+const read = (file: string) => (fs.existsSync(file) ? plain(readPost(file).content) : undefined)
 
 export default {
   watch: ['../../../posts/*/index.md', '../../../posts/*/index.en.md'],

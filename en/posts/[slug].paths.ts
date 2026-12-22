@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import matter from 'gray-matter'
+import { readPost } from '../../.vitepress/readPost'
 
 /*
   Cria uma página em /en/posts/<pasta> para cada post.
@@ -25,9 +25,9 @@ export default {
       .map((folder) => {
         const enFile = path.join(postsDir, folder, 'index.en.md')
         const hasEn = fs.existsSync(enFile)
-        const src = fs.readFileSync(hasEn ? enFile : path.join(postsDir, folder, 'index.md'), 'utf8')
+        const { content } = readPost(hasEn ? enFile : path.join(postsDir, folder, 'index.md'))
         /* sem tradução, o texto em português leva uma marca para os títulos das caixas ficarem em português */
-        const body = fixImages(matter(src).content, folder)
+        const body = fixImages(content, folder)
         return { params: { slug: folder, ptOnly: !hasEn }, content: hasEn ? body : `<!-- maylog:pt -->
 
 ${body}` }

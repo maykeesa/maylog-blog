@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import type { Plugin } from 'vite'
 import { readContent } from './readContent'
+import { readPost } from './readPost'
 
 const site = readContent()
 
@@ -20,11 +20,6 @@ type Lang = 'pt' | 'en'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const cdata = (s: string) => `<![CDATA[${s.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`
 const base = () => site.url.replace(/\/$/, '')
-
-function isoDate(v: unknown): string {
-  if (v instanceof Date) return v.toISOString().slice(0, 10)
-  return String(v ?? '').slice(0, 10)
-}
 
 interface Item {
   url: string
@@ -50,17 +45,19 @@ async function loadItems(lang: Lang): Promise<Item[]> {
     .filter((f) => lang === 'pt' || fs.existsSync(path.join(postsDir, f, 'index.en.md')))
     .sort((a, b) => b.localeCompare(a))
     .slice(0, 30)
-    .map((folder) => {
-      const pt = matter(fs.readFileSync(path.join(postsDir, folder, 'index.md'), 'utf8'))
-      const src = lang === 'en' ? matter(fs.readFileSync(path.join(postsDir, folder, 'index.en.md'), 'utf8')) : pt
-      const fm = { ...pt.data, ...src.data }
+    .flatMap((folder) => {
+      const pt = readPost(path.join(postsDir, folder, 'index.md'))
+      const src = lang === 'en' ? readPost(path.join(postsDir, folder, 'index.en.md')) : pt
+      const { data, tema, tags } = pt.campos
+      /* sem data válida o build nem chega aqui (checkPosts.ts); no modo dev o post só fica fora do feed */
+      if (!data) return []
       return {
         url: lang === 'en' ? `${base()}/en/posts/${folder}` : `${base()}/posts/${folder}/`,
-        title: String(fm.titulo ?? folder),
-        summary: String(fm.subtitulo ?? fm.resumo ?? ''),
+        title: src.campos.titulo ?? pt.campos.titulo ?? folder,
+        summary: src.campos.subtitulo ?? pt.campos.subtitulo ?? src.campos.resumo ?? pt.campos.resumo ?? '',
         html: md.render(src.content, { relativePath: `posts/${folder}/index.md` }),
-        date: new Date(`${isoDate(pt.data.data)}T12:00:00Z`),
-        tags: [pt.data.tema, ...(Array.isArray(pt.data.tags) ? pt.data.tags : [])].filter(Boolean).map(String)
+        date: new Date(`${data}T12:00:00Z`),
+        tags: tema ? [tema, ...tags] : tags
       }
     })
 }
