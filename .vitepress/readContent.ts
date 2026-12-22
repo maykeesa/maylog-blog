@@ -49,6 +49,7 @@ export function readContent(file = CONTENT_FILE): Site {
       atualizado: str(raw.agora?.atualizado),
       itens: (raw.agora?.itens ?? []).map(toPar)
     },
+    previa: { imagem: ['foto', 'foto-pb'].includes(raw.previa?.imagem) ? raw.previa.imagem : 'pontilhado' },
     acompanho: (raw.acompanhando ?? []).map((c: Raw) => ({ nome: str(c.nome), onde: str(c.onde), url: str(c.url) })),
     redes: (raw.redes ?? []).map(toRede),
     contato: { email: str(raw.contato?.email) },

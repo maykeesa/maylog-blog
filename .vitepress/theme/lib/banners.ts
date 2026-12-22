@@ -23,6 +23,13 @@ export function bannerOf(p: Post): Banner | undefined {
   return { original, dither: images[key.replace(/\.[^.]+$/, '.dither.png')] }
 }
 
+/* imagem que representa o post fora dele (banner ou primeira imagem do texto): pontilhada e foto real, no mesmo corte */
+export function previewOf(p: Post): { dither?: string; foto?: string } | undefined {
+  if (!p.capa) return undefined
+  const base = `/posts/${p.slug}/${p.capa}`.replace(/\.[^.]+$/, '')
+  return { dither: images[`${base}.dither.png`], foto: images[`${base}.previa.webp`] }
+}
+
 /* lê a imagem pontilhada e devolve os bits (1 = tinta), para recolorir no tema atual */
 const cache = new Map<string, Promise<{ bits: Uint8Array; w: number; h: number }>>()
 export function loadBits(url: string) {

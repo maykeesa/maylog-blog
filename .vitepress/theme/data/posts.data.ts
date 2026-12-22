@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import { plain } from './plainText'
+import { coverOf } from '../../postCover'
 
 /*
   Lê todos os posts durante o build:
@@ -28,6 +29,7 @@ export interface Post extends PostText {
   tema: string
   tags: string[]
   banner?: string
+  capa?: string // imagem que representa o post: o banner ou a primeira imagem do texto
   contraste?: string
   en?: PostText
   ptOnly?: boolean // preenchido na versão traduzida da lista, quando o post não tem inglês
@@ -50,11 +52,12 @@ function firstParagraph(body: string): string {
   return para ? plain(para) : ''
 }
 
-function readText(file: string, fallbackTitle: string): { fm: Record<string, unknown>; text: PostText } {
+function readText(file: string, fallbackTitle: string): { fm: Record<string, unknown>; content: string; text: PostText } {
   const { data: fm, content } = matter(fs.readFileSync(file, 'utf8'))
   const texto = plain(content)
   return {
     fm,
+    content,
     text: {
       titulo: String(fm.titulo ?? fallbackTitle),
       subtitulo: String(fm.subtitulo ?? ''),
@@ -73,7 +76,7 @@ export default {
       .map((file) => {
         const folder = path.basename(path.dirname(file))
         const n = (folder.match(/^(\d+)-/) || [])[1] || '000'
-        const { fm, text } = readText(file, folder)
+        const { fm, content, text } = readText(file, folder)
         const enFile = path.join(path.dirname(file), 'index.en.md')
         const en = fs.existsSync(enFile) ? readText(enFile, text.titulo).text : undefined
         const data = isoDate(fm.data)
@@ -89,6 +92,7 @@ export default {
           tema: String(fm.tema ?? 'notas'),
           tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
           banner: fm.banner ? String(fm.banner) : undefined,
+          capa: coverOf(path.dirname(file), content, fm.banner ? String(fm.banner) : undefined),
           contraste: fm.contraste ? String(fm.contraste) : undefined,
           en
         }

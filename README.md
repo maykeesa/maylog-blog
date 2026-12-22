@@ -142,7 +142,8 @@ Mais texto, com **negrito**, *itálico* e [links](https://exemplo.com).
 | `subtitulo` | não | Frase embaixo do título; também vira a descrição da prévia do link |
 | `tags` | não | Lista entre colchetes: `[java, livros]` |
 | `banner` | não | Caminho da foto de capa (passo 3) |
-| `contraste` | não | `alto` ou `baixo`, se o banner pontilhado ficar ruim (o padrão é `normal`) |
+| `contraste` | não | `baixo`, `normal` ou `alto`, para forçar o contraste do pontilhado (sem ele, é escolhido sozinho) |
+| `foco` | não | Parte da foto que fica no corte: `topo`, `centro`, `base`, `esquerda`, `direita` ou de `0` a `100` (sem ele, é escolhida sozinha) |
 | `resumo` | não | Resumo escolhido à mão para listas e busca (sem ele, usa o primeiro parágrafo) |
 
 * O tempo de leitura é calculado sozinho.
@@ -165,14 +166,20 @@ posts/001-meu-primeiro-texto/
 banner: banner/banner.jpg
 ```
 
-O build converte a foto em pontilhado (`banner.dither.png`, gerado sozinho e fora do git). No post, clicar no banner mostra a foto original. O banner pontilhado também vira a imagem da prévia do link (WhatsApp, Discord, X…), com a etiqueta "maylog_ · nº 001".
+O build converte a foto em pontilhado (`banner.dither.png`, gerado sozinho e fora do git). No post, clicar no banner mostra a foto original. A página do post só mostra essa foto no topo quando há `banner`.
 
 * **Tamanho ideal:** horizontal, em 16:9, com 1600×900 ou 1920×1080, abaixo de ~500 KB.
 * **Formatos aceitos:** `.jpg`, `.png` ou `.webp`.
 * **Outros formatos** são cortados para 16:9 na parte com mais detalhe; fotos verticais perdem muito, então vale cortar antes.
-* **Se ficar apagado ou escuro demais**, use `contraste: alto` ou `contraste: baixo`.
+* **O corte e o pontilhado se ajustam sozinhos a cada foto.** Se não gostar do resultado, use `foco` para mudar o corte e `contraste` para mudar os tons.
 
-Sem banner, o post usa uma das cenas pontilhadas da home (sempre a mesma para aquele post), e a prévia do link mostra essa cena emoldurada.
+Cada post também tem uma imagem que o representa na janelinha (ao passar o mouse), nos posts relacionados, na imagem para stories e na prévia do link (WhatsApp, Discord, X…, com a etiqueta "maylog_ · nº 001"). A escolha é automática:
+
+1. o `banner`, se houver;
+2. sem banner, a primeira imagem do texto;
+3. sem nenhuma imagem, uma das cenas pontilhadas da home (sempre a mesma para aquele post).
+
+O estilo dela vale para todos os posts: em `previa`, no `conteudo.yml`, dá para escolher entre `pontilhado`, `foto` (a imagem real) e `foto-pb` (a imagem real em preto e branco).
 
 ### 4. Adicione imagens no texto (opcional)
 
@@ -370,7 +377,7 @@ A Vercel publica o site sozinha em cerca de um minuto depois do `git push`.
 
 ## 🖼️ Cenas pontilhadas
 
-As imagens sorteadas na home (e usadas nos posts sem banner) ficam em `cenas/home/`; a TV da página 404 fica em `cenas/404/`. O build converte cada `.jpg` em pontilhado, e o site pinta os pontos na cor do tema.
+As imagens sorteadas na home (e usadas nos posts sem nenhuma imagem) ficam em `cenas/home/`; a TV da página 404 fica em `cenas/404/`. O build converte cada `.jpg` em pontilhado, e o site pinta os pontos na cor do tema.
 
 * **Trocar uma cena:** substitua o `.jpg` mantendo o nome.
 * **Criar uma cena:** coloque um `.jpg` novo em `cenas/home/`; ele entra no sorteio sozinho, e o nome do arquivo vira a legenda ("cena: farol").

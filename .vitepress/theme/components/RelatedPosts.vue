@@ -33,7 +33,7 @@ const related = computed(() =>
   <Section v-if="related.length" id="relacionados" :label="t('rel.title')" :side="t('rel.side')" class="related">
     <div class="relgrid">
       <a v-for="x in related" :key="x.p.url" class="relcard" :href="withBase(x.p.url)">
-        <PostArt :post="x.p" :width="170" :height="64" />
+        <PostArt :post="x.p" />
         <span class="rm">{{ t('log.n') }} {{ x.p.n }} · {{ x.p.dataLog }}</span>
         <span class="rt">{{ x.p.titulo }}</span>
         <span class="rw">{{ t('rel.common') }} <b>{{ x.common }}</b></span>

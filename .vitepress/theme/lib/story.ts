@@ -1,11 +1,12 @@
 import type { Post } from '../data/posts.data'
-import { bannerOf, loadBits } from './banners'
+import { data as site } from '../data/site.data'
+import { loadBits, previewOf } from './banners'
 import { sceneUrl } from './scenes'
 import { sceneFor } from './sceneFor'
 
 /*
   Desenha a imagem para os stories (1080×1920) num canvas.
-  Dois formatos: "capa" (banner, título, subtítulo, tags) e "citacao" (um trecho em destaque).
+  Dois formatos: "capa" (imagem do post, título, subtítulo, tags) e "citacao" (um trecho em destaque).
   O rodapé fica acima da faixa de baixo que o Instagram cobre com o campo de resposta.
 */
 
@@ -42,13 +43,48 @@ function bitsCanvas(bits: Uint8Array, w: number, h: number, ink: string, paper: 
   return c
 }
 
+/* foto do post num canvas; o preto e branco é feito ponto a ponto porque o Safari não tem ctx.filter */
+async function photoCanvas(url: string, pb: boolean) {
+  const img = new Image()
+  img.src = url
+  await img.decode()
+  const c = document.createElement('canvas')
+  c.width = img.naturalWidth
+  c.height = img.naturalHeight
+  const ctx = c.getContext('2d')!
+  ctx.drawImage(img, 0, 0)
+  if (pb) {
+    const d = ctx.getImageData(0, 0, c.width, c.height)
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 0.2126 * d.data[i] + 0.7152 * d.data[i + 1] + 0.0722 * d.data[i + 2]
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v
+    }
+    ctx.putImageData(d, 0, 0)
+  }
+  return c
+}
+
+/* imagem do post no estilo do conteudo.yml: a foto real, o pontilhado ou a cena */
+async function postArt(p: Post, ink: string, paper: string | null) {
+  const foto = previewOf(p)?.foto
+  if (site.previa.imagem !== 'pontilhado' && foto) {
+    try {
+      return { canvas: await photoCanvas(foto, site.previa.imagem === 'foto-pb'), smooth: true }
+    } catch {
+      /* a foto não carregou: tenta o pontilhado */
+    }
+  }
+  const { bits, w, h } = await postBits(p)
+  return { canvas: bitsCanvas(bits, w, h, ink, paper), smooth: false }
+}
+
 async function postBits(p: Post): Promise<{ bits: Uint8Array; w: number; h: number }> {
-  const b = bannerOf(p)
+  const b = previewOf(p)
   if (b?.dither) {
     try {
       return await loadBits(b.dither)
     } catch {
-      /* sem banner: cai na cena */
+      /* não carregou: cai na cena */
     }
   }
   const url = sceneUrl(sceneFor(p))
@@ -141,28 +177,39 @@ export async function drawStory(
   ctx.fillStyle = c.muted
   ctx.fillText(p.dataLog, M + W - 18, 401)
   ctx.textAlign = 'left'
-  ctx.imageSmoothingEnabled = false
 
-  const art = await postBits(p)
-  const artCanvas = bitsCanvas(art.bits, art.w, art.h, c.imgInk, c.paper)
+  const { canvas: art, smooth } = await postArt(p, c.imgInk, c.paper)
+  ctx.imageSmoothingEnabled = smooth
+  ctx.imageSmoothingQuality = 'high'
 
   if (opts.layout === 'capa') {
-    const bh = Math.round((W * art.h) / art.w)
-    ctx.drawImage(artCanvas, M, 462, W, bh)
+    /* as linhas vêm antes da imagem: com muito texto, ela perde altura para nada chegar ao rodapé */
+    ctx.font = `600 96px ${SERIF}`
+    const titulo = wrap(ctx, p.titulo, W).slice(0, 4)
+    ctx.font = `italic 400 46px ${SERIF}`
+    const sub = p.subtitulo ? wrap(ctx, p.subtitulo, W).slice(0, 3) : []
+    ctx.font = `400 30px ${MONO}`
+    const etiquetas = [p.tema, ...p.tags.map((t) => '#' + t)]
+    const textH = titulo.length * 104 + (sub.length ? 10 + sub.length * 62 : 0) + 24
+    const tagsH = (wrapItems(ctx, etiquetas, W, 3).length - 1) * 44
+    const full = Math.round((W * art.height) / art.width)
+    const bh = Math.min(full, Math.max(200, 1520 - 462 - 120 - textH - tagsH))
+    const srcH = (art.height * bh) / full
+    ctx.drawImage(art, 0, (art.height - srcH) / 2, art.width, srcH, M, 462, W, bh)
     ctx.fillStyle = c.rule
     ctx.fillRect(M, 462 + bh + 18, W, 2)
     let y = 462 + bh + 120
     ctx.fillStyle = c.ink
     ctx.font = `600 96px ${SERIF}`
-    for (const l of wrap(ctx, p.titulo, W).slice(0, 4)) {
+    for (const l of titulo) {
       ctx.fillText(l, M, y)
       y += 104
     }
-    if (p.subtitulo) {
+    if (sub.length) {
       y += 10
       ctx.fillStyle = c.muted
       ctx.font = `italic 400 46px ${SERIF}`
-      for (const l of wrap(ctx, p.subtitulo, W).slice(0, 3)) {
+      for (const l of sub) {
         ctx.fillText(l, M, y)
         y += 62
       }
@@ -173,7 +220,7 @@ export async function drawStory(
     /* tema e tags quebram em linhas sem partir uma tag; o que não couber acima do rodapé vira "…" */
     y = Math.min(y, 1520)
     const maxLines = Math.max(1, Math.floor((1520 - y) / 44) + 1)
-    for (const l of wrapItems(ctx, [p.tema, ...p.tags.map((t) => '#' + t)], W, maxLines)) {
+    for (const l of wrapItems(ctx, etiquetas, W, maxLines)) {
       ctx.fillText(l, M, y)
       y += 44
     }
@@ -205,9 +252,9 @@ export async function drawStory(
     ctx.fillStyle = c.muted
     ctx.font = `400 32px ${MONO}`
     ctx.fillText(`— ${p.titulo}`, M, qy + 30)
-    /* faixa do banner, recortada do meio */
-    const sh = Math.round((art.w * 64) / 340)
-    ctx.drawImage(artCanvas, 0, Math.max(0, (art.h - sh) / 2), art.w, sh, M, 1310, W, Math.round((W * 64) / 340))
+    /* faixa da imagem do post, recortada do meio */
+    const sh = Math.round((art.width * 64) / 340)
+    ctx.drawImage(art, 0, Math.max(0, (art.height - sh) / 2), art.width, sh, M, 1310, W, Math.round((W * 64) / 340))
   }
 
   /* rodapé */

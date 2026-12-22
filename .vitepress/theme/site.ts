@@ -25,6 +25,7 @@ export interface Site {
   frase: string
   fraseEn: string
   agora: { atualizado: string; itens: Par[] }
+  previa: { imagem: 'pontilhado' | 'foto' | 'foto-pb' }
   acompanho: { nome: string; onde: string; url: string }[]
   redes: Rede[]
   contato: { email: string }

@@ -81,7 +81,7 @@ watch(() => route.path, hide)
     <div v-if="post" ref="box" class="peek" aria-hidden="true" :style="boxStyle">
       <div class="peek-bar"><span>{{ t('peek.entry') }} {{ fileName }}</span><span>_□×</span></div>
       <div class="peek-body">
-        <PostArt :post="post" :width="280" :height="80" />
+        <PostArt :post="post" :scene-ratio="280 / 80" />
         <p class="peek-t">{{ post.titulo }}</p>
         <p class="peek-ex">{{ post.resumo }}</p>
         <p class="peek-m">

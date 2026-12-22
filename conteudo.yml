@@ -24,6 +24,12 @@ site:
   frase_en: notes on whatever feels worth writing.
 
 
+# Imagem dos posts na janelinha (ao passar o mouse), nos relacionados, nos stories e na prévia do link.
+# Usa o banner; sem banner, a primeira imagem do texto; sem imagem, uma das cenas pontilhadas.
+previa:
+  imagem: foto-pb # pontilhado | foto (a imagem real, colorida) | foto-pb (a real, em preto e branco)
+
+
 # Bloco "agora" da página inicial
 agora:
   atualizado: "2026-12-20" # aparece no canto da barra (dia.mês)

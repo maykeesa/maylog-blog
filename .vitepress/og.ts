@@ -4,15 +4,17 @@ import matter from 'gray-matter'
 import sharp from 'sharp'
 import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
 import { readContent } from './readContent'
-import { ditherOutput } from './banners'
+import { ditherOutput, previewOutput } from './banners'
+import { coverOf } from './postCover'
 import { feedLinks } from './feed'
 
 const site = readContent()
 
 /*
   Prévia do link ao compartilhar (WhatsApp, LinkedIn, X, Telegram…).
-  - No build, gera og/<pasta>.png (1200×630) para cada post: o banner pontilhado
-    (ou a cena fixa do post) com a marca maylog_ no canto. og/site.png serve as outras páginas.
+  - No build, gera og/<pasta> (1200×630) para cada post: o banner ou a primeira imagem do texto,
+    em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo.yml, ou a
+    cena fixa do post quando não há imagem, com a marca maylog_ no canto. og/site.png serve as outras páginas.
   - Em cada página, escreve as tags Open Graph: título, descrição, imagem, endereço e idioma.
 */
 
@@ -25,27 +27,28 @@ interface Meta {
   titulo: string
   descricao: string
   n: string
-  banner?: string
+  capa?: string
 }
 
 const root = process.cwd()
 const postsDir = path.join(root, 'posts')
-const cache = new Map<string, Record<string, unknown>>()
+type Parsed = { data: Record<string, unknown>; content: string }
+const cache = new Map<string, Parsed>()
 
-function fm(file: string): Record<string, unknown> {
-  if (!cache.has(file)) cache.set(file, fs.existsSync(file) ? matter(fs.readFileSync(file, 'utf8')).data : {})
+function read(file: string): Parsed {
+  if (!cache.has(file)) cache.set(file, fs.existsSync(file) ? matter(fs.readFileSync(file, 'utf8')) : { data: {}, content: '' })
   return cache.get(file)!
 }
 
 function meta(folder: string, lang: 'pt' | 'en'): Meta {
-  const pt = fm(path.join(postsDir, folder, 'index.md'))
-  const en = lang === 'en' ? fm(path.join(postsDir, folder, 'index.en.md')) : {}
+  const { data: pt, content } = read(path.join(postsDir, folder, 'index.md'))
+  const en = lang === 'en' ? read(path.join(postsDir, folder, 'index.en.md')).data : {}
   const pick = (k: string) => String((en[k] as string) ?? (pt[k] as string) ?? '')
   return {
     titulo: pick('titulo') || folder,
     descricao: pick('subtitulo') || pick('resumo') || site.frase,
     n: (folder.match(/^(\d+)-/) || [])[1] || '000',
-    banner: pt.banner ? String(pt.banner) : undefined
+    capa: coverOf(path.join(postsDir, folder), content, pt.banner ? String(pt.banner) : undefined)
   }
 }
 
@@ -73,11 +76,18 @@ function homeScenes(): string[] {
 const sceneBits = (name: string) => readBits(path.join(scenesDir, `${name}.dither.png`))
 const blank = (): Bits => ({ bits: new Uint8Array(340 * 190), w: 340, h: 190 })
 
-/* bits do post: do banner pontilhado, ou da cena fixa do post quando não há banner */
+/* foto real do post, quando o conteudo.yml pede foto e o post tem imagem */
+function photoOf(folder: string, m: Meta): string | undefined {
+  if (site.previa.imagem === 'pontilhado' || !m.capa) return undefined
+  const file = previewOutput(path.join(postsDir, folder, m.capa))
+  return fs.existsSync(file) ? file : undefined
+}
+
+/* bits do post: da imagem pontilhada, ou da cena fixa do post quando não há imagem */
 async function postBits(folder: string, m: Meta): Promise<Bits> {
-  if (m.banner) {
-    const fromBanner = await readBits(ditherOutput(path.join(postsDir, folder, m.banner)))
-    if (fromBanner) return fromBanner
+  if (m.capa) {
+    const fromPost = await readBits(ditherOutput(path.join(postsDir, folder, m.capa)))
+    if (fromPost) return fromPost
   }
   const list = homeScenes()
   const n = parseInt(m.n, 10) || 0
@@ -89,13 +99,32 @@ function hex(c: string) {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
 }
 
+const badge = (label: string) =>
+  Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
+      <rect x="40" y="40" width="${36 + label.length * 21}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
+      <text x="58" y="89" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${label}</text>
+    </svg>`
+  )
+
+/* foto real: em JPG, porque um PNG ficaria pesado demais para a prévia dos aplicativos */
+async function photoCard(file: string, label: string, out: string) {
+  const photo = await sharp(file)
+    .resize(OG_W, OG_H, { fit: 'cover' })
+    .grayscale(site.previa.imagem === 'foto-pb')
+    .toColourspace('srgb')
+    .png()
+    .toBuffer()
+  await sharp(photo).composite([{ input: badge(label) }]).jpeg({ quality: 82, mozjpeg: true }).toFile(out)
+}
+
 async function card(art: { bits: Uint8Array; w: number; h: number }, label: string, out: string) {
   const ink = hex(INK), paper = hex(PAPER)
   const rgb = Buffer.alloc(art.w * art.h * 3)
   for (let i = 0; i < art.bits.length; i++) rgb.set(art.bits[i] ? ink : paper, i * 3)
   /*
     Cenas da home (faixas bem largas): mostradas inteiras, emolduradas no papel, em vez de recortadas.
-    Banners (16:9): ampliados para preencher a imagem toda.
+    Imagens dos posts (16:9): ampliadas para preencher a imagem toda.
   */
   if (art.w / art.h > 2.2) {
     const s = Math.floor((OG_W - 180) / art.w)
@@ -126,15 +155,9 @@ async function card(art: { bits: Uint8Array; w: number; h: number }, label: stri
     .resize(art.w * scale, art.h * scale, { kernel: 'nearest' })
     .png()
     .toBuffer()
-  const badge = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
-      <rect x="40" y="40" width="${36 + label.length * 21}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-      <text x="58" y="89" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${label}</text>
-    </svg>`
-  )
   await sharp(big)
     .resize(OG_W, OG_H, { fit: 'cover', kernel: 'nearest' })
-    .composite([{ input: badge }])
+    .composite([{ input: badge(label) }])
     .png({ compressionLevel: 9, palette: true })
     .toFile(out)
 }
@@ -158,7 +181,10 @@ export async function writeOgImages(config: SiteConfig) {
   for (const folder of fs.readdirSync(postsDir)) {
     if (folder.startsWith('_') || !fs.existsSync(path.join(postsDir, folder, 'index.md'))) continue
     const m = meta(folder, 'pt')
-    await card(await postBits(folder, m), `maylog_ · nº ${m.n}`, path.join(dir, `${folder}.png`))
+    const label = `maylog_ · nº ${m.n}`
+    const photo = photoOf(folder, m)
+    if (photo) await photoCard(photo, label, path.join(dir, `${folder}.jpg`))
+    else await card(await postBits(folder, m), label, path.join(dir, `${folder}.png`))
   }
 }
 
@@ -186,7 +212,7 @@ export function ogHead({ pageData }: TransformContext): HeadConfig[] {
     const m = meta(folder, lang)
     title = withSite(m.titulo)
     description = m.descricao
-    image = `${base}/og/${folder}.png`
+    image = `${base}/og/${folder}.${photoOf(folder, m) ? 'jpg' : 'png'}`
     type = 'article'
     pathName = isEn ? `/en/posts/${folder}` : `/posts/${folder}/`
   } else if (pageData.frontmatter.titulo) {
