@@ -21,16 +21,21 @@ const showOriginal = shallowRef(false)
 const { onThemeChange } = useTheme()
 const { t } = useI18n()
 
+/* só o desenho mais recente vale: a imagem pode trocar enquanto a anterior ainda carrega */
+let latest = 0
 async function draw() {
   const el = canvas.value
   if (!el) return
+  const run = ++latest
   try {
     const { bits, w, h } = await loadBits(src)
+    if (run !== latest) return
     el.width = w
     el.height = h
     paintBits(el, bits)
   } catch {
-    /* se o banner não carregar, o espaço fica vazio */
+    /* se a imagem não carregar, o espaço fica vazio (sem sobrar a anterior) */
+    if (run === latest) el.width = el.width
   }
 }
 
@@ -40,7 +45,13 @@ onMounted(() => {
   off = onThemeChange(() => requestAnimationFrame(draw))
 })
 onBeforeUnmount(() => off?.())
-watch(() => src, draw)
+watch(
+  () => src,
+  () => {
+    showOriginal.value = false
+    draw()
+  }
+)
 
 function toggle() {
   if (original) showOriginal.value = !showOriginal.value

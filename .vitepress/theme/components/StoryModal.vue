@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useRoute } from 'vitepress'
 import type { Post } from '../data/posts.data'
 import { drawStory, type StoryLayout, type StoryTheme } from '../lib/story'
 import { useI18n } from '../composables/useI18n'
@@ -19,16 +20,24 @@ const { t } = useI18n()
 const layout = shallowRef<StoryLayout>(fromSelection ? 'citacao' : 'capa')
 const theme = shallowRef<StoryTheme>(initialTheme)
 const src = shallowRef('')
+const busy = shallowRef(true)
 const canSend = shallowRef(false)
 const closeBtn = useTemplateRef<HTMLButtonElement>('closeButton')
 let blob: Blob | null = null
 
 const fileName = `maylog-${post.n}-stories.png`
 
+/* só o desenho mais recente vale: trocar de formato rápido não pode deixar a imagem anterior no lugar */
+let latest = 0
 async function render() {
+  const run = ++latest
+  busy.value = true
   const cv = await drawStory(post, { layout: layout.value, theme: theme.value, quote, url, labels: { entry: t('story.entry'), excerpt: t('story.excerpt'), readFull: t('story.readFull') } })
+  const png = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'))
+  if (run !== latest) return
   src.value = cv.toDataURL('image/png')
-  blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'))
+  blob = png
+  busy.value = false
 }
 
 function download() {
@@ -51,7 +60,20 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') emit('close')
 }
 
+/*
+  Com a janela aberta, a página de trás fica inerte: nem o Tab nem o leitor de tela chegam nela.
+  Ao fechar, o foco volta para onde estava. Mudar de página (voltar do navegador) fecha a janela.
+*/
+const opener = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)
+const setPageInert = (on: boolean) => document.getElementById('app')?.toggleAttribute('inert', on)
+const route = useRoute()
+watch(
+  () => route.path,
+  () => emit('close')
+)
+
 onMounted(async () => {
+  setPageInert(true)
   document.addEventListener('keydown', onKey)
   document.body.style.overflow = 'hidden'
   pauseSmoothScroll(true)
@@ -68,6 +90,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKey)
   document.body.style.overflow = ''
   pauseSmoothScroll(false)
+  setPageInert(false)
+  opener?.focus({ preventScroll: true })
 })
 watch([layout, theme], render)
 
@@ -105,8 +129,8 @@ const tip = computed(() => {
           </div>
           <p class="tip">{{ tip }}</p>
           <div class="actions">
-            <button type="button" class="btn" :disabled="!src" @click="download">{{ t('story.download') }}</button>
-            <button v-if="canSend" type="button" class="btn" :disabled="!src" @click="send">{{ t('story.send') }}</button>
+            <button type="button" class="btn" :disabled="busy" @click="download">{{ t('story.download') }}</button>
+            <button v-if="canSend" type="button" class="btn" :disabled="busy" @click="send">{{ t('story.send') }}</button>
           </div>
           <p class="note">{{ t('story.note') }}</p>
         </div>
