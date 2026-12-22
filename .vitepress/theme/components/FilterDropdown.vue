@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
   <span ref="root" class="dd">
     <button type="button" class="ddbtn" :class="{ on: active }" aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
       <span class="k">{{ label }}:</span>
-      <b>{{ current?.label }}</b>
+      <b>{{ current?.label ?? model }}</b>
       <span class="k">▾</span>
     </button>
     <div v-if="open" ref="pop" class="pop" :style="{ left: `${shift}px` }" role="dialog" :aria-label="title">

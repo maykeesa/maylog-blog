@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
-import { withBase } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
 import type { Post } from '../data/posts.data'
 import { useI18n } from '../composables/useI18n'
 import type { I18nKey } from '../lib/i18n'
@@ -105,11 +105,18 @@ function writeUrl() {
   if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url)
 }
 
+/*
+  O endereço também muda com a página já aberta: pelo menu, pela troca de idioma (os temas
+  têm outro nome em inglês) e pelo voltar do navegador. O VitePress avisa nos três casos.
+*/
+const router = useRouter()
 onMounted(() => {
   readUrl()
-  window.addEventListener('popstate', readUrl)
+  router.onAfterRouteChange = readUrl
 })
-onBeforeUnmount(() => window.removeEventListener('popstate', readUrl))
+onBeforeUnmount(() => {
+  if (router.onAfterRouteChange === readUrl) router.onAfterRouteChange = undefined
+})
 watch([sort, tema, tag, ano], writeUrl)
 </script>
 
