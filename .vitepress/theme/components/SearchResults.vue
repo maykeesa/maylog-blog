@@ -10,13 +10,13 @@ import type { I18nKey } from '../lib/i18n'
 import HighlightText from './HighlightText.vue'
 
 const { query, clear } = useSearch()
-const { texts, load } = useSearchText()
+const { texts, failed, load } = useSearchText()
 const { t, entries, href, posts, lang } = useI18n()
 
 const q = computed(() => query.value.trim())
 const fieldName = (f: Field) => t(`f.${f}` as I18nKey)
-/* enquanto o texto completo não chega, avisa que a busca no texto ainda está carregando */
-const loadingText = computed(() => texts.value === null)
+/* sem o texto completo (ainda carregando, ou sem conexão), avisa que a busca não olha dentro dos posts */
+const notice = computed(() => (texts.value !== null ? '' : t(failed.value ? 'res.failed' : 'res.loading')))
 
 /* texto completo do post no idioma mostrado (em inglês, a tradução quando existe) */
 function textOf(p: Post): string {
@@ -54,7 +54,7 @@ const rows = computed(() => {
       <span class="rlbl">▸ {{ t('res.for') }} “{{ q }}”</span>
       <span class="side">{{ entries(rows.length) }}</span>
     </h2>
-    <p v-if="loadingText" class="loading">{{ t('res.loading') }}</p>
+    <p v-if="notice" class="loading">{{ notice }}</p>
     <ul class="res">
       <li v-for="r in rows" :key="r.post.url">
         <a :href="withBase(r.post.url)" @click="clear">

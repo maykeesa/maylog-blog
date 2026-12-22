@@ -6,15 +6,18 @@ import type { SearchText } from '../data/searchText.data'
   Até chegar, a busca procura em título, tema e tags; quando chega, passa a procurar no texto também.
 */
 const texts = shallowRef<Record<string, SearchText> | null>(null)
+const failed = shallowRef(false)
 let loading: Promise<void> | null = null
 
 function load() {
   if (!loading) {
+    failed.value = false
     loading = import('../data/searchText.data')
       .then((m) => {
         texts.value = m.data
       })
       .catch(() => {
+        failed.value = true
         loading = null /* falhou (ex.: sem conexão): tenta de novo no próximo uso */
       })
   }
@@ -22,5 +25,5 @@ function load() {
 }
 
 export function useSearchText() {
-  return { texts: readonly(texts), load }
+  return { texts: readonly(texts), failed: readonly(failed), load }
 }
