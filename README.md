@@ -23,7 +23,7 @@ Um weblog pessoal no sentido antigo: um registro. Cada post é uma pasta com um 
 * Site inteiro em português e inglês, com versão em inglês opcional por post
 * Compartilhar com copiar link, WhatsApp, LinkedIn e imagem para os stories do Instagram
 * Prévia do link ao compartilhar (Open Graph), sitemap e feeds em JSON e RSS
-* Sem cookies e sem rastreio
+* Sem anúncios e sem rastreio
 
 <br>
 

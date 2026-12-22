@@ -102,7 +102,7 @@ const pt = {
   'about.blog': 'sobre o maylog',
   'about.blog1':
     'O nome junta "may", de Mayke, com "log", de weblog: o jeito antigo de chamar um blog, quando ele era um registro com data no topo. Por isso a página inicial parece um arquivo de log, com número, data e tema em cada linha.',
-  'about.blog2': 'Escrevo sobre o que der vontade, sem calendário. Não há anúncios, cookies nem rastreio. Para acompanhar, assine o feed.',
+  'about.blog2': 'Escrevo sobre o que der vontade, sem calendário. Não há anúncios nem rastreio. Para acompanhar, assine o feed.',
   'about.colophon': 'colofão',
   'about.colophonSide': 'como o site é feito',
 
@@ -171,7 +171,7 @@ const pt = {
   'foot.findMe': 'me encontre por aí',
   'foot.networks': 'redes',
   'foot.updated': 'última atualização',
-  'foot.privacy': 'sem cookies, sem rastreio',
+  'foot.privacy': 'sem anúncios, sem rastreio',
   'badge.rss': 'assine o feed rss',
   'badge.json': 'feed em json',
   'badge.vue': 'feito por IA em vue.js',
@@ -284,7 +284,7 @@ const en: Record<Key, string> = {
   'about.blog': 'about maylog',
   'about.blog1':
     'The name joins "may", from Mayke, with "log", from weblog: the old word for a blog, back when it was a dated record. That is why the home page looks like a log file, with a number, a date and a topic on each line.',
-  'about.blog2': 'I write about whatever I feel like, with no schedule. No ads, no cookies, no tracking. To follow along, subscribe to the feed.',
+  'about.blog2': 'I write about whatever I feel like, with no schedule. No ads, no tracking. To follow along, subscribe to the feed.',
   'about.colophon': 'colophon',
   'about.colophonSide': 'how the site is made',
 
@@ -353,7 +353,7 @@ const en: Record<Key, string> = {
   'foot.findMe': 'find me around',
   'foot.networks': 'networks',
   'foot.updated': 'last updated',
-  'foot.privacy': 'no cookies, no tracking',
+  'foot.privacy': 'no ads, no tracking',
   'badge.rss': 'subscribe via rss',
   'badge.json': 'json feed',
   'badge.vue': 'made by AI with vue.js',
