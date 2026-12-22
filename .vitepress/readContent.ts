@@ -11,10 +11,29 @@ import type { Par, Rede, Site } from './theme/site'
 
 export const CONTENT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../conteudo.yml')
 
-type Raw = Record<string, any>
+type Raw = Record<string, unknown>
+
+const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date)
 
 const str = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? '' : String(v))
 const opt = (v: unknown) => (v == null || v === '' ? undefined : str(v))
+
+/* bloco com campos dentro (site:, agora:…); vazio ou ausente vira um bloco sem campos */
+function block(v: unknown, name: string): Raw {
+  if (v == null) return {}
+  if (!isRaw(v)) throw new Error(`[maylog] conteudo.yml: "${name}" precisa ter os campos embaixo, um por linha`)
+  return v
+}
+
+/* lista de itens (redes:, ficha:…); vazia ou ausente vira [] */
+function list<T>(v: unknown, name: string, to: (item: Raw) => T): T[] {
+  if (v == null) return []
+  if (!Array.isArray(v)) throw new Error(`[maylog] conteudo.yml: "${name}" precisa ser uma lista, com "- " no começo de cada item`)
+  return v.map((item: unknown, i) => {
+    if (!isRaw(item)) throw new Error(`[maylog] conteudo.yml: o item ${i + 1} de "${name}" está sem os campos (nome: valor)`)
+    return to(item)
+  })
+}
 
 const toPar = (p: Raw): Par => ({
   rotulo: str(p.rotulo),
@@ -31,30 +50,43 @@ const toRede = (r: Raw): Rede => ({
   url: str(r.url)
 })
 
-export function readContent(file = CONTENT_FILE): Site {
-  let raw: Raw
+const IMAGENS = ['pontilhado', 'foto', 'foto-pb'] as const satisfies readonly Site['previa']['imagem'][]
+
+function load(file: string): Raw {
   try {
-    raw = (yaml.load(fs.readFileSync(file, 'utf8')) as Raw) ?? {}
+    return block(yaml.load(fs.readFileSync(file, 'utf8')), 'conteudo.yml')
   } catch (e) {
-    throw new Error(`[maylog] não deu para ler o conteudo.yml: ${(e as Error).message}`)
+    throw new Error(`[maylog] não deu para ler o conteudo.yml: ${e instanceof Error ? e.message : String(e)}`)
   }
-  const s = raw.site ?? {}
-  return {
+}
+
+function parse(raw: Raw): { site: Site; avisos: string[] } {
+  const avisos: string[] = []
+  const s = block(raw.site, 'site')
+  const agora = block(raw.agora, 'agora')
+  const contador = block(raw.contador, 'contador')
+  const pedida = opt(block(raw.previa, 'previa').imagem)
+  const imagem = IMAGENS.find((i) => i === pedida)
+  if (pedida && !imagem) avisos.push(`previa.imagem "${pedida}" não existe; ficou pontilhado. Use ${IMAGENS.join(', ')}`)
+  const site: Site = {
     nome: str(s.nome || 'maylog'),
     autor: str(s.autor),
     url: str(s.url),
     frase: str(s.frase),
     fraseEn: str(s.frase_en || s.frase),
-    agora: {
-      atualizado: str(raw.agora?.atualizado),
-      itens: (raw.agora?.itens ?? []).map(toPar)
-    },
-    previa: { imagem: ['foto', 'foto-pb'].includes(raw.previa?.imagem) ? raw.previa.imagem : 'pontilhado' },
-    acompanho: (raw.acompanhando ?? []).map((c: Raw) => ({ nome: str(c.nome), onde: str(c.onde), url: str(c.url) })),
-    redes: (raw.redes ?? []).map(toRede),
-    contato: { email: str(raw.contato?.email) },
-    contador: { url: str(raw.contador?.url), base: Number(raw.contador?.base) || 0 },
-    ficha: (raw.ficha ?? []).map(toPar),
-    colofao: (raw.colofao ?? []).map(toPar)
+    agora: { atualizado: str(agora.atualizado), itens: list(agora.itens, 'agora.itens', toPar) },
+    previa: { imagem: imagem ?? 'pontilhado' },
+    acompanho: list(raw.acompanhando, 'acompanhando', (c) => ({ nome: str(c.nome), onde: str(c.onde), url: str(c.url) })),
+    redes: list(raw.redes, 'redes', toRede),
+    contato: { email: str(block(raw.contato, 'contato').email) },
+    contador: { url: str(contador.url), base: Number(contador.base) || 0 },
+    ficha: list(raw.ficha, 'ficha', toPar),
+    colofao: list(raw.colofao, 'colofao', toPar)
   }
+  return { site, avisos }
 }
+
+export const readContent = (file = CONTENT_FILE): Site => parse(load(file)).site
+
+/* valores que o conteudo.yml tem e o site não conhece (mostrados pelo checkPosts.ts) */
+export const checkContent = (file = CONTENT_FILE): string[] => parse(load(file)).avisos
