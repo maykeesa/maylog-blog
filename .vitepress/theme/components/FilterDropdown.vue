@@ -34,7 +34,8 @@ const model = defineModel<string | null>({ required: true })
 
 const open = shallowRef(false)
 const query = shallowRef('')
-const alignRight = shallowRef(false)
+/* deslocamento da janelinha, em px, para ela caber inteira na tela */
+const shift = shallowRef(0)
 const root = useTemplateRef<HTMLElement>('root')
 const pop = useTemplateRef<HTMLElement>('pop')
 
@@ -50,10 +51,16 @@ async function toggle() {
   open.value = !open.value
   query.value = ''
   if (!open.value) return
-  alignRight.value = false
+  shift.value = 0
   await nextTick()
   const r = pop.value?.getBoundingClientRect()
-  if (r && r.right > window.innerWidth - 12) alignRight.value = true
+  if (r) {
+    /* passou da direita: puxa para a esquerda, sem passar da borda esquerda */
+    const vw = document.documentElement.clientWidth
+    let dx = Math.min(0, vw - 12 - r.right)
+    if (r.left + dx < 12) dx = 12 - r.left
+    shift.value = dx
+  }
   pop.value?.querySelector<HTMLElement>(findable ? 'input' : '[aria-pressed="true"]')?.focus()
 }
 function choose(v: string | null) {
@@ -87,7 +94,7 @@ onBeforeUnmount(() => {
       <b>{{ current?.label }}</b>
       <span class="k">▾</span>
     </button>
-    <div v-if="open" ref="pop" class="pop" :class="{ right: alignRight }" role="dialog" :aria-label="title">
+    <div v-if="open" ref="pop" class="pop" :style="{ left: `${shift}px` }" role="dialog" :aria-label="title">
       <div class="pop-bar">
         <span>{{ title }}</span><span>{{ countLabel }}</span>
       </div>
@@ -155,10 +162,6 @@ onBeforeUnmount(() => {
   background: var(--bg);
   border: 1px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
-}
-.pop.right {
-  left: auto;
-  right: 0;
 }
 .pop-bar {
   background: var(--bar);
