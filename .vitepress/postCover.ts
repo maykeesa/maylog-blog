@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { safeDecode } from './theme/lib/safeDecode'
 
 /*
   Imagem que representa o post na janelinha, nos relacionados, nos stories e na prévia
@@ -11,7 +12,7 @@ export function coverOf(postDir: string, body: string, banner?: string): string 
   const text = body.replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
   for (const [, src] of text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)) {
     if (/^([a-z]+:)?\/\//i.test(src) || !/\.(jpe?g|png|webp)$/i.test(src)) continue
-    const rel = path.posix.normalize(decodeURI(src))
+    const rel = path.posix.normalize(safeDecode(src))
     if (!rel.startsWith('..') && !rel.startsWith('/') && fs.existsSync(path.join(postDir, rel))) return rel
   }
   return undefined

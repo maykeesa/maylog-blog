@@ -3,6 +3,7 @@ import { computed, onMounted, shallowRef } from 'vue'
 import { withBase } from 'vitepress'
 import type { Post } from '../data/posts.data'
 import { useI18n } from '../composables/useI18n'
+import { safeDecode } from '../lib/safeDecode'
 import SceneArt from '../components/SceneArt.vue'
 import LogList from '../components/LogList.vue'
 
@@ -15,7 +16,7 @@ const home = computed(() => href('/'))
 const archive = computed(() => href('/arquivos'))
 
 onMounted(() => {
-  path.value = decodeURIComponent(location.pathname)
+  path.value = safeDecode(location.pathname)
   const d = new Date()
   const p = (n: number) => String(n).padStart(2, '0')
   stamp.value = `[${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}]`

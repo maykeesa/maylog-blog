@@ -1,4 +1,5 @@
 import type Lenis from 'lenis'
+import { safeDecode } from '../lib/safeDecode'
 import { currentZoom } from './useZoom'
 
 /*
@@ -56,7 +57,7 @@ function onAnchorClick(e: MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const a = (e.target as HTMLElement | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null
   if (!a) return
-  const id = decodeURIComponent(a.getAttribute('href')!.slice(1))
+  const id = safeDecode(a.getAttribute('href')!.slice(1))
   const el = id && document.getElementById(id)
   if (!el) return
   e.preventDefault()
