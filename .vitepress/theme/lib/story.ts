@@ -243,7 +243,7 @@ export async function drawStory(
       while (last.includes(' ') && ctx.measureText(last + '…').width > W) last = last.slice(0, last.lastIndexOf(' '))
       lines[max - 1] = last.replace(/[\s,.;:!?…]+$/, '') + '…'
     }
-    let qy = 760
+    let qy = 690
     ctx.fillStyle = c.ink
     for (const l of lines) {
       ctx.fillText(l, M, qy)
@@ -252,9 +252,11 @@ export async function drawStory(
     ctx.fillStyle = c.muted
     ctx.font = `400 32px ${MONO}`
     ctx.fillText(`— ${p.titulo}`, M, qy + 30)
-    /* faixa da imagem do post, recortada do meio */
-    const sh = Math.round((art.width * 64) / 340)
-    ctx.drawImage(art, 0, Math.max(0, (art.height - sh) / 2), art.width, sh, M, 1310, W, Math.round((W * 64) / 340))
+    /* faixa da imagem do post, recortada do meio e apoiada logo acima do rodapé */
+    const full = (W * art.height) / art.width
+    const fh = Math.round(Math.min(full, 280))
+    const sh = (art.height * fh) / full
+    ctx.drawImage(art, 0, (art.height - sh) / 2, art.width, sh, M, 1520 - fh, W, fh)
   }
 
   /* rodapé */
