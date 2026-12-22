@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { data as site } from '../data/site.data'
 import { useI18n } from '../composables/useI18n'
+import { REDES } from '../composables/useSections'
 import Section from './Section.vue'
 import VisitCounter from './VisitCounter.vue'
 
@@ -13,7 +14,7 @@ const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4
 
 <template>
   <footer class="foot">
-    <Section id="redes" :label="t('foot.findMe')" :side="`${site.redes.length} ${t('foot.networks')}`">
+    <Section :id="REDES" :label="t('foot.findMe')" :side="`${site.redes.length} ${t('foot.networks')}`">
       <div class="sgrid" :style="{ '--cols': cols }">
         <a v-for="r in site.redes" :key="r.url" :href="r.url" rel="me noopener" target="_blank">
           <span class="cat">{{ assunto(r.assunto) }}</span>

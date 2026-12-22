@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, shallowRef } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useSections } from '../composables/useSections'
 
 /*
   Seção com a barra cinza que abre e fecha.
@@ -11,35 +12,16 @@ const { id, label, side } = defineProps<{
   side?: string
 }>()
 
-const STORAGE = 'maylog-closed'
-const open = shallowRef(true)
-
-function readClosed(): Record<string, boolean> {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE) || '{}') || {}
-  } catch {
-    return {}
-  }
-}
+const { closed, sync, setClosed } = useSections()
+const open = computed(() => !closed.value[id])
 
 onMounted(() => {
-  open.value = !readClosed()[id]
+  sync()
   /* a partir daqui o Vue controla as seções: tira o estilo provisório aplicado no <head> (config.ts) */
   document.getElementById('maylog-closed-css')?.remove()
 })
 
-function toggle() {
-  open.value = !open.value
-  const closed = readClosed()
-  closed[id] = !open.value
-  try {
-    localStorage.setItem(STORAGE, JSON.stringify(closed))
-  } catch {
-    /* sem armazenamento: o estado vale só nesta visita */
-  }
-}
-
-defineExpose({ open: () => !open.value && toggle() })
+const toggle = () => setClosed(id, open.value)
 </script>
 
 <template>

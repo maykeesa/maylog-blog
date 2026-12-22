@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { Content } from 'vitepress'
 import { par } from '../site'
 import { data as site } from '../data/site.data'
 import { decodeMail } from '../lib/mail'
 import { useI18n } from '../composables/useI18n'
 import { useFlash } from '../composables/useFlash'
+import { REDES, useSections } from '../composables/useSections'
 import Section from '../components/Section.vue'
 import SceneArt from '../components/SceneArt.vue'
 import { smoothScrollTo } from '../composables/useSmoothScroll'
@@ -49,12 +50,12 @@ async function copyMail() {
 }
 
 /* rola até "me encontre por aí" no rodapé, abrindo a seção se estiver fechada */
-function goRedes() {
-  const btn = document.querySelector<HTMLButtonElement>('[aria-controls="sec-redes"]')
-  if (!btn) return
-  if (btn.getAttribute('aria-expanded') !== 'true') btn.click()
-  const sec = btn.closest('section')
-  if (sec) requestAnimationFrame(() => smoothScrollTo(sec, -Math.max(0, (window.innerHeight - sec.offsetHeight) / 2)))
+const { openSection } = useSections()
+async function goRedes() {
+  openSection(REDES)
+  await nextTick()
+  const sec = document.getElementById(`sec-${REDES}`)?.closest('section')
+  if (sec) smoothScrollTo(sec, -Math.max(0, (window.innerHeight - sec.offsetHeight) / 2))
 }
 </script>
 

@@ -83,6 +83,8 @@ export function smoothScrollTo(target: number | HTMLElement, offset = 0, onArriv
   /* a barra fixa cresce junto com o tamanho da página: a distância também */
   offset *= currentZoom()
   if (lenis) {
+    /* a página pode ter acabado de crescer (seção aberta): sem medir de novo, a Lenis pararia no fim antigo */
+    lenis.resize()
     lenis.scrollTo(target, { offset, duration: 1.1, easing: easeOutCubic, onComplete: onArrive })
     return
   }
