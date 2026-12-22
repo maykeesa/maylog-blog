@@ -40,8 +40,6 @@ function onEsc() {
 }
 onMounted(() => document.addEventListener('keydown', onKey))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
-
-defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>

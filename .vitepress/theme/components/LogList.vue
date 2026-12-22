@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress'
 import type { Post } from '../data/posts.data'
 import { useI18n } from '../composables/useI18n'
+import LogRow from './LogRow.vue'
 
-/* Lista no formato de log: nº · data · tema · título ........ → */
-defineProps<{
-  posts: Post[]
+/* Lista no formato de log. Com o slot, quem usa monta as linhas (ex.: agrupadas por ano). */
+const { posts = [], head = false } = defineProps<{
+  posts?: Post[]
   head?: boolean
 }>()
 const { t } = useI18n()
@@ -16,18 +16,7 @@ const { t } = useI18n()
     <span>{{ t('log.n') }}</span><span>{{ t('log.date') }}</span><span>{{ t('log.topic') }}</span><span>{{ t('log.title') }}</span>
   </div>
   <ul class="log">
-    <li v-for="p in posts" :key="p.url">
-      <a :href="withBase(p.url)" :data-n="p.n">
-        <span class="n">{{ p.n }}</span>
-        <span class="d">{{ p.dataLog }}</span>
-        <span class="c">{{ p.tema }}</span>
-        <span class="t">
-          <b>{{ p.titulo }}</b>
-          <span v-if="p.ptOnly" class="ptb" :title="t('log.ptOnly')">pt</span>
-          <slot name="extra" :post="p" /><i></i>→
-        </span>
-      </a>
-    </li>
+    <slot><LogRow v-for="p in posts" :key="p.url" :post="p" /></slot>
   </ul>
 </template>
 

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
-import { useRouter, withBase } from 'vitepress'
+import { useRouter } from 'vitepress'
 import type { Post } from '../data/posts.data'
 import { useI18n } from '../composables/useI18n'
 import type { I18nKey } from '../lib/i18n'
 import Section from '../components/Section.vue'
+import LogList from '../components/LogList.vue'
+import LogRow from '../components/LogRow.vue'
 import FilterDropdown, { type Option } from '../components/FilterDropdown.vue'
 
 type Sort = 'recentes' | 'antigos' | 'az' | 'curtos'
@@ -155,26 +157,14 @@ watch([sort, tema, tag, ano], writeUrl)
       <button v-if="hasFilter" type="button" class="linkbtn reset" @click="clear">{{ t('arch.clearX') }}</button>
     </div>
 
-    <div class="loghead">
-      <span>{{ t('log.n') }}</span><span>{{ t('log.date') }}</span><span>{{ t('log.topic') }}</span><span>{{ t('log.title') }}</span>
-    </div>
-    <ul class="log">
+    <LogList head>
       <template v-for="g in groups" :key="g.ano || 'all'">
         <li v-if="g.ano" class="yr">{{ g.ano }} <span>{{ entries(g.posts.length) }}</span></li>
-        <li v-for="p in g.posts" :key="p.url">
-          <a :href="withBase(p.url)" :data-n="p.n">
-            <span class="n">{{ p.n }}</span>
-            <span class="d">{{ p.dataLog }}</span>
-            <span class="c">{{ p.tema }}</span>
-            <span class="t">
-              <b>{{ p.titulo }}</b>
-              <span v-if="p.ptOnly" class="ptb" :title="t('log.ptOnly')">pt</span>
-              <span v-if="sort === 'curtos'" class="c">{{ p.minutos }} min</span><i></i>→
-            </span>
-          </a>
-        </li>
+        <LogRow v-for="p in g.posts" :key="p.url" :post="p">
+          <template v-if="sort === 'curtos'" #extra><span class="c">{{ p.minutos }} min</span></template>
+        </LogRow>
       </template>
-    </ul>
+    </LogList>
     <p v-if="!filtered.length" class="empty">
       {{ t('arch.empty') }} <button type="button" class="linkbtn" @click="clear">{{ t('arch.clear') }}</button>
     </p>
