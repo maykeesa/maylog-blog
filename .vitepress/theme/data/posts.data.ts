@@ -31,6 +31,7 @@ export interface Post extends PostText {
   banner?: string
   capa?: string // imagem que representa o post: o banner ou a primeira imagem do texto
   contraste?: string
+  comentarios: boolean
   en?: PostText
   ptOnly?: boolean // preenchido na versão traduzida da lista, quando o post não tem inglês
 }
@@ -86,6 +87,7 @@ export default {
           banner: campos.banner,
           capa: coverOf(path.dirname(file), content, campos.banner),
           contraste: campos.contraste,
+          comentarios: campos.comentarios,
           en
         }
       })

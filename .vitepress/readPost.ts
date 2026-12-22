@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
+import { yesNo } from './yesNo'
 
 /*
   Leitor único do topo dos posts (index.md e index.en.md). Lista, janelinha, feed, busca e
@@ -23,6 +24,7 @@ export interface PostFields {
   banner?: string
   foco?: number // 0 (topo ou esquerda) a 1 (base ou direita)
   contraste?: Contraste
+  comentarios: boolean // sem o campo, o post aceita comentários
 }
 
 export interface ParsedPost {
@@ -86,6 +88,12 @@ export function parsePost(md: string): ParsedPost {
     avisos.push(`contraste "${contrasteText}" não existe; ficou automático. Use ${CONTRASTES.join(', ')}`)
   }
 
+  const comentariosText = text(raw.comentarios)
+  const comentarios = yesNo(raw.comentarios)
+  if (comentariosText !== undefined && comentarios === undefined) {
+    avisos.push(`comentarios "${comentariosText}" não existe; o post ficou com comentários. Use sim ou não`)
+  }
+
   return {
     campos: {
       titulo: text(raw.titulo),
@@ -96,7 +104,8 @@ export function parsePost(md: string): ParsedPost {
       tags: parseTags(raw.tags),
       banner: text(raw.banner),
       foco,
-      contraste
+      contraste,
+      comentarios: comentarios ?? true
     },
     content,
     avisos,

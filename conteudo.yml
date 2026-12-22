@@ -194,3 +194,15 @@ colofao:
 contador:
   url: /api/contador
   base: 0
+
+
+# Comentários no fim dos posts, pelo Giscus: ficam guardados nas Discussions do repositório no GitHub.
+# Os dois códigos saem de https://giscus.app/pt (data-repo-id e data-category-id) e não são secretos.
+# Para tirar os comentários de um post só, escreva "comentarios: não" no topo dele.
+# A conversa é ligada ao nome da pasta do post: se renomear a pasta, os comentários antigos se soltam.
+comentarios:
+  ativo: sim # sim | não
+  repo: maykeesa/maylog-blog
+  repo_id: R_kgDOVtwImA
+  categoria: Announcements
+  categoria_id: DIC_kwDOVtwImM4DOHyC

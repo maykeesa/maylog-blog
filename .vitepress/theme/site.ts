@@ -30,6 +30,7 @@ export interface Site {
   redes: Rede[]
   contato: { email: string }
   contador: { url: string; base: number }
+  comentarios: { ativo: boolean; repo: string; repoId: string; categoria: string; categoriaId: string }
   ficha: Par[]
   colofao: Par[]
 }

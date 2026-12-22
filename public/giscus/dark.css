@@ -1,0 +1,12 @@
+@import url('https://giscus.app/themes/dark.css');
+@import url('./comum.css');
+
+main {
+  --m-bg: #121212;
+  --m-ink: #dcdad3;
+  --m-muted: #8b8981;
+  --m-rule: #2f2e2b;
+  --m-bar: #1f1f1d;
+  --m-link: #93a9e0;
+  --m-sel: #3a3520;
+}

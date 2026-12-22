@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
 import type { Par, Rede, Site } from './theme/site'
+import { yesNo } from './yesNo'
 
 /*
   Lê o conteudo.yml da raiz e devolve no formato que o tema usa.
@@ -68,6 +69,11 @@ function parse(raw: Raw): { site: Site; avisos: string[] } {
   const pedida = opt(block(raw.previa, 'previa').imagem)
   const imagem = IMAGENS.find((i) => i === pedida)
   if (pedida && !imagem) avisos.push(`previa.imagem "${pedida}" não existe; ficou pontilhado. Use ${IMAGENS.join(', ')}`)
+  const com = block(raw.comentarios, 'comentarios')
+  const ligado = yesNo(com.ativo)
+  if (opt(com.ativo) && ligado === undefined) avisos.push(`comentarios.ativo "${str(com.ativo)}" não existe; ficou desligado. Use sim ou não`)
+  const faltam = ['repo', 'repo_id', 'categoria', 'categoria_id'].filter((k) => !opt(com[k]))
+  if (ligado && faltam.length) avisos.push(`os comentários ficaram desligados: falta preencher ${faltam.join(', ')} em "comentarios"`)
   const site: Site = {
     nome: str(s.nome || 'maylog'),
     autor: str(s.autor),
@@ -80,6 +86,13 @@ function parse(raw: Raw): { site: Site; avisos: string[] } {
     redes: list(raw.redes, 'redes', toRede),
     contato: { email: str(block(raw.contato, 'contato').email) },
     contador: { url: str(contador.url), base: Number(contador.base) || 0 },
+    comentarios: {
+      ativo: ligado === true && !faltam.length,
+      repo: str(com.repo),
+      repoId: str(com.repo_id),
+      categoria: str(com.categoria),
+      categoriaId: str(com.categoria_id)
+    },
     ficha: list(raw.ficha, 'ficha', toPar),
     colofao: list(raw.colofao, 'colofao', toPar)
   }

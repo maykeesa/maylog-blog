@@ -1,0 +1,12 @@
+@import url('https://giscus.app/themes/light.css');
+@import url('./comum.css');
+
+main {
+  --m-bg: #f1e7d0;
+  --m-ink: #3b2f22;
+  --m-muted: #7d6a52;
+  --m-rule: #d8c8a6;
+  --m-bar: #e5d6b6;
+  --m-link: #8b2e1a;
+  --m-sel: #f3d58a;
+}

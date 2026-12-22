@@ -5,12 +5,14 @@ import PostToc from '../components/PostToc.vue'
 import RelatedPosts from '../components/RelatedPosts.vue'
 import BannerArt from '../components/BannerArt.vue'
 import ShareBar from '../components/ShareBar.vue'
+import Comments from '../components/Comments.vue'
+import { data as site } from '../data/site.data'
 import { computed } from 'vue'
 import { bannerOf } from '../lib/banners'
 import { useI18n } from '../composables/useI18n'
 
 const { post, newer, older } = useCurrentPost()
-const { t, href } = useI18n()
+const { t, href, lang } = useI18n()
 const banner = computed(() => (post.value ? bannerOf(post.value) : undefined))
 
 /* link para os arquivos já filtrados (ex.: /arquivos?tag=java) */
@@ -47,6 +49,8 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
     <ShareBar :post="post" />
 
     <RelatedPosts :post="post" />
+
+    <Comments v-if="site.comentarios.ativo && post.comentarios" :key="`${post.slug}-${lang}`" :slug="post.slug" />
 
     <nav class="pager" aria-label="Entradas">
       <a v-if="older" :href="withBase(older.url)">← {{ older.n }} {{ older.titulo }}</a>

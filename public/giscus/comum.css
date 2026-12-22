@@ -1,0 +1,60 @@
+/*
+  Tema dos comentários (Giscus), dentro do quadro do giscus.app.
+  Cada tema (white.css, dark.css, sepia.css) define as cores --m-*, copiadas de
+  .vitepress/theme/styles/tokens.css: se mudar uma cor lá, mude aqui também.
+*/
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap');
+
+main {
+  --color-fg-default: var(--m-ink);
+  --color-fg-muted: var(--m-muted);
+  --color-fg-subtle: var(--m-muted);
+  --color-canvas-default: var(--m-bg);
+  --color-canvas-overlay: var(--m-bg);
+  --color-canvas-inset: var(--m-bg);
+  --color-canvas-subtle: var(--m-bar);
+  --color-border-default: var(--m-rule);
+  --color-border-muted: var(--m-rule);
+  --color-neutral-muted: var(--m-bar);
+  --color-accent-fg: var(--m-link);
+  --color-accent-emphasis: var(--m-link);
+  --color-accent-muted: var(--m-link);
+  --color-accent-subtle: var(--m-sel);
+  --color-btn-text: var(--m-ink);
+  --color-btn-bg: var(--m-bar);
+  --color-btn-border: var(--m-rule);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: var(--m-rule);
+  --color-btn-hover-border: var(--m-muted);
+  --color-btn-active-bg: var(--m-rule);
+  --color-btn-active-border: var(--m-muted);
+  --color-btn-selected-bg: var(--m-rule);
+  --color-btn-primary-text: var(--m-bg);
+  --color-btn-primary-bg: var(--m-ink);
+  --color-btn-primary-border: var(--m-ink);
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: var(--m-link);
+  --color-btn-primary-hover-border: var(--m-link);
+  --color-btn-primary-selected-bg: var(--m-link);
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: var(--m-muted);
+  --color-btn-primary-disabled-bg: var(--m-bar);
+  --color-btn-primary-disabled-border: var(--m-rule);
+  --color-action-list-item-default-hover-bg: var(--m-bar);
+  --color-segmented-control-bg: var(--m-bar);
+  --color-segmented-control-button-bg: var(--m-bg);
+  --color-segmented-control-button-selected-border: var(--m-muted);
+  --color-social-reaction-bg-hover: var(--m-bar);
+  --color-social-reaction-bg-reacted-hover: var(--m-sel);
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+}
+main .markdown,
+main .markdown-body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 17px;
+}
+main .pagination-loader-container {
+  background-image: none;
+}

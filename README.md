@@ -144,6 +144,7 @@ Mais texto, com **negrito**, *itálico* e [links](https://exemplo.com).
 | `banner` | não | Caminho da foto de capa (passo 3) |
 | `contraste` | não | `baixo`, `normal` ou `alto`, para forçar o contraste do pontilhado (sem ele, é escolhido sozinho) |
 | `foco` | não | Parte da foto que fica no corte: `topo`, `centro`, `base`, `esquerda`, `direita` ou de `0` a `100` (sem ele, é escolhida sozinha) |
+| `comentarios` | não | `não` tira os comentários deste post (sem ele, o post tem comentários quando estão ligados no `conteudo.yml`) |
 | `resumo` | não | Resumo escolhido à mão para listas e busca (sem ele, usa o primeiro parágrafo) |
 
 * O tempo de leitura é calculado sozinho.
@@ -392,7 +393,7 @@ As imagens sorteadas na home (e usadas nos posts sem nenhuma imagem) ficam em `c
 | Arquivo | O que muda |
 |---|---|
 | `sobre.md` / `en/sobre.md` | Texto de apresentação da página sobre |
-| `conteudo.yml` | Domínio, frase do topo, bloco "agora", canais, redes, contato, ficha, colofão e contador de visitas. Sem mexer em código: salve e, com `npm run dev`, a página atualiza na hora |
+| `conteudo.yml` | Domínio, frase do topo, bloco "agora", canais, redes, contato, ficha, colofão, contador de visitas e comentários (Giscus). Sem mexer em código: salve e, com `npm run dev`, a página atualiza na hora |
 | `.vitepress/theme/styles/tokens.css` | Cores dos temas white, dark e sepia |
 | `.vitepress/theme/lib/i18n.ts` | Textos da interface em português e inglês |
 | `TODO.md` | O que ainda falta fazer |
