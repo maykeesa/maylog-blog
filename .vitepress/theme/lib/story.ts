@@ -187,7 +187,15 @@ export async function drawStory(
       lh = Math.round(size * 1.28)
       lines = wrap(ctx, opts.quote, W)
       size -= 4
-    } while (lines.length * lh > 700 && size > 40)
+    } while (lines.length * lh > 480 && size >= 46)
+    /* trecho longo demais mesmo na letra menor: termina em "…" antes da imagem */
+    const max = Math.floor(480 / lh)
+    if (lines.length > max) {
+      lines = lines.slice(0, max)
+      let last = lines[max - 1]
+      while (last.includes(' ') && ctx.measureText(last + '…').width > W) last = last.slice(0, last.lastIndexOf(' '))
+      lines[max - 1] = last.replace(/[\s,.;:!?…]+$/, '') + '…'
+    }
     let qy = 760
     ctx.fillStyle = c.ink
     for (const l of lines) {
