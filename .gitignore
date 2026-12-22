@@ -6,3 +6,5 @@ node_modules/
 posts/**/*.dither.png
 posts/**/*.previa.webp
 cenas/**/*.dither.png
+.claude/skills/typescript-best-practices/
+skills-lock.json
