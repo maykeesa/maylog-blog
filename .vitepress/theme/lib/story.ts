@@ -70,6 +70,29 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   return lines
 }
 
+/* como o wrap, mas por itens separados por " · " (um item nunca é partido) */
+function wrapItems(ctx: CanvasRenderingContext2D, items: string[], maxW: number, maxLines: number) {
+  const sep = ' · '
+  const lines: string[] = []
+  let cur = ''
+  for (let i = 0; i < items.length; i++) {
+    const t = cur ? cur + sep + items[i] : items[i]
+    if (ctx.measureText(t).width <= maxW || !cur) {
+      cur = t
+      continue
+    }
+    if (lines.length === maxLines - 1) {
+      /* última linha cheia: fecha com "…" no lugar do que sobrou */
+      while (cur.includes(sep) && ctx.measureText(cur + sep + '…').width > maxW) cur = cur.slice(0, cur.lastIndexOf(sep))
+      return [...lines, cur + sep + '…']
+    }
+    lines.push(cur)
+    cur = items[i]
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
 export interface StoryLabels {
   entry: string
   excerpt: string
@@ -147,7 +170,13 @@ export async function drawStory(
     y += 24
     ctx.fillStyle = c.muted
     ctx.font = `400 30px ${MONO}`
-    ctx.fillText([p.tema, ...p.tags.map((t) => '#' + t)].join(' · '), M, Math.min(y, 1520))
+    /* tema e tags quebram em linhas sem partir uma tag; o que não couber acima do rodapé vira "…" */
+    y = Math.min(y, 1520)
+    const maxLines = Math.max(1, Math.floor((1520 - y) / 44) + 1)
+    for (const l of wrapItems(ctx, [p.tema, ...p.tags.map((t) => '#' + t)], W, maxLines)) {
+      ctx.fillText(l, M, y)
+      y += 44
+    }
   } else {
     ctx.fillStyle = c.link
     ctx.font = `700 240px ${SERIF}`
