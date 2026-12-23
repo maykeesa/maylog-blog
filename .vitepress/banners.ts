@@ -104,7 +104,7 @@ async function ditherScenes(root: string, log: (m: string) => void) {
 
 export async function ditherAll(root: string, log = (m: string) => console.log(m)) {
   await ditherScenes(root, log)
-  const postsDir = path.join(root, 'posts')
+  const postsDir = path.join(root, 'conteudo/posts')
   if (!fs.existsSync(postsDir)) return
   for (const dir of fs.readdirSync(postsDir)) {
     const md = path.join(postsDir, dir, 'index.md')
@@ -119,7 +119,7 @@ export async function ditherAll(root: string, log = (m: string) => console.log(m
     if (!cover) continue
     const src = path.join(postsDir, dir, cover)
     if (!fs.existsSync(src)) {
-      log(`[maylog] banner não encontrado: posts/${dir}/${cover}`)
+      log(`[maylog] banner não encontrado: conteudo/posts/${dir}/${cover}`)
       continue
     }
     const out = ditherOutput(src)
@@ -127,9 +127,9 @@ export async function ditherAll(root: string, log = (m: string) => console.log(m
     if (Math.min(mtime(out), mtime(preview)) >= Math.max(mtime(src), mtime(md))) continue
     try {
       await convertCover(src, out, preview, post.campos)
-      log(`[maylog] imagem pontilhada: posts/${dir}/${path.basename(out)}`)
+      log(`[maylog] imagem pontilhada: conteudo/posts/${dir}/${path.basename(out)}`)
     } catch (e) {
-      log(`[maylog] não deu para converter posts/${dir}/${cover}: ${(e as Error).message}`)
+      log(`[maylog] não deu para converter conteudo/posts/${dir}/${cover}: ${(e as Error).message}`)
     }
   }
 }
@@ -147,7 +147,7 @@ export function ditherBanners(): Plugin {
     configureServer(server) {
       const onChange = async (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (!(rel.startsWith('posts/') || rel.startsWith('cenas/')) || isGenerated(rel)) return
+        if (!(rel.startsWith('conteudo/posts/') || rel.startsWith('cenas/')) || isGenerated(rel)) return
         if (/\.(md|jpe?g|png|webp)$/i.test(rel)) await ditherAll(root)
       }
       server.watcher.on('add', onChange)

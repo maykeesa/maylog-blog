@@ -4,7 +4,7 @@ import type { Post } from '../data/posts.data'
   Endereços do banner de cada post: a foto original e a versão pontilhada gerada no build.
   Os arquivos são encontrados pelo Vite, que já cuida de copiar e versionar.
 */
-const images = import.meta.glob('/posts/*/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', {
+const images = import.meta.glob('/conteudo/posts/*/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', {
   eager: true,
   query: '?url',
   import: 'default'
@@ -17,7 +17,7 @@ export interface Banner {
 
 export function bannerOf(p: Post): Banner | undefined {
   if (!p.banner) return undefined
-  const key = `/posts/${p.slug}/${p.banner}`
+  const key = `/conteudo/posts/${p.slug}/${p.banner}`
   const original = images[key]
   if (!original) return undefined
   return { original, dither: images[key.replace(/\.[^.]+$/, '.dither.png')] }
@@ -26,7 +26,7 @@ export function bannerOf(p: Post): Banner | undefined {
 /* imagem que representa o post fora dele (banner ou primeira imagem do texto): pontilhada e foto real, no mesmo corte */
 export function previewOf(p: Pick<Post, 'slug' | 'capa'>): { dither?: string; foto?: string } | undefined {
   if (!p.capa) return undefined
-  const base = `/posts/${p.slug}/${p.capa}`.replace(/\.[^.]+$/, '')
+  const base = `/conteudo/posts/${p.slug}/${p.capa}`.replace(/\.[^.]+$/, '')
   return { dither: images[`${base}.dither.png`], foto: images[`${base}.previa.webp`] }
 }
 

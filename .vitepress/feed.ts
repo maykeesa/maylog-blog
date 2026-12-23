@@ -40,7 +40,7 @@ function siteConfig(): SiteConfig {
 async function loadItems(lang: Lang): Promise<Item[]> {
   const config = siteConfig()
   const md = await createMarkdownRenderer(config.srcDir, config.markdown, config.site.base, config.logger)
-  const postsDir = path.join(config.srcDir, 'posts')
+  const postsDir = path.join(config.srcDir, 'conteudo/posts')
   if (!fs.existsSync(postsDir)) return []
   return fs
     .readdirSync(postsDir)

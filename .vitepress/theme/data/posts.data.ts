@@ -6,8 +6,8 @@ import { readPost, type PostFields } from '../../readPost'
 
 /*
   Lê todos os posts durante o build:
-    posts/NNN-slug/index.md      → versão em português (obrigatória)
-    posts/NNN-slug/index.en.md   → versão em inglês (opcional)
+    conteudo/posts/NNN-slug/index.md      → versão em português (obrigatória)
+    conteudo/posts/NNN-slug/index.en.md   → versão em inglês (opcional)
   O número do registro vem do começo do nome da pasta (ex.: 012-sobre-escrever).
 */
 
@@ -62,7 +62,7 @@ function readText(file: string, fallbackTitle: string): { campos: PostFields; co
 }
 
 export default {
-  watch: ['../../../posts/*/index.md', '../../../posts/*/index.en.md'],
+  watch: ['../../../conteudo/posts/*/index.md', '../../../conteudo/posts/*/index.en.md'],
   load(files: string[]): Post[] {
     const ptFiles = files.filter((f) => f.endsWith(`${path.sep}index.md`) || f.endsWith('/index.md'))
     return ptFiles

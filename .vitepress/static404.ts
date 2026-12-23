@@ -14,7 +14,7 @@ import postsLoader from './theme/data/posts.data'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 function recentPosts(srcDir: string) {
-  const dir = path.join(srcDir, 'posts')
+  const dir = path.join(srcDir, 'conteudo/posts')
   if (!fs.existsSync(dir)) return []
   const files = fs
     .readdirSync(dir)

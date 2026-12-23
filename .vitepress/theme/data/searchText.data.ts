@@ -20,7 +20,7 @@ export { data }
 const read = (file: string) => (fs.existsSync(file) ? plain(readPost(file).content) : undefined)
 
 export default {
-  watch: ['../../../posts/*/index.md', '../../../posts/*/index.en.md'],
+  watch: ['../../../conteudo/posts/*/index.md', '../../../conteudo/posts/*/index.en.md'],
   load(files: string[]): Record<string, SearchText> {
     const out: Record<string, SearchText> = {}
     for (const file of files.filter((f) => /[\\/]index\.md$/.test(f))) {

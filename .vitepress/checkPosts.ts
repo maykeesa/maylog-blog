@@ -34,18 +34,18 @@ function check(root: string): { avisos: string[]; erros: string[] } {
   } catch (e) {
     erros.push(message(e))
   }
-  const postsDir = path.join(root, 'posts')
+  const postsDir = path.join(root, 'conteudo/posts')
   for (const dir of fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : []) {
     const file = path.join(postsDir, dir, 'index.md')
     if (!fs.existsSync(file)) continue
     const problems = dir.startsWith('_') ? avisos : erros
     try {
       const post = readPost(file)
-      avisos.push(...post.avisos.map((a) => `[maylog] posts/${dir}: ${a}`))
+      avisos.push(...post.avisos.map((a) => `[maylog] conteudo/posts/${dir}: ${a}`))
       for (const name of badImageNames(path.join(postsDir, dir))) {
-        problems.push(`[maylog] posts/${dir}: a imagem "${name}" tem % no nome. Renomeie sem o %`)
+        problems.push(`[maylog] conteudo/posts/${dir}: a imagem "${name}" tem % no nome. Renomeie sem o %`)
       }
-      if (post.erro) problems.push(`[maylog] posts/${dir}: ${post.erro}`)
+      if (post.erro) problems.push(`[maylog] conteudo/posts/${dir}: ${post.erro}`)
     } catch (e) {
       problems.push(message(e))
     }
@@ -53,16 +53,17 @@ function check(root: string): { avisos: string[]; erros: string[] } {
   const vistos = new Set<string>()
   for (const file of bilheteFiles(root)) {
     const nome = path.basename(file)
+    const onde = path.relative(root, file).replace(/\\/g, '/')
     const problems = nome.startsWith('_') ? avisos : erros
     const id = parseName(file)?.id
     if (!id) {
-      problems.push(`[maylog] bilhetes/${nome}: o nome precisa ser a data e a hora, como 2026-12-23-2215.md`)
+      problems.push(`[maylog] ${onde}: o nome precisa ser a data e a hora, como 2026-12-23-2215.md`)
       continue
     }
-    if (vistos.has(id)) problems.push(`[maylog] bilhetes/${nome}: já existe outro bilhete nesse mesmo minuto`)
+    if (vistos.has(id)) problems.push(`[maylog] ${onde}: já existe outro bilhete nesse mesmo minuto`)
     vistos.add(id)
     const texto = readBilhetes([file])[0]?.texto
-    if (texto && texto.length > 500) avisos.push(`[maylog] bilhetes/${nome}: tem ${texto.length} letras. Talvez seja um post`)
+    if (texto && texto.length > 500) avisos.push(`[maylog] ${onde}: tem ${texto.length} letras. Talvez seja um post`)
   }
   return { avisos, erros }
 }
@@ -89,7 +90,7 @@ export function checkPosts(): Plugin {
     configureServer(server) {
       const onChange = (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (rel === 'conteudo.yml' || /^(posts\/[^/]+\/index|bilhetes\/[^/]+)\.md$/.test(rel)) run()
+        if (rel === 'conteudo.yml' || /^conteudo\/(posts\/[^/]+\/index|bilhetes\/.+)\.md$/.test(rel)) run()
       }
       server.watcher.on('add', onChange)
       server.watcher.on('change', onChange)

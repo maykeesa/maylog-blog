@@ -42,7 +42,7 @@ async function copy() {
 
 <template>
   <article class="bilhete">
-    <!-- o HTML sai do Markdown dos arquivos em bilhetes/, montado no build -->
+    <!-- o HTML sai do Markdown dos arquivos em conteudo/bilhetes/, montado no build -->
     <div class="txt" lang="pt-BR" v-html="bilhete.html"></div>
     <footer>
       <a :href="withBase(link)"><time :datetime="`${bilhete.data}T${bilhete.hora}`">{{ date }} · {{ bilhete.hora }}</time></a>

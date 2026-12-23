@@ -15,8 +15,8 @@ export function imageDimensions(md: MarkdownRenderer, srcDir: string) {
     const token = tokens[idx]
     const src = token.attrGet('src') || ''
     if (src && !/^(https?:)?\/\//.test(src) && !token.attrGet('width')) {
-      /* caminho relativo ao arquivo do post, ou a partir da raiz do projeto (/posts/...) */
-      const base = src.startsWith('/') ? srcDir : path.dirname(String(env?.path ?? ''))
+      /* caminho relativo ao arquivo do post, ou a partir da raiz do projeto (/conteudo/posts/...) */
+      const base = src.startsWith('/') ? srcDir : path.dirname(String(env?.realPath ?? env?.path ?? ''))
       const file = path.join(base, decodeURI(src.replace(/[?#].*$/, '')))
       try {
         if (fs.existsSync(file)) {

@@ -3,8 +3,8 @@ node_modules/
 .vitepress/dist/
 .DS_Store
 *.log
-posts/**/*.dither.png
-posts/**/*.previa.webp
+conteudo/posts/**/*.dither.png
+conteudo/posts/**/*.previa.webp
 cenas/**/*.dither.png
 .claude/skills/typescript-best-practices/
 skills-lock.json

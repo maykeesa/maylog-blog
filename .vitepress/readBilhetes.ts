@@ -3,7 +3,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 
 /*
-  Bilhetes: textos de poucas linhas, um arquivo por bilhete em bilhetes/, só com o texto.
+  Bilhetes: textos de poucas linhas, um arquivo por bilhete em conteudo/bilhetes/<ano>/, só com o texto.
   A data e a hora vêm do nome: 2026-12-23-2215.md (ou 202612232215.md, como o Obsidian cria).
   Nome começando com _ é rascunho: aparece no npm run dev e fica fora do site publicado.
 */
@@ -29,11 +29,11 @@ export function parseName(file: string): { id: string; data: string; hora: strin
 }
 
 export function bilheteFiles(root: string): string[] {
-  const dir = path.join(root, 'bilhetes')
+  const dir = path.join(root, 'conteudo/bilhetes')
   if (!fs.existsSync(dir)) return []
   return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.md') && !f.startsWith('.'))
+    .readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.md') && !path.basename(f).startsWith('.'))
     .map((f) => path.join(dir, f))
 }
 

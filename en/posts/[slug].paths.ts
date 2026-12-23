@@ -8,15 +8,15 @@ import { readPost } from '../../.vitepress/readPost'
   Usa o index.en.md quando existe; senão mostra o texto em português (com um aviso na página).
 */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const postsDir = path.join(root, 'posts')
+const postsDir = path.join(root, 'conteudo/posts')
 
 /* imagens com caminho relativo apontam para a pasta original do post */
 function fixImages(body: string, folder: string) {
-  return body.replace(/(!\[[^\]]*\]\()(?!https?:|\/)(\.\/)?([^)]+\))/g, `$1/posts/${folder}/$3`)
+  return body.replace(/(!\[[^\]]*\]\()(?!https?:|\/)(\.\/)?([^)]+\))/g, `$1/conteudo/posts/${folder}/$3`)
 }
 
 export default {
-  watch: ['../../posts/*/index.md', '../../posts/*/index.en.md'],
+  watch: ['../../conteudo/posts/*/index.md', '../../conteudo/posts/*/index.en.md'],
   paths() {
     if (!fs.existsSync(postsDir)) return []
     return fs

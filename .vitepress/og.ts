@@ -31,7 +31,7 @@ interface Meta {
 }
 
 const root = process.cwd()
-const postsDir = path.join(root, 'posts')
+const postsDir = path.join(root, 'conteudo/posts')
 const cache = new Map<string, ParsedPost>()
 
 function read(file: string): ParsedPost | undefined {

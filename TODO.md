@@ -8,7 +8,7 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 - [ ] Painel para escrever e editar posts pelo navegador (`maylog.net/admin`), sem abrir o projeto nem dar push: um CMS baseado em git (Sveltia CMS, de preferência; Decap CMS é a alternativa mais conhecida), em que cada post salvo vira um commit no GitHub e a Vercel publica sozinha.
   - Login com a conta do GitHub, com o OAuth feito por uma função em `api/`, como a do contador.
-  - Coleção dos posts apontando para `posts/<pasta>/index.md`, com os campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `banner`, `contraste`, `resumo`) e as imagens indo para a pasta `imagens/` do próprio post.
+  - Coleção dos posts apontando para `conteudo/posts/<pasta>/index.md`, com os campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `banner`, `contraste`, `resumo`) e as imagens indo para a pasta `imagens/` do próprio post.
   - Versão em inglês (`index.en.md`) como segundo idioma do mesmo post.
   - Pensar em como gerar o número da pasta (`003-…`) sozinho, já que o CMS não sabe qual é o próximo.
   - Reduzir as fotos enviadas pelo painel (no envio ou no build), para não subir imagens de vários MB.

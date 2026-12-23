@@ -72,8 +72,9 @@ O build confere o topo dos posts: uma data inválida interrompe a publicação e
 
 ```
 maylog-blog/
-├── posts/             ← um post por pasta, com o texto e as imagens
-├── bilhetes/          ← textos curtos, um arquivo por bilhete
+├── conteudo/
+│   ├── posts/         ← um post por pasta, com o texto e as imagens
+│   └── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
 ├── cenas/             ← imagens da página inicial, da 404 e da página sobre
 ├── conteudo.yml       ← textos, links e opções do site, sem mexer em código
 ├── en/                ← páginas em inglês

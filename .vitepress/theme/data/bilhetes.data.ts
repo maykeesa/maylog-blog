@@ -15,7 +15,7 @@ declare const data: Bilhete[]
 export { data }
 
 export default {
-  watch: ['../../../bilhetes/*.md'],
+  watch: ['../../../conteudo/bilhetes/**/*.md'],
   async load(files: string[]): Promise<Bilhete[]> {
     const config = (globalThis as unknown as { VITEPRESS_CONFIG: SiteConfig }).VITEPRESS_CONFIG
     const md = await createMarkdownRenderer(config.srcDir, config.markdown, config.site.base, config.logger)
