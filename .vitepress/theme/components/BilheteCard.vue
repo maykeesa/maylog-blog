@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import { withBase } from 'vitepress'
 import type { Bilhete } from '../data/bilhetes.data'
 import { data as site } from '../data/site.data'
 import { useI18n } from '../composables/useI18n'
 import { useFlash } from '../composables/useFlash'
 import { useTheme } from '../composables/useTheme'
-import { midiaResto, TIPOS } from '../lib/midias'
+import { midiaResto } from '../lib/midias'
+import BilheteInfo from './BilheteInfo.vue'
+import MidiaList from './MidiaList.vue'
 import StoryModal from './StoryModal.vue'
 
 /* Um bilhete: o papelzinho com o texto, a data (que é o link dele) e o compartilhar. */
@@ -15,9 +16,7 @@ const { t, lang, href } = useI18n()
 const { theme } = useTheme()
 const { message: copied, flash } = useFlash()
 
-const link = computed(() => `${href('/bilhetes')}#${bilhete.id}`)
-const url = computed(() => site.url.replace(/\/$/, '') + link.value)
-const date = computed(() => (lang.value === 'en' ? bilhete.data.replace(/-/g, '.') : bilhete.data.split('-').reverse().join('.')))
+const url = computed(() => `${site.url.replace(/\/$/, '')}${href('/bilhetes')}#${bilhete.id}`)
 const story = shallowRef(false)
 
 /* assinatura da imagem: a primeira mídia ou, sem mídia, o autor que fecha a citação */
@@ -53,17 +52,9 @@ async function copy() {
   <article class="bilhete">
     <!-- o HTML sai do Markdown dos arquivos em conteudo/bilhetes/, montado no build -->
     <div class="txt" lang="pt-BR" v-html="bilhete.html"></div>
-    <ul v-if="bilhete.midias.length" class="midias" :aria-label="t('bil.midias')">
-      <li v-for="(m, i) in bilhete.midias" :key="i">
-        <span class="tipo">{{ TIPOS[m.tipo][lang] }}</span>
-        <span>
-          <a v-if="m.link" :href="m.link" target="_blank" rel="noopener">{{ m.titulo }}</a>
-          <template v-else>{{ m.titulo }}</template>{{ midiaResto(m, lang) }}
-        </span>
-      </li>
-    </ul>
+    <MidiaList v-if="bilhete.midias.length" class="origem" :midias="bilhete.midias" />
     <footer>
-      <a :href="withBase(link)"><time :datetime="`${bilhete.data}T${bilhete.hora}`">{{ date }} · {{ bilhete.hora }}</time></a>
+      <BilheteInfo :bilhete="bilhete" />
       <span class="acts">
         <button type="button" class="linkbtn" @click="copy">{{ copied || t('share.copy') }}</button>
         <button type="button" class="linkbtn" @click="story = true">{{ t('bil.image') }}</button>
@@ -143,24 +134,10 @@ async function copy() {
 .txt :deep(.galeria figure:last-child:nth-child(odd) img) {
   aspect-ratio: 2;
 }
-.midias {
-  list-style: none;
+.origem {
   margin: 0 0 14px;
-  padding: 10px 0 0;
+  padding-top: 10px;
   border-top: 1px dotted var(--muted);
-  display: grid;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.midias li {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  overflow-wrap: anywhere;
-}
-.midias .tipo {
-  color: var(--muted);
 }
 .bilhete footer {
   display: flex;
@@ -169,10 +146,6 @@ async function copy() {
   gap: 4px 16px;
   font-family: var(--mono);
   font-size: 12px;
-}
-.bilhete footer > a,
-.bilhete footer > a:visited {
-  color: var(--muted);
 }
 .acts {
   display: flex;

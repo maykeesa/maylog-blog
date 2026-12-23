@@ -8,7 +8,7 @@ import { useI18n } from '../composables/useI18n'
 import Section from '../components/Section.vue'
 import LogList from '../components/LogList.vue'
 import SceneArt from '../components/SceneArt.vue'
-import BilheteCard from '../components/BilheteCard.vue'
+import BilheteResumo from '../components/BilheteResumo.vue'
 import TopArtist from '../components/TopArtist.vue'
 
 const { t, lang, entries, href, posts } = useI18n()
@@ -37,7 +37,7 @@ onMounted(() => {
 
   <Section v-if="bilhete" id="bilhete" :label="t('bil.last')">
     <template #side><a :href="withBase(href('/bilhetes'))">{{ t('bil.all') }}</a></template>
-    <BilheteCard :bilhete="bilhete" />
+    <BilheteResumo :bilhete="bilhete" />
   </Section>
 
   <Section id="recentes" :label="t('home.recent')" :side="entries(posts.length)">
