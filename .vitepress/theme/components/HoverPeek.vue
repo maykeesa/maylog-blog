@@ -33,9 +33,10 @@ async function place(x: number, y: number) {
   /* com o tamanho da página aumentado, a janelinha também cresce: as contas são feitas na tela e convertidas */
   const z = currentZoom()
   const pw = el.offsetWidth * z, ph = el.offsetHeight * z
-  let left = x + 18, top = y + 18
+  let left = x + 18
   if (left + pw > window.innerWidth - 12) left = Math.max(12, x - pw - 18)
-  if (top + ph > window.innerHeight - 12) top = Math.max(12, y - ph - 18)
+  /* perto da borda de baixo ela encosta e para, ao lado do mouse, em vez de pular para cima dele */
+  const top = Math.max(12, Math.min(y + 18, window.innerHeight - 12 - ph))
   pos.value = { left: left / z, top: top / z }
 }
 
