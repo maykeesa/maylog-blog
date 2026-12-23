@@ -116,6 +116,8 @@ export default defineConfig({
   },
   /* título da aba e descrição vêm do post (titulo e subtitulo), nos dois idiomas */
   transformPageData(pageData) {
+    /* post criado com o npm run dev já ligado: o VitePress ainda não o conhece em "rewrites" e o trataria como página comum */
+    pageData.relativePath = pageData.relativePath.replace(/^conteudo\/posts\//, 'posts/')
     const info = pageInfo(pageData.relativePath, pageData.params)
     const t = info.title ?? pageData.frontmatter.titulo
     if (t) pageData.title = String(t)
