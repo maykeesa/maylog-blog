@@ -14,8 +14,12 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
   - Reduzir as fotos enviadas pelo painel (no envio ou no build), para não subir imagens de vários MB.
   - Rascunhos: ver se dá para usar a pasta com `_` ou um fluxo de revisão, com prévia da Vercel antes de publicar.
   - Escrever no Obsidian e colar no painel: fazer o build entender o jeito do Obsidian, para colar sem converter nada. `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. As imagens sobem pelo painel com o mesmo nome do Obsidian (nomes com espaço, como `Pasted image 2026….png`, precisam funcionar).
+- [ ] Livro de visitas: uma página `/visitas` (e `/en/`) para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
+- [ ] Séries: ligar textos em partes, com um campo no topo do post, "parte 2 de 3" na página e links para as outras partes.
+- [ ] Versão para imprimir: só o texto e as imagens do post, sem menus, comentários nem rodapé, para ler no papel ou salvar em PDF.
+- [ ] Post ao acaso: um link "me surpreenda" no menu. Fazer quando houver uns 10 posts.
 
-## para depois do blog no ar
+## para mais adiante
 
 - [ ] Newsletter por e-mail, com um serviço próprio em Java que outros sistemas também possam usar para enviar e-mails (repositório separado do blog).
   - O serviço organiza (modelos, fila, novas tentativas, histórico) e um provedor entrega (Amazon SES, Resend, Brevo…). Começar com um só, atrás de uma interface `EmailProvider`, para poder trocar depois.
@@ -28,6 +32,8 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
     - Só trocar de provedor quando ele recusar claramente; se demorar a responder, não reenviar por outro, para não duplicar.
     - Uma lista de bloqueio só, alimentada pelos avisos de todos os provedores, e uma conta por provedor.
   - Cuidados: LGPD (guardar o mínimo, registrar o consentimento, apagar quando pedirem), SPF, DKIM e DMARC no DNS do domínio, e hospedagem com backup fora da Vercel.
+- [ ] Aviso de link quebrado: checagem semanal dos links dos posts pelo GitHub Actions. Sem pressa, faz sentido com mais posts.
+- [ ] Backup dos comentários: tarefa semanal que salva as conversas do Giscus num arquivo, para uma migração futura. Sem pressa, faz sentido com mais comentários.
 
 ## pontos técnicos conhecidos
 
