@@ -13,6 +13,7 @@ import Home from './pages/Home.vue'
 import Post from './pages/Post.vue'
 import Archive from './pages/Archive.vue'
 import About from './pages/About.vue'
+import Bilhetes from './pages/Bilhetes.vue'
 import NotFound from './pages/NotFound.vue'
 
 const { frontmatter, page } = useData()
@@ -63,6 +64,7 @@ const footline = computed(() => {
       <Home v-else-if="layout === 'home'" />
       <Post v-else-if="layout === 'post'" />
       <Archive v-else-if="layout === 'arquivo'" />
+      <Bilhetes v-else-if="layout === 'bilhetes'" />
       <About v-else-if="layout === 'sobre'" />
       <Content v-else />
     </main>

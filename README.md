@@ -40,6 +40,7 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 * Busca em título, tema, tags e texto, com filtros como `tag:java` ou `data:2026.11`
 * Arquivo com filtros por tema, tag e ano, que ficam no endereço e podem ser compartilhados
 * Posts relacionados por tema e tags
+* Bilhetes: textos de poucas linhas entre um post e outro, com feed próprio
 
 **Conversa e compartilhamento**
 
@@ -72,6 +73,7 @@ O build confere o topo dos posts: uma data inválida interrompe a publicação e
 ```
 maylog-blog/
 ├── posts/             ← um post por pasta, com o texto e as imagens
+├── bilhetes/          ← textos curtos, um arquivo por bilhete
 ├── cenas/             ← imagens da página inicial, da 404 e da página sobre
 ├── conteudo.yml       ← textos, links e opções do site, sem mexer em código
 ├── en/                ← páginas em inglês

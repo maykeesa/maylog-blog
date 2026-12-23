@@ -6,6 +6,7 @@ import { ZOOM_CHOICES, useZoom } from '../composables/useZoom'
 import { useI18n } from '../composables/useI18n'
 import { useCurrentPost } from '../composables/usePosts'
 import { data as site } from '../data/site.data'
+import { data as bilhetes } from '../data/bilhetes.data'
 
 const { since } = defineProps<{ since?: string }>()
 const { theme, setTheme } = useTheme()
@@ -23,6 +24,7 @@ const isPost = computed(() => /^(en\/)?posts\//.test(page.value.relativePath))
 const current = computed(() => {
   const layout = frontmatter.value.layout
   if (layout === 'home') return 'log'
+  if (layout === 'bilhetes') return 'bilhetes'
   if (layout === 'arquivo') return 'arquivos'
   if (layout === 'sobre') return 'sobre'
   return ''
@@ -30,6 +32,8 @@ const current = computed(() => {
 
 const nav = computed(() => [
   { key: 'log', label: t('nav.log'), href: href('/') },
+  /* só entra no menu depois do primeiro bilhete */
+  ...(bilhetes.length ? [{ key: 'bilhetes', label: t('nav.bilhetes'), href: href('/bilhetes') }] : []),
   { key: 'arquivos', label: t('nav.arquivos'), href: href('/arquivos') },
   { key: 'sobre', label: t('nav.sobre'), href: href('/sobre') }
 ])
@@ -40,7 +44,7 @@ const switchTo = computed(() => {
     return { pt: post.value.url.startsWith('/en/') ? `/posts/${post.value.slug}/` : post.value.url, en: post.value.enUrl }
   }
   const layout = frontmatter.value.layout
-  const path = layout === 'arquivo' ? '/arquivos' : layout === 'sobre' ? '/sobre' : '/'
+  const path = layout === 'arquivo' ? '/arquivos' : layout === 'bilhetes' ? '/bilhetes' : layout === 'sobre' ? '/sobre' : '/'
   return { pt: path, en: path === '/' ? '/en/' : `/en${path}` }
 })
 const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!post.value && !post.value.en)

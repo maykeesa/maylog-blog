@@ -24,7 +24,7 @@ export function bannerOf(p: Post): Banner | undefined {
 }
 
 /* imagem que representa o post fora dele (banner ou primeira imagem do texto): pontilhada e foto real, no mesmo corte */
-export function previewOf(p: Post): { dither?: string; foto?: string } | undefined {
+export function previewOf(p: Pick<Post, 'slug' | 'capa'>): { dither?: string; foto?: string } | undefined {
   if (!p.capa) return undefined
   const base = `/posts/${p.slug}/${p.capa}`.replace(/\.[^.]+$/, '')
   return { dither: images[`${base}.dither.png`], foto: images[`${base}.previa.webp`] }

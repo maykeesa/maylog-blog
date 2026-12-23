@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, shallowRef } from 'vue'
 import { withBase } from 'vitepress'
 import { par } from '../site'
 import { data as site } from '../data/site.data'
+import { data as bilhetes, type Bilhete } from '../data/bilhetes.data'
 import { useI18n } from '../composables/useI18n'
 import Section from '../components/Section.vue'
 import LogList from '../components/LogList.vue'
 import SceneArt from '../components/SceneArt.vue'
+import BilheteCard from '../components/BilheteCard.vue'
 import TopArtist from '../components/TopArtist.vue'
 
 const { t, lang, entries, href, posts } = useI18n()
@@ -16,6 +18,13 @@ const primeiro = computed(() => posts.value[posts.value.length - 1]?.n ?? '001')
 const ultimo = computed(() => posts.value[0]?.n ?? '001')
 const agoraData = site.agora.atualizado.slice(8, 10) + '.' + site.agora.atualizado.slice(5, 7)
 const agora = computed(() => site.agora.itens.map((i) => ({ ...par(i, lang.value), statsfm: i.statsfm })))
+
+/* o último bilhete fica na home por 30 dias; depois, só na página deles */
+const VALIDADE = 30 * 24 * 60 * 60 * 1000
+const bilhete = shallowRef<Bilhete | undefined>(bilhetes[0])
+onMounted(() => {
+  if (bilhete.value && Date.now() - new Date(bilhete.value.data).getTime() > VALIDADE) bilhete.value = undefined
+})
 </script>
 
 <template>
@@ -24,6 +33,11 @@ const agora = computed(() => site.agora.itens.map((i) => ({ ...par(i, lang.value
       <SceneArt :ratio="340 / 96" caption />
       <p>{{ t('home.intro') }}</p>
     </div>
+  </Section>
+
+  <Section v-if="bilhete" id="bilhete" :label="t('bil.last')">
+    <template #side><a :href="withBase(href('/bilhetes'))">{{ t('bil.all') }}</a></template>
+    <BilheteCard :bilhete="bilhete" />
   </Section>
 
   <Section id="recentes" :label="t('home.recent')" :side="entries(posts.length)">

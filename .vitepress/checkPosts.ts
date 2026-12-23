@@ -3,10 +3,13 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { checkContent } from './readContent'
 import { readPost } from './readPost'
+import { bilheteFiles, parseName, readBilhetes } from './readBilhetes'
 
 /*
   Confere o topo dos posts e o conteudo.yml e diz em qual arquivo está o problema.
     - valor desconhecido (foco, contraste, previa.imagem): só avisa, e vale o padrão
+    - bilhete com mais de 500 letras: só avisa que talvez seja um post
+    - bilhete com nome que não vira data e hora, ou dois no mesmo minuto: na publicação para o build
     - data faltando ou inválida, ou imagem com % no nome: na publicação para o build; no npm run dev só avisa
   Rascunhos (pastas com _) nunca param o build.
 */
@@ -47,6 +50,20 @@ function check(root: string): { avisos: string[]; erros: string[] } {
       problems.push(message(e))
     }
   }
+  const vistos = new Set<string>()
+  for (const file of bilheteFiles(root)) {
+    const nome = path.basename(file)
+    const problems = nome.startsWith('_') ? avisos : erros
+    const id = parseName(file)?.id
+    if (!id) {
+      problems.push(`[maylog] bilhetes/${nome}: o nome precisa ser a data e a hora, como 2026-12-23-2215.md`)
+      continue
+    }
+    if (vistos.has(id)) problems.push(`[maylog] bilhetes/${nome}: já existe outro bilhete nesse mesmo minuto`)
+    vistos.add(id)
+    const texto = readBilhetes([file])[0]?.texto
+    if (texto && texto.length > 500) avisos.push(`[maylog] bilhetes/${nome}: tem ${texto.length} letras. Talvez seja um post`)
+  }
   return { avisos, erros }
 }
 
@@ -72,7 +89,7 @@ export function checkPosts(): Plugin {
     configureServer(server) {
       const onChange = (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (rel === 'conteudo.yml' || /^posts\/[^/]+\/index\.md$/.test(rel)) run()
+        if (rel === 'conteudo.yml' || /^(posts\/[^/]+\/index|bilhetes\/[^/]+)\.md$/.test(rel)) run()
       }
       server.watcher.on('add', onChange)
       server.watcher.on('change', onChange)

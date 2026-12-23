@@ -4,6 +4,8 @@ import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import type { Plugin } from 'vite'
 import { readContent } from './readContent'
 import { readPost } from './readPost'
+import { bilheteFiles, readBilhetes, withBreaks } from './readBilhetes'
+import { plain } from './theme/data/plainText'
 
 const site = readContent()
 
@@ -11,6 +13,7 @@ const site = readContent()
   Feeds dos posts, com o texto completo:
     /feed.json     /feed.xml       → posts em português
     /en/feed.json  /en/feed.xml    → só os posts que têm versão em inglês (index.en.md)
+    /bilhetes.xml                  → os bilhetes, à parte, para não encher quem assina os textos
   O RSS 2.0 é o selo principal do rodapé (o formato que todo leitor de feed entende); o JSON Feed 1.1 vem ao lado.
   No build eles viram arquivos; no modo dev são gerados na hora.
 */
@@ -62,6 +65,25 @@ async function loadItems(lang: Lang): Promise<Item[]> {
     })
 }
 
+/* a hora do nome do arquivo é a de Brasília */
+async function loadBilhetes(): Promise<Item[]> {
+  const config = siteConfig()
+  const md = await createMarkdownRenderer(config.srcDir, config.markdown, config.site.base, config.logger)
+  return readBilhetes(bilheteFiles(config.srcDir))
+    .slice(0, 50)
+    .map(({ id, data, hora, texto }) => {
+      const resumo = plain(texto)
+      return {
+        url: `${base()}/bilhetes#${id}`,
+        title: resumo.length > 70 ? resumo.slice(0, 70).replace(/\s+\S*$/, '') + '…' : resumo,
+        summary: '',
+        html: md.render(withBreaks(texto), { relativePath: 'bilhetes.md' }),
+        date: new Date(`${data}T${hora}:00-03:00`),
+        tags: []
+      }
+    })
+}
+
 function toJson(items: Item[], lang: Lang): string {
   const prefix = lang === 'en' ? '/en' : ''
   return JSON.stringify(
@@ -88,7 +110,7 @@ function toJson(items: Item[], lang: Lang): string {
   )
 }
 
-function toXml(items: Item[], lang: Lang): string {
+function toXml(items: Item[], lang: Lang, canal = { titulo: site.nome, pagina: '/', arquivo: '/feed.xml' }): string {
   const prefix = lang === 'en' ? '/en' : ''
   const body = items
     .map(
@@ -105,18 +127,21 @@ ${i.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${esc(site.nome)}</title>
-    <link>${base()}${prefix}/</link>
+    <title>${esc(canal.titulo)}</title>
+    <link>${base()}${prefix}${canal.pagina}</link>
     <description>${esc(lang === 'en' ? site.fraseEn : site.frase)}</description>
     <language>${lang === 'en' ? 'en' : 'pt-BR'}</language>
-    <atom:link href="${base()}${prefix}/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="${base()}${prefix}${canal.arquivo}" rel="self" type="application/rss+xml"/>
 ${body}
   </channel>
 </rss>
 `
 }
 
-/* no fim do build: grava os quatro arquivos */
+const bilhetesXml = async () =>
+  toXml(await loadBilhetes(), 'pt', { titulo: `bilhetes · ${site.nome}`, pagina: '/bilhetes', arquivo: '/bilhetes.xml' })
+
+/* no fim do build: grava os cinco arquivos */
 export async function writeFeed(config: SiteConfig) {
   for (const lang of ['pt', 'en'] as const) {
     const items = await loadItems(lang)
@@ -125,6 +150,7 @@ export async function writeFeed(config: SiteConfig) {
     fs.writeFileSync(path.join(dir, 'feed.json'), toJson(items, lang))
     fs.writeFileSync(path.join(dir, 'feed.xml'), toXml(items, lang))
   }
+  fs.writeFileSync(path.join(config.outDir, 'bilhetes.xml'), await bilhetesXml())
 }
 
 /* no modo dev: responde os feeds na hora, para o botão do rodapé funcionar */
@@ -139,9 +165,14 @@ export function feedDevServer(): Plugin {
     name: 'maylog-feed-dev',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const route = routes[(req.url || '').split('?')[0]]
-        if (!route) return next()
+        const url = (req.url || '').split('?')[0]
+        const route = routes[url]
+        if (!route && url !== '/bilhetes.xml') return next()
         try {
+          if (!route) {
+            res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
+            return res.end(await bilhetesXml())
+          }
           const items = await loadItems(route.lang)
           res.setHeader('Content-Type', route.json ? 'application/feed+json; charset=utf-8' : 'application/rss+xml; charset=utf-8')
           res.end(route.json ? toJson(items, route.lang) : toXml(items, route.lang))

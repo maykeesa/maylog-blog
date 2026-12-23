@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vitepress'
-import type { Post } from '../data/posts.data'
-import { drawStory, type StoryLayout, type StoryTheme } from '../lib/story'
+import { drawStory, type StoryLayout, type StorySubject, type StoryTheme } from '../lib/story'
+import { data as site } from '../data/site.data'
 import { useI18n } from '../composables/useI18n'
 import { pauseSmoothScroll } from '../composables/useSmoothScroll'
 
-const { post, url, quote, fromSelection, theme: initialTheme } = defineProps<{
-  post: Post
+/* bilhete: só existe o formato de citação, com o texto inteiro */
+const { post, url, quote, fromSelection, bilhete, theme: initialTheme } = defineProps<{
+  post: StorySubject
   url: string
   quote: string
   fromSelection: boolean
+  bilhete?: boolean
   theme: StoryTheme
 }>()
 const emit = defineEmits<{ close: [] }>()
@@ -32,7 +34,12 @@ let latest = 0
 async function render() {
   const run = ++latest
   busy.value = true
-  const cv = await drawStory(post, { layout: layout.value, theme: theme.value, quote, url, labels: { entry: t('story.entry'), excerpt: t('story.excerpt'), readFull: t('story.readFull') } })
+  const labels = {
+    entry: t('story.entry'),
+    excerpt: t(bilhete ? 'bil.one' : 'story.excerpt'),
+    readFull: t(bilhete ? 'bil.more' : 'story.readFull')
+  }
+  const cv = await drawStory(post, { layout: layout.value, theme: theme.value, quote, url, labels, bilhete })
   const png = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'))
   if (run !== latest) return
   src.value = cv.toDataURL('image/png')
@@ -51,7 +58,7 @@ function download() {
 async function send() {
   if (!blob) return
   try {
-    await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })], title: post.titulo })
+    await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })], title: post.titulo || site.nome })
   } catch {
     /* compartilhamento cancelado */
   }
@@ -114,7 +121,7 @@ const tip = computed(() => {
       <div class="modal-body">
         <div class="story-prev"><img v-if="src" :src="src" :alt="t('story.preview')" /></div>
         <div class="story-ctl">
-          <div>
+          <div v-if="!bilhete">
             <p class="lbl">{{ t('story.format') }}</p>
             <div class="seg">
               <button type="button" :aria-pressed="layout === 'capa'" @click="layout = 'capa'">{{ t('story.cover') }}</button>
@@ -127,7 +134,7 @@ const tip = computed(() => {
               <button v-for="th in THEMES" :key="th" type="button" :aria-pressed="theme === th" @click="theme = th">{{ th }}</button>
             </div>
           </div>
-          <p class="tip">{{ tip }}</p>
+          <p v-if="!bilhete" class="tip">{{ tip }}</p>
           <div class="actions">
             <button type="button" class="btn" :disabled="busy" @click="download">{{ t('story.download') }}</button>
             <button v-if="canSend" type="button" class="btn" :disabled="busy" @click="send">{{ t('story.send') }}</button>

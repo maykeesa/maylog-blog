@@ -10,6 +10,9 @@ import { sceneFor } from './sceneFor'
   O rodapé fica acima da faixa de baixo que o Instagram cobre com o campo de resposta.
 */
 
+/* o que a imagem usa de um post; um bilhete preenche só uma parte */
+export type StorySubject = Pick<Post, 'slug' | 'n' | 'dataLog' | 'titulo' | 'subtitulo' | 'tema' | 'tags' | 'capa'>
+
 export type StoryLayout = 'capa' | 'citacao'
 export type StoryTheme = 'white' | 'dark' | 'sepia'
 
@@ -65,7 +68,7 @@ async function photoCanvas(url: string, pb: boolean) {
 }
 
 /* imagem do post no estilo do conteudo.yml: a foto real, o pontilhado ou a cena */
-async function postArt(p: Post, ink: string, paper: string | null) {
+async function postArt(p: StorySubject, ink: string, paper: string | null) {
   const foto = previewOf(p)?.foto
   if (site.previa.imagem !== 'pontilhado' && foto) {
     try {
@@ -78,7 +81,7 @@ async function postArt(p: Post, ink: string, paper: string | null) {
   return { canvas: bitsCanvas(bits, w, h, ink, paper), smooth: false }
 }
 
-async function postBits(p: Post): Promise<{ bits: Uint8Array; w: number; h: number }> {
+async function postBits(p: StorySubject): Promise<{ bits: Uint8Array; w: number; h: number }> {
   const b = previewOf(p)
   if (b?.dither) {
     try {
@@ -135,9 +138,10 @@ export interface StoryLabels {
   readFull: string
 }
 
+/* bilhete: sem número no topo e, se o texto for comprido, sem a imagem, para caber inteiro */
 export async function drawStory(
-  p: Post,
-  opts: { layout: StoryLayout; theme: StoryTheme; quote: string; url: string; labels: StoryLabels }
+  p: StorySubject,
+  opts: { layout: StoryLayout; theme: StoryTheme; quote: string; url: string; labels: StoryLabels; bilhete?: boolean }
 ) {
   try {
     await Promise.all(
@@ -172,7 +176,8 @@ export async function drawStory(
   ctx.fillRect(M, 360, W, 62)
   ctx.fillStyle = c.ink
   ctx.font = `400 27px ${MONO}`
-  ctx.fillText(`▸ ${opts.layout === 'capa' ? opts.labels.entry : opts.labels.excerpt} ${p.n}`, M + 18, 401)
+  const heading = opts.layout === 'capa' ? opts.labels.entry : opts.labels.excerpt
+  ctx.fillText(opts.bilhete ? `▸ ${heading}` : `▸ ${heading} ${p.n}`, M + 18, 401)
   ctx.textAlign = 'right'
   ctx.fillStyle = c.muted
   ctx.fillText(p.dataLog, M + W - 18, 401)
@@ -228,15 +233,23 @@ export async function drawStory(
     ctx.fillStyle = c.link
     ctx.font = `700 240px ${SERIF}`
     ctx.fillText('“', M - 8, 680)
-    let size = 78, lines: string[] = [], lh = 100
-    do {
-      ctx.font = `italic 400 ${size}px ${SERIF}`
-      lh = Math.round(size * 1.28)
-      lines = wrap(ctx, opts.quote, W)
-      size -= 4
-    } while (lines.length * lh > 480 && size >= 46)
+    let lines: string[] = [], lh = 100
+    /* maior letra em que o texto cabe na altura pedida, até a menor de todas */
+    const fit = (height: number) => {
+      let size = 78
+      do {
+        ctx.font = `italic 400 ${size}px ${SERIF}`
+        lh = Math.round(size * 1.28)
+        lines = wrap(ctx, opts.quote, W)
+        size -= 4
+      } while (lines.length * lh > height && size >= 46)
+      return lines.length * lh <= height
+    }
+    let room = 480
+    const withArt = fit(room) || !opts.bilhete
+    if (!withArt) fit((room = 790))
     /* trecho longo demais mesmo na letra menor: termina em "…" antes da imagem */
-    const max = Math.floor(480 / lh)
+    const max = Math.floor(room / lh)
     if (lines.length > max) {
       lines = lines.slice(0, max)
       let last = lines[max - 1]
@@ -251,12 +264,12 @@ export async function drawStory(
     }
     ctx.fillStyle = c.muted
     ctx.font = `400 32px ${MONO}`
-    ctx.fillText(`— ${p.titulo}`, M, qy + 30)
+    if (p.titulo) ctx.fillText(`— ${p.titulo}`, M, qy + 30)
     /* faixa da imagem do post, recortada do meio e apoiada logo acima do rodapé */
     const full = (W * art.height) / art.width
     const fh = Math.round(Math.min(full, 280))
     const sh = (art.height * fh) / full
-    ctx.drawImage(art, 0, (art.height - sh) / 2, art.width, sh, M, 1520 - fh, W, fh)
+    if (withArt) ctx.drawImage(art, 0, (art.height - sh) / 2, art.width, sh, M, 1520 - fh, W, fh)
   }
 
   /* rodapé */
