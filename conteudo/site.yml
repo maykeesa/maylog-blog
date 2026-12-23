@@ -85,11 +85,6 @@ redes:
     usuario: /maykeesa
     url: https://github.com/maykeesa
 
-  - assunto: trabalho
-    nome: linkedin
-    usuario: /in/maykeesa
-    url: https://www.linkedin.com/in/maykeesa/
-
   - assunto: fotos
     nome: instagram
     usuario: "@maykeesa"

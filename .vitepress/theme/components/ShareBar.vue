@@ -13,7 +13,6 @@ const { t } = useI18n()
 
 const url = computed(() => site.url.replace(/\/$/, '') + post.url)
 const wa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(`${post.titulo} — ${url.value}`))
-const li = computed(() => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url.value))
 
 const { message: copied, flash } = useFlash()
 const copyLabel = computed(() => copied.value || t('share.copy'))
@@ -60,8 +59,6 @@ function openStory() {
     <button type="button" class="linkbtn" @mousedown.prevent @click="openStory">{{ t('share.story') }}</button>
     <span class="sep">·</span>
     <a :href="wa" target="_blank" rel="noopener">whatsapp</a>
-    <span class="sep">·</span>
-    <a :href="li" target="_blank" rel="noopener">linkedin</a>
     <template v-if="hasNative">
       <span class="sep">·</span>
       <button type="button" class="linkbtn" @click="native">{{ t('share.more') }}</button>
