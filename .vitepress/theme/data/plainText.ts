@@ -5,7 +5,10 @@ export function plain(src: string): string {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[\^[^\]]*\]:?/g, ' ')
-    .replace(/[#>*_`~|-]+/g, ' ')
+    /* hífen só sai quando é marca de lista, linha divisória ou tabela: "livre-arbítrio" e " - " ficam */
+    .replace(/^[ \t>]*[-+][ \t]+/gm, ' ')
+    .replace(/:?-{2,}:?/g, ' ')
+    .replace(/[#>*_`~|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
