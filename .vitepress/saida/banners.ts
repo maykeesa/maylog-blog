@@ -3,8 +3,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { Plugin } from 'vite'
 import { atkinson, bestCrop, bestDither } from './autoDither'
-import { coverOf } from './postCover'
-import { readPost, type Contraste, type PostFields } from './readPost'
+import { coverOf } from '../leitura/postCover'
+import { readPost, type Contraste, type PostFields } from '../leitura/readPost'
 
 /*
   Converte o banner de cada post (ou, sem banner, a primeira imagem do texto) em uma imagem pontilhada de 1 bit (PNG com fundo transparente),
@@ -80,8 +80,8 @@ function imagesIn(dir: string): string[] {
 }
 
 /*
-  Cenas pontilhadas: cenas/home/ e cenas/404/ (340 de largura, como estão),
-  e a foto da página sobre em cenas/sobre/ (160 de largura, o tamanho do retrato, com contraste alto).
+  Cenas pontilhadas: conteudo/cenas/home/ e conteudo/cenas/404/ (340 de largura, como estão),
+  e a foto da página sobre em conteudo/cenas/sobre/ (160 de largura, o tamanho do retrato, com contraste alto).
 */
 function sceneOptions(rel: string): { width: number; contraste: Contraste } {
   if (rel.startsWith('sobre/')) return { width: 160, contraste: 'alto' }
@@ -89,11 +89,11 @@ function sceneOptions(rel: string): { width: number; contraste: Contraste } {
 }
 
 async function ditherScenes(root: string, log: (m: string) => void) {
-  for (const src of imagesIn(path.join(root, 'cenas'))) {
+  for (const src of imagesIn(path.join(root, 'conteudo/cenas'))) {
     const out = ditherOutput(src)
     if (mtime(out) >= mtime(src)) continue
     try {
-      const { width, contraste } = sceneOptions(path.relative(path.join(root, 'cenas'), src).replace(/\\/g, '/'))
+      const { width, contraste } = sceneOptions(path.relative(path.join(root, 'conteudo/cenas'), src).replace(/\\/g, '/'))
       await convertScene(src, out, contraste, width)
       log(`[maylog] cena pontilhada: ${path.relative(root, out).replace(/\\/g, '/')}`)
     } catch (e) {
@@ -147,7 +147,7 @@ export function ditherBanners(): Plugin {
     configureServer(server) {
       const onChange = async (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (!(rel.startsWith('conteudo/posts/') || rel.startsWith('cenas/')) || isGenerated(rel)) return
+        if (!(rel.startsWith('conteudo/posts/') || rel.startsWith('conteudo/cenas/')) || isGenerated(rel)) return
         if (/\.(md|jpe?g|png|webp)$/i.test(rel)) await ditherAll(root)
       }
       server.watcher.on('add', onChange)

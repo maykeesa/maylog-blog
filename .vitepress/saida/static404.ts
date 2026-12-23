@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { SiteConfig } from 'vitepress'
-import postsLoader from './theme/data/posts.data'
+import postsLoader from '../theme/data/posts.data'
 
 /*
   O VitePress sempre gera o 404.html com a página vazia (a 404 do tema é montada no navegador,

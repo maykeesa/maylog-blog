@@ -72,17 +72,19 @@ O build confere o topo dos posts: uma data inválida interrompe a publicação e
 
 ```
 maylog-blog/
-├── conteudo/
+├── conteudo/          ← tudo o que se escreve ou troca sem mexer em código
 │   ├── posts/         ← um post por pasta, com o texto e as imagens
-│   └── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
-├── cenas/             ← imagens da página inicial, da 404 e da página sobre
-├── conteudo.yml       ← textos, links e opções do site, sem mexer em código
+│   ├── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
+│   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
+│   └── site.yml       ← textos, links e opções do site
 ├── en/                ← páginas em inglês
 ├── api/               ← funções da Vercel: contador de visitas e artista mais ouvido
 ├── public/            ← ícones e cores dos comentários
 └── .vitepress/
     ├── config.ts      ← configuração do site
-    ├── *.ts           ← o que roda no build: imagens, feeds, prévias e conferência dos posts
+    ├── leitura/       ← lê e confere os posts, os bilhetes e o site.yml
+    ├── markdown/      ← figuras, blocos de código e caixas dos textos
+    ├── saida/         ← o que o build gera: imagens pontilhadas, feeds, prévias de link e 404
     └── theme/         ← tema em Vue: páginas, componentes, textos da interface e estilos
 ```
 

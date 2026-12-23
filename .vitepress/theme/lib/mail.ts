@@ -2,7 +2,7 @@
   O e-mail não vai escrito no JavaScript do site: no build ele é embaralhado
   (invertido, cada letra trocada e escrita em hexadecimal) e só é desembaralhado
   no navegador. Robôs que procuram "algo@algo.com" no código não acham nada.
-  No conteudo.yml ele continua escrito normal.
+  No conteudo/site.yml ele continua escrito normal.
 */
 
 const KEY = 0x2a

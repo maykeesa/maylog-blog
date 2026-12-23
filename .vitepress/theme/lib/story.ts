@@ -67,7 +67,7 @@ async function photoCanvas(url: string, pb: boolean) {
   return c
 }
 
-/* imagem do post no estilo do conteudo.yml: a foto real, o pontilhado ou a cena */
+/* imagem do post no estilo do conteudo/site.yml: a foto real, o pontilhado ou a cena */
 async function postArt(p: StorySubject, ink: string, paper: string | null) {
   const foto = previewOf(p)?.foto
   if (site.previa.imagem !== 'pontilhado' && foto) {

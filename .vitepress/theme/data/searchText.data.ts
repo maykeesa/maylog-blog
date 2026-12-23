@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { plain } from './plainText'
-import { readPost } from '../../readPost'
+import { readPost } from '../../leitura/readPost'
 
 /*
   Texto completo de cada post, só para a busca.

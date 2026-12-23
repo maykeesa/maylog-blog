@@ -1,5 +1,5 @@
 /*
-  Tipos do conteúdo do site. Os valores ficam no conteudo.yml, na raiz do projeto:
+  Tipos do conteúdo do site. Os valores ficam no conteudo/site.yml:
   edite lá, não aqui. Nos componentes, use `import { data as site } from '../data/site.data'`.
 */
 

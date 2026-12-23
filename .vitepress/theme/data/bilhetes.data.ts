@@ -1,5 +1,5 @@
 import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
-import { readBilhetes, withBreaks } from '../../readBilhetes'
+import { readBilhetes, withBreaks } from '../../leitura/readBilhetes'
 import { plain } from './plainText'
 
 export interface Bilhete {

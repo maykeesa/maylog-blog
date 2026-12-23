@@ -6,7 +6,7 @@ import { readPost } from './readPost'
 import { bilheteFiles, parseName, readBilhetes } from './readBilhetes'
 
 /*
-  Confere o topo dos posts e o conteudo.yml e diz em qual arquivo está o problema.
+  Confere o topo dos posts e o conteudo/site.yml e diz em qual arquivo está o problema.
     - valor desconhecido (foco, contraste, previa.imagem): só avisa, e vale o padrão
     - bilhete com mais de 500 letras: só avisa que talvez seja um post
     - bilhete com nome que não vira data e hora, ou dois no mesmo minuto: na publicação para o build
@@ -30,7 +30,7 @@ function check(root: string): { avisos: string[]; erros: string[] } {
   const avisos: string[] = []
   const erros: string[] = []
   try {
-    avisos.push(...checkContent().map((a) => `[maylog] conteudo.yml: ${a}`))
+    avisos.push(...checkContent().map((a) => `[maylog] conteudo/site.yml: ${a}`))
   } catch (e) {
     erros.push(message(e))
   }
@@ -90,7 +90,7 @@ export function checkPosts(): Plugin {
     configureServer(server) {
       const onChange = (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (rel === 'conteudo.yml' || /^conteudo\/(posts\/[^/]+\/index|bilhetes\/.+)\.md$/.test(rel)) run()
+        if (rel === 'conteudo/site.yml' || /^conteudo\/(posts\/[^/]+\/index|bilhetes\/.+)\.md$/.test(rel)) run()
       }
       server.watcher.on('add', onChange)
       server.watcher.on('change', onChange)

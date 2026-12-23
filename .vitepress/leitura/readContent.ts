@@ -2,15 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
-import type { ItemAgora, Par, Periodo, Rede, Site } from './theme/site'
+import type { ItemAgora, Par, Periodo, Rede, Site } from '../theme/site'
 import { yesNo } from './yesNo'
 
 /*
-  Lê o conteudo.yml da raiz e devolve no formato que o tema usa.
+  Lê o conteudo/site.yml e devolve no formato que o tema usa.
   Roda no Node (config, feed, OG e o data loader site.data.ts).
 */
 
-export const CONTENT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../conteudo.yml')
+export const CONTENT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../conteudo/site.yml')
 
 type Raw = Record<string, unknown>
 
@@ -22,16 +22,16 @@ const opt = (v: unknown) => (v == null || v === '' ? undefined : str(v))
 /* bloco com campos dentro (site:, agora:…); vazio ou ausente vira um bloco sem campos */
 function block(v: unknown, name: string): Raw {
   if (v == null) return {}
-  if (!isRaw(v)) throw new Error(`[maylog] conteudo.yml: "${name}" precisa ter os campos embaixo, um por linha`)
+  if (!isRaw(v)) throw new Error(`[maylog] conteudo/site.yml: "${name}" precisa ter os campos embaixo, um por linha`)
   return v
 }
 
 /* lista de itens (redes:, ficha:…); vazia ou ausente vira [] */
 function list<T>(v: unknown, name: string, to: (item: Raw) => T): T[] {
   if (v == null) return []
-  if (!Array.isArray(v)) throw new Error(`[maylog] conteudo.yml: "${name}" precisa ser uma lista, com "- " no começo de cada item`)
+  if (!Array.isArray(v)) throw new Error(`[maylog] conteudo/site.yml: "${name}" precisa ser uma lista, com "- " no começo de cada item`)
   return v.map((item: unknown, i) => {
-    if (!isRaw(item)) throw new Error(`[maylog] conteudo.yml: o item ${i + 1} de "${name}" está sem os campos (nome: valor)`)
+    if (!isRaw(item)) throw new Error(`[maylog] conteudo/site.yml: o item ${i + 1} de "${name}" está sem os campos (nome: valor)`)
     return to(item)
   })
 }
@@ -67,9 +67,9 @@ function toAgora(p: Raw, avisos: string[]): ItemAgora {
 
 function load(file: string): Raw {
   try {
-    return block(yaml.load(fs.readFileSync(file, 'utf8')), 'conteudo.yml')
+    return block(yaml.load(fs.readFileSync(file, 'utf8')), 'conteudo/site.yml')
   } catch (e) {
-    throw new Error(`[maylog] não deu para ler o conteudo.yml: ${e instanceof Error ? e.message : String(e)}`)
+    throw new Error(`[maylog] não deu para ler o conteudo/site.yml: ${e instanceof Error ? e.message : String(e)}`)
   }
 }
 
@@ -113,5 +113,5 @@ function parse(raw: Raw): { site: Site; avisos: string[] } {
 
 export const readContent = (file = CONTENT_FILE): Site => parse(load(file)).site
 
-/* valores que o conteudo.yml tem e o site não conhece (mostrados pelo checkPosts.ts) */
+/* valores que o conteudo/site.yml tem e o site não conhece (mostrados pelo checkPosts.ts) */
 export const checkContent = (file = CONTENT_FILE): string[] => parse(load(file)).avisos

@@ -9,7 +9,7 @@ import SceneArt from './SceneArt.vue'
 
 /*
   Imagem de um post: o banner, ou a primeira imagem do texto, ou a cena fixa do post.
-  O estilo (pontilhado ou foto) vem de "previa.imagem", no conteudo.yml.
+  O estilo (pontilhado ou foto) vem de "previa.imagem", no conteudo/site.yml.
   "sceneRatio" é o formato da cena; as imagens do post são sempre 340×190.
 */
 const { post, sceneRatio = 340 / 190 } = defineProps<{ post: Post; sceneRatio?: number }>()

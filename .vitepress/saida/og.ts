@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
-import { readContent } from './readContent'
+import { readContent } from '../leitura/readContent'
 import { ditherOutput, previewOutput } from './banners'
-import { coverOf } from './postCover'
-import { readPost, type ParsedPost } from './readPost'
+import { coverOf } from '../leitura/postCover'
+import { readPost, type ParsedPost } from '../leitura/readPost'
 import { feedLinks } from './feed'
 
 const site = readContent()
@@ -13,7 +13,7 @@ const site = readContent()
 /*
   Prévia do link ao compartilhar (WhatsApp, LinkedIn, X, Telegram…).
   - No build, gera og/<pasta> (1200×630) para cada post: o banner ou a primeira imagem do texto,
-    em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo.yml, ou a
+    em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo/site.yml, ou a
     cena fixa do post quando não há imagem, com a marca maylog_ no canto. og/site.png serve as outras páginas.
   - Em cada página, escreve as tags Open Graph: título, descrição, imagem, endereço e idioma.
 */
@@ -66,7 +66,7 @@ async function readBits(file: string): Promise<Bits | undefined> {
 }
 
 /* cenas da home, em ordem alfabética (a mesma regra de sceneFor no site) */
-const scenesDir = path.join(root, 'cenas', 'home')
+const scenesDir = path.join(root, 'conteudo/cenas/home')
 function homeScenes(): string[] {
   if (!fs.existsSync(scenesDir)) return []
   return fs
@@ -78,7 +78,7 @@ function homeScenes(): string[] {
 const sceneBits = (name: string) => readBits(path.join(scenesDir, `${name}.dither.png`))
 const blank = (): Bits => ({ bits: new Uint8Array(340 * 190), w: 340, h: 190 })
 
-/* foto real do post, quando o conteudo.yml pede foto e o post tem imagem */
+/* foto real do post, quando o conteudo/site.yml pede foto e o post tem imagem */
 function photoOf(folder: string, m: Meta): string | undefined {
   if (site.previa.imagem === 'pontilhado' || !m.capa) return undefined
   const file = previewOutput(path.join(postsDir, folder, m.capa))

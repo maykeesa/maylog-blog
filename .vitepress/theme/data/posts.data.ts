@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { plain } from './plainText'
-import { coverOf } from '../../postCover'
-import { readPost, type PostFields } from '../../readPost'
+import { coverOf } from '../../leitura/postCover'
+import { readPost, type PostFields } from '../../leitura/readPost'
 
 /*
   Lê todos os posts durante o build:

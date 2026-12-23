@@ -37,5 +37,5 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## pontos técnicos conhecidos
 
-- [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `feedDevServer` já faz com o feed. Hoje as funções de `api/` só rodam na Vercel, e no dev aparece o texto de reserva do `conteudo.yml`. O contador fica de fora, para as visitas de teste não contarem.
+- [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `feedDevServer` já faz com o feed. Hoje as funções de `api/` só rodam na Vercel, e no dev aparece o texto de reserva do `conteudo/site.yml`. O contador fica de fora, para as visitas de teste não contarem.
 - [ ] Testar tudo no navegador e no celular, nos três temas e nos dois idiomas (incluindo o zoom no Firefox).

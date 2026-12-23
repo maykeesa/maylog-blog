@@ -5,6 +5,6 @@ node_modules/
 *.log
 conteudo/posts/**/*.dither.png
 conteudo/posts/**/*.previa.webp
-cenas/**/*.dither.png
+conteudo/cenas/**/*.dither.png
 .claude/skills/typescript-best-practices/
 skills-lock.json

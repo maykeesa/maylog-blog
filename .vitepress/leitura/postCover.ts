@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { safeDecode } from './theme/lib/safeDecode'
+import { safeDecode } from '../theme/lib/safeDecode'
 
 /*
   Imagem que representa o post na janelinha, nos relacionados, nos stories e na prévia

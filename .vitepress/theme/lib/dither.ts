@@ -1,7 +1,7 @@
 /*
   Pinta imagens pontilhadas (1 bit) nas cores do tema.
-  Os pontos em si vêm prontos do build: banners dos posts e cenas em cenas/ viram .dither.png
-  (ver .vitepress/banners.ts); aqui eles só ganham a tinta e o papel do tema atual.
+  Os pontos em si vêm prontos do build: banners dos posts e cenas em conteudo/cenas/ viram .dither.png
+  (ver .vitepress/saida/banners.ts); aqui eles só ganham a tinta e o papel do tema atual.
 */
 
 function rgb(c: string): [number, number, number] | null {

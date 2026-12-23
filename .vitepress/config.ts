@@ -1,18 +1,18 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig } from 'vitepress'
-import { readContent } from './readContent'
+import { readContent } from './leitura/readContent'
 import { createCssVariablesTheme } from 'shiki'
 import footnote from 'markdown-it-footnote'
-import { ditherBanners } from './banners'
-import { checkPosts } from './checkPosts'
-import { feedDevServer, writeFeed } from './feed'
-import { ogHead, pageInfo, writeOgImages } from './og'
-import { writeStatic404 } from './static404'
-import { codeTitle } from './codeTitle'
-import { containerLabels } from './containerLabels'
-import { imageDimensions } from './imageSize'
-import { figures } from './figures'
+import { ditherBanners } from './saida/banners'
+import { checkPosts } from './leitura/checkPosts'
+import { feedDevServer, writeFeed } from './saida/feed'
+import { ogHead, pageInfo, writeOgImages } from './saida/og'
+import { writeStatic404 } from './saida/static404'
+import { codeTitle } from './markdown/codeTitle'
+import { containerLabels } from './markdown/containerLabels'
+import { imageDimensions } from './markdown/imageSize'
+import { figures } from './markdown/figures'
 
 const site = readContent()
 
@@ -99,7 +99,7 @@ export default defineConfig({
       md.use(figures)
     }
   },
-  /* mapa do site para buscadores (usa o domínio do conteudo.yml) */
+  /* mapa do site para buscadores (usa o domínio do conteudo/site.yml) */
   sitemap: {
     hostname: site.url.replace(/\/$/, '') + '/'
   },

@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readPost } from '../../.vitepress/readPost'
+import { readPost } from '../../.vitepress/leitura/readPost'
 
 /*
   Cria uma página em /en/posts/<pasta> para cada post.

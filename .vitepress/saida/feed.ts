@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import type { Plugin } from 'vite'
-import { readContent } from './readContent'
-import { readPost } from './readPost'
-import { bilheteFiles, readBilhetes, withBreaks } from './readBilhetes'
-import { plain } from './theme/data/plainText'
+import { readContent } from '../leitura/readContent'
+import { readPost } from '../leitura/readPost'
+import { bilheteFiles, readBilhetes, withBreaks } from '../leitura/readBilhetes'
+import { plain } from '../theme/data/plainText'
 
 const site = readContent()
 
