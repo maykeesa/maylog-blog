@@ -3,6 +3,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import yaml from 'js-yaml'
 import type { Midia } from '../theme/lib/midias'
+import { readImagens, type Imagem } from './readImagens'
 import { readMidias } from './readMidias'
 
 /*
@@ -18,6 +19,7 @@ export interface BilheteFile {
   hora: string // 22:15
   texto: string // markdown, com as quebras de linha como foram digitadas
   midias: Midia[]
+  imagens: Imagem[]
   rascunho: boolean
 }
 
@@ -45,14 +47,15 @@ export function bilheteFiles(root: string): string[] {
 /* no js-yaml do gray-matter, que é antigo, "minuto: 1:23" viraria o número 83 */
 const engines = { yaml: (s: string) => (yaml.load(s) ?? {}) as object }
 
-/* texto e mídias de um arquivo; quem mostra os avisos e o erro é o checkPosts.ts */
-export function parseBilhete(file: string): { texto: string; midias: Midia[]; avisos: string[]; erro?: string } {
+/* texto, mídias e imagens de um arquivo; quem mostra os avisos e o erro é o checkPosts.ts */
+export function parseBilhete(file: string): { texto: string; midias: Midia[]; imagens: Imagem[]; avisos: string[]; erro?: string } {
   try {
     const { data, content }: { data: Record<string, unknown>; content: string } = matter(fs.readFileSync(file, 'utf8'), { engines })
-    return { texto: content.trim(), ...readMidias(data) }
+    const { texto, imagens, erros } = readImagens(content.trim(), path.dirname(file))
+    return { texto, imagens, ...readMidias(data), erro: erros.join('; ') || undefined }
   } catch (e) {
     const motivo = (e instanceof Error ? e.message : String(e)).split('\n')[0]
-    return { texto: '', midias: [], avisos: [], erro: `não deu para ler o topo (${motivo}). Título com ":" precisa de aspas, como livro: "Duna: parte 1"` }
+    return { texto: '', midias: [], imagens: [], avisos: [], erro: `não deu para ler o topo (${motivo}). Título com ":" precisa de aspas, como livro: "Duna: parte 1"` }
   }
 }
 
@@ -61,9 +64,9 @@ export function readBilhetes(files: string[]): BilheteFile[] {
   return files
     .flatMap((file) => {
       const name = parseName(file)
-      const { texto, midias } = parseBilhete(file)
+      const { texto, midias, imagens } = parseBilhete(file)
       const rascunho = path.basename(file).startsWith('_')
-      return name && texto ? [{ ...name, texto, midias, rascunho }] : []
+      return name && texto ? [{ ...name, texto, midias, imagens, rascunho }] : []
     })
     .filter((b) => !b.rascunho || process.env.NODE_ENV !== 'production')
     .sort((a, b) => b.id.localeCompare(a.id))

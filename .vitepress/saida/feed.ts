@@ -4,7 +4,9 @@ import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import type { Plugin } from 'vite'
 import { readContent } from '../leitura/readContent'
 import { readPost } from '../leitura/readPost'
-import { bilheteFiles, readBilhetes, withBreaks } from '../leitura/readBilhetes'
+import { bilheteFiles, readBilhetes } from '../leitura/readBilhetes'
+import { semImagens } from '../leitura/readImagens'
+import { renderBilhete } from './bilhetes'
 import { plain } from '../theme/data/plainText'
 import { midiaResto, TIPOS, type Midia } from '../theme/lib/midias'
 
@@ -80,19 +82,21 @@ function midiasHtml(midias: Midia[]): string {
 async function loadBilhetes(): Promise<Item[]> {
   const config = siteConfig()
   const md = await createMarkdownRenderer(config.srcDir, config.markdown, config.site.base, config.logger)
-  return readBilhetes(bilheteFiles(config.srcDir))
-    .slice(0, 50)
-    .map(({ id, data, hora, texto, midias }) => {
-      const resumo = plain(texto)
-      return {
-        url: `${base()}/bilhetes#${id}`,
-        title: resumo.length > 70 ? resumo.slice(0, 70).replace(/\s+\S*$/, '') + '…' : resumo,
-        summary: '',
-        html: md.render(withBreaks(texto), { relativePath: 'bilhetes.md' }) + midiasHtml(midias),
-        date: new Date(`${data}T${hora}:00-03:00`),
-        tags: []
-      }
-    })
+  return Promise.all(
+    readBilhetes(bilheteFiles(config.srcDir))
+      .slice(0, 50)
+      .map(async (b) => {
+        const resumo = plain(semImagens(b.texto)) || b.imagens[0]?.alt || 'imagem'
+        return {
+          url: `${base()}/bilhetes#${b.id}`,
+          title: resumo.length > 70 ? resumo.slice(0, 70).replace(/\s+\S*$/, '') + '…' : resumo,
+          summary: '',
+          html: (await renderBilhete(md, b, base())) + midiasHtml(b.midias),
+          date: new Date(`${b.data}T${b.hora}:00-03:00`),
+          tags: []
+        }
+      })
+  )
 }
 
 function toJson(items: Item[], lang: Lang): string {

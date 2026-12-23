@@ -27,7 +27,7 @@ const assinatura = computed(() => {
   return m.titulo + midiaResto({ ...m, autor: m.autor ?? bilhete.autor }, lang.value)
 })
 
-/* o que a imagem para stories precisa saber; sem foto, ela usa uma das cenas pontilhadas */
+/* o que a imagem para stories precisa saber; sem foto no bilhete, ela usa uma das cenas pontilhadas */
 const subject = computed(() => ({
   slug: '',
   n: bilhete.id.replace(/-/g, ''),
@@ -35,7 +35,8 @@ const subject = computed(() => ({
   titulo: assinatura.value,
   subtitulo: '',
   tema: '',
-  tags: []
+  tags: [],
+  foto: bilhete.foto
 }))
 
 async function copy() {
@@ -99,6 +100,48 @@ async function copy() {
 }
 .txt :deep(blockquote p:last-child) {
   margin: 0;
+}
+.txt :deep(figure) {
+  margin: 0 0 14px;
+}
+.txt :deep(figure a) {
+  display: block;
+}
+.txt :deep(figure img) {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 560px;
+}
+.txt :deep(figcaption) {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 8px;
+}
+/* várias imagens seguidas: em quadrados, e cada uma abre inteira ao clicar */
+.txt :deep(.galeria) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.txt :deep(.galeria figure) {
+  margin: 0;
+}
+.txt :deep(.galeria figure:last-child:nth-child(odd)) {
+  grid-column: 1 / -1;
+}
+.txt :deep(.galeria img) {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.txt :deep(.galeria figure:last-child:nth-child(odd) img) {
+  aspect-ratio: 2;
 }
 .midias {
   list-style: none;

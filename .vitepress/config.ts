@@ -5,6 +5,7 @@ import { readContent } from './leitura/readContent'
 import { createCssVariablesTheme } from 'shiki'
 import footnote from 'markdown-it-footnote'
 import { ditherBanners } from './saida/banners'
+import { bilheteImagesDev, writeBilheteImages } from './saida/bilhetes'
 import { checkPosts } from './leitura/checkPosts'
 import { feedDevServer, writeFeed } from './saida/feed'
 import { ogHead, pageInfo, writeOgImages } from './saida/og'
@@ -76,7 +77,7 @@ export default defineConfig({
     en: { label: 'en', lang: 'en', link: '/en/', description: 'notes on whatever feels worth writing.' }
   },
   vite: {
-    plugins: [checkPosts(), ditherBanners(), feedDevServer()]
+    plugins: [checkPosts(), ditherBanners(), feedDevServer(), bilheteImagesDev()]
   },
   markdown: {
     theme: codeTheme,
@@ -105,6 +106,7 @@ export default defineConfig({
   },
   async buildEnd(config) {
     await writeFeed(config)
+    await writeBilheteImages(config)
     await writeOgImages(config)
     writeStatic404(config)
     fs.writeFileSync(

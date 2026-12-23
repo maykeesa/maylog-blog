@@ -11,7 +11,7 @@ import { sceneFor } from './sceneFor'
 */
 
 /* o que a imagem usa de um post; um bilhete preenche só uma parte */
-export type StorySubject = Pick<Post, 'slug' | 'n' | 'dataLog' | 'titulo' | 'subtitulo' | 'tema' | 'tags' | 'capa'>
+export type StorySubject = Pick<Post, 'slug' | 'n' | 'dataLog' | 'titulo' | 'subtitulo' | 'tema' | 'tags' | 'capa'> & { foto?: string }
 
 export type StoryLayout = 'capa' | 'citacao'
 export type StoryTheme = 'white' | 'dark' | 'sepia'
@@ -69,6 +69,13 @@ async function photoCanvas(url: string, pb: boolean) {
 
 /* imagem do post no estilo do conteudo/site.yml: a foto real, o pontilhado ou a cena */
 async function postArt(p: StorySubject, ink: string, paper: string | null) {
+  if (p.foto) {
+    try {
+      return { canvas: await photoCanvas(p.foto, false), smooth: true }
+    } catch {
+      /* a foto do bilhete não carregou: usa a cena */
+    }
+  }
   const foto = previewOf(p)?.foto
   if (site.previa.imagem !== 'pontilhado' && foto) {
     try {
@@ -231,9 +238,11 @@ export async function drawStory(
       y += 44
     }
   } else {
-    ctx.fillStyle = c.link
-    ctx.font = `700 240px ${SERIF}`
-    ctx.fillText('“', M - 8, 680)
+    if (opts.quote) {
+      ctx.fillStyle = c.link
+      ctx.font = `700 240px ${SERIF}`
+      ctx.fillText('“', M - 8, 680)
+    }
     let lines: string[] = [], lh = 100
     /* maior letra em que o texto cabe na altura pedida, até a menor de todas */
     const fit = (height: number) => {
@@ -265,7 +274,7 @@ export async function drawStory(
       while (last.includes(' ') && ctx.measureText(last + '…').width > W) last = last.slice(0, last.lastIndexOf(' '))
       lines[max - 1] = last.replace(/[\s,.;:!?…]+$/, '') + '…'
     }
-    let qy = 690
+    let qy = opts.quote ? 690 : 440
     ctx.fillStyle = c.ink
     for (const l of lines) {
       ctx.fillText(l, M, qy)
@@ -276,9 +285,11 @@ export async function drawStory(
     assinatura.forEach((l, i) => ctx.fillText(l, M, qy + 30 + i * 44))
     /* faixa da imagem do post, recortada do meio e apoiada logo acima do rodapé */
     const full = (W * art.height) / art.width
-    const fh = Math.round(Math.min(full, 280))
+    /* a foto de um bilhete ocupa todo o espaço que o texto deixou */
+    const topo = qy + (assinatura.length ? 30 + assinatura.length * 44 : 0) + (opts.quote ? 0 : 32)
+    const fh = Math.round(Math.min(full, p.foto ? Math.max(280, 1520 - topo) : 280))
     const sh = (art.height * fh) / full
-    if (withArt) ctx.drawImage(art, 0, (art.height - sh) / 2, art.width, sh, M, 1520 - fh, W, fh)
+    if (withArt) ctx.drawImage(art, 0, (art.height - sh) / 2, art.width, sh, M, opts.quote ? 1520 - fh : topo + (1520 - topo - fh) / 2, W, fh)
   }
 
   /* rodapé */

@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { checkContent } from './readContent'
 import { readPost } from './readPost'
+import { semImagens } from './readImagens'
 import { bilheteFiles, parseBilhete, parseName } from './readBilhetes'
 
 /*
@@ -10,7 +11,7 @@ import { bilheteFiles, parseBilhete, parseName } from './readBilhetes'
     - valor desconhecido (foco, contraste, previa.imagem): só avisa, e vale o padrão
     - bilhete com mais de 500 letras: só avisa que talvez seja um post
     - bilhete sem texto, ou mídia com campo desconhecido ou link incompleto: só avisa
-    - bilhete com nome que não vira data e hora, dois no mesmo minuto ou topo ilegível: na publicação para o build
+    - bilhete com nome que não vira data e hora, dois no mesmo minuto, topo ilegível ou imagem que falta: na publicação para o build
     - data faltando ou inválida, ou imagem com % no nome: na publicação para o build; no npm run dev só avisa
   Rascunhos (pastas com _) nunca param o build.
 */
@@ -67,7 +68,8 @@ function check(root: string): { avisos: string[]; erros: string[] } {
     avisos.push(...doTopo.map((a) => `[maylog] ${onde}: ${a}`))
     if (erro) problems.push(`[maylog] ${onde}: ${erro}`)
     else if (!texto) avisos.push(`[maylog] ${onde}: está sem texto e não aparece no site`)
-    if (texto.length > 500) avisos.push(`[maylog] ${onde}: tem ${texto.length} letras. Talvez seja um post`)
+    const letras = semImagens(texto).length
+    if (letras > 500) avisos.push(`[maylog] ${onde}: tem ${letras} letras. Talvez seja um post`)
   }
   return { avisos, erros }
 }
@@ -94,7 +96,7 @@ export function checkPosts(): Plugin {
     configureServer(server) {
       const onChange = (file: string) => {
         const rel = path.relative(root, file).replace(/\\/g, '/')
-        if (rel === 'conteudo/site.yml' || /^conteudo\/(posts\/[^/]+\/index|bilhetes\/.+)\.md$/.test(rel)) run()
+        if (rel === 'conteudo/site.yml' || /^conteudo\/(posts\/[^/]+\/index|bilhetes\/.+)\.(md|jpe?g|png|webp|gif)$/i.test(rel)) run()
       }
       server.watcher.on('add', onChange)
       server.watcher.on('change', onChange)
