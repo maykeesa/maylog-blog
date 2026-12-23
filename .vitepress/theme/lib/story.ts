@@ -98,7 +98,8 @@ async function postBits(p: StorySubject): Promise<{ bits: Uint8Array; w: number;
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const lines: string[] = []
   let cur = ''
-  for (const w of text.split(/\s+/)) {
+  /* o espaço \u00a0 não separa palavras */
+  for (const w of text.split(/[^\S\u00a0]+/)) {
     const t = cur ? `${cur} ${w}` : w
     if (ctx.measureText(t).width > maxW && cur) {
       lines.push(cur)
@@ -245,9 +246,17 @@ export async function drawStory(
       } while (lines.length * lh > height && size >= 46)
       return lines.length * lh <= height
     }
-    let room = 480
+    /* no bilhete, a assinatura é a mídia citada e pode ocupar duas linhas, tiradas do espaço do texto */
+    ctx.font = `400 32px ${MONO}`
+    const assinatura = p.titulo ? (opts.bilhete ? wrap(ctx, `— ${p.titulo}`, W) : [`— ${p.titulo}`]) : []
+    if (assinatura.length > 2) {
+      assinatura.length = 2
+      assinatura[1] = assinatura[1].slice(0, 46) + '…'
+    }
+    const extra = Math.max(0, assinatura.length - 1) * 44
+    let room = 480 - extra
     const withArt = fit(room) || !opts.bilhete
-    if (!withArt) fit((room = 790))
+    if (!withArt) fit((room = 790 - extra))
     /* trecho longo demais mesmo na letra menor: termina em "…" antes da imagem */
     const max = Math.floor(room / lh)
     if (lines.length > max) {
@@ -264,7 +273,7 @@ export async function drawStory(
     }
     ctx.fillStyle = c.muted
     ctx.font = `400 32px ${MONO}`
-    if (p.titulo) ctx.fillText(`— ${p.titulo}`, M, qy + 30)
+    assinatura.forEach((l, i) => ctx.fillText(l, M, qy + 30 + i * 44))
     /* faixa da imagem do post, recortada do meio e apoiada logo acima do rodapé */
     const full = (W * art.height) / art.width
     const fh = Math.round(Math.min(full, 280))

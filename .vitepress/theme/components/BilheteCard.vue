@@ -6,6 +6,7 @@ import { data as site } from '../data/site.data'
 import { useI18n } from '../composables/useI18n'
 import { useFlash } from '../composables/useFlash'
 import { useTheme } from '../composables/useTheme'
+import { midiaResto, TIPOS } from '../lib/midias'
 import StoryModal from './StoryModal.vue'
 
 /* Um bilhete: o papelzinho com o texto, a data (que é o link dele) e o compartilhar. */
@@ -19,12 +20,19 @@ const url = computed(() => site.url.replace(/\/$/, '') + link.value)
 const date = computed(() => (lang.value === 'en' ? bilhete.data.replace(/-/g, '.') : bilhete.data.split('-').reverse().join('.')))
 const story = shallowRef(false)
 
+/* assinatura da imagem: a primeira mídia ou, sem mídia, o autor que fecha a citação */
+const assinatura = computed(() => {
+  const m = bilhete.midias[0]
+  if (!m) return bilhete.autor ?? ''
+  return m.titulo + midiaResto({ ...m, autor: m.autor ?? bilhete.autor }, lang.value)
+})
+
 /* o que a imagem para stories precisa saber; sem foto, ela usa uma das cenas pontilhadas */
 const subject = computed(() => ({
   slug: '',
   n: bilhete.id.replace(/-/g, ''),
   dataLog: `${bilhete.data.replace(/-/g, '.')} ${bilhete.hora}`,
-  titulo: bilhete.autor ?? '',
+  titulo: assinatura.value,
   subtitulo: '',
   tema: '',
   tags: []
@@ -44,6 +52,15 @@ async function copy() {
   <article class="bilhete">
     <!-- o HTML sai do Markdown dos arquivos em conteudo/bilhetes/, montado no build -->
     <div class="txt" lang="pt-BR" v-html="bilhete.html"></div>
+    <ul v-if="bilhete.midias.length" class="midias" :aria-label="t('bil.midias')">
+      <li v-for="(m, i) in bilhete.midias" :key="i">
+        <span class="tipo">{{ TIPOS[m.tipo][lang] }}</span>
+        <span>
+          <a v-if="m.link" :href="m.link" target="_blank" rel="noopener">{{ m.titulo }}</a>
+          <template v-else>{{ m.titulo }}</template>{{ midiaResto(m, lang) }}
+        </span>
+      </li>
+    </ul>
     <footer>
       <a :href="withBase(link)"><time :datetime="`${bilhete.data}T${bilhete.hora}`">{{ date }} · {{ bilhete.hora }}</time></a>
       <span class="acts">
@@ -78,6 +95,25 @@ async function copy() {
   padding: 0;
   border: 0;
   font-style: italic;
+}
+.midias {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 10px 0 0;
+  border-top: 1px dotted var(--muted);
+  display: grid;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.midias li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  overflow-wrap: anywhere;
+}
+.midias .tipo {
+  color: var(--muted);
 }
 .bilhete footer {
   display: flex;

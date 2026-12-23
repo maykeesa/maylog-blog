@@ -3,13 +3,14 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { checkContent } from './readContent'
 import { readPost } from './readPost'
-import { bilheteFiles, parseName, readBilhetes } from './readBilhetes'
+import { bilheteFiles, parseBilhete, parseName } from './readBilhetes'
 
 /*
   Confere o topo dos posts e o conteudo/site.yml e diz em qual arquivo está o problema.
     - valor desconhecido (foco, contraste, previa.imagem): só avisa, e vale o padrão
     - bilhete com mais de 500 letras: só avisa que talvez seja um post
-    - bilhete com nome que não vira data e hora, ou dois no mesmo minuto: na publicação para o build
+    - bilhete sem texto, ou mídia com campo desconhecido ou link incompleto: só avisa
+    - bilhete com nome que não vira data e hora, dois no mesmo minuto ou topo ilegível: na publicação para o build
     - data faltando ou inválida, ou imagem com % no nome: na publicação para o build; no npm run dev só avisa
   Rascunhos (pastas com _) nunca param o build.
 */
@@ -62,8 +63,11 @@ function check(root: string): { avisos: string[]; erros: string[] } {
     }
     if (vistos.has(id)) problems.push(`[maylog] ${onde}: já existe outro bilhete nesse mesmo minuto`)
     vistos.add(id)
-    const texto = readBilhetes([file])[0]?.texto
-    if (texto && texto.length > 500) avisos.push(`[maylog] ${onde}: tem ${texto.length} letras. Talvez seja um post`)
+    const { texto, avisos: doTopo, erro } = parseBilhete(file)
+    avisos.push(...doTopo.map((a) => `[maylog] ${onde}: ${a}`))
+    if (erro) problems.push(`[maylog] ${onde}: ${erro}`)
+    else if (!texto) avisos.push(`[maylog] ${onde}: está sem texto e não aparece no site`)
+    if (texto.length > 500) avisos.push(`[maylog] ${onde}: tem ${texto.length} letras. Talvez seja um post`)
   }
   return { avisos, erros }
 }

@@ -6,6 +6,7 @@ import { readContent } from '../leitura/readContent'
 import { readPost } from '../leitura/readPost'
 import { bilheteFiles, readBilhetes, withBreaks } from '../leitura/readBilhetes'
 import { plain } from '../theme/data/plainText'
+import { midiaResto, TIPOS, type Midia } from '../theme/lib/midias'
 
 const site = readContent()
 
@@ -65,19 +66,29 @@ async function loadItems(lang: Lang): Promise<Item[]> {
     })
 }
 
+/* mídias citadas, como lista embaixo do texto */
+function midiasHtml(midias: Midia[]): string {
+  if (!midias.length) return ''
+  const itens = midias.map((m) => {
+    const titulo = m.link ? `<a href="${esc(m.link)}">${esc(m.titulo)}</a>` : esc(m.titulo)
+    return `<li>${TIPOS[m.tipo].pt}: ${titulo}${esc(midiaResto(m, 'pt'))}</li>`
+  })
+  return `<ul>${itens.join('')}</ul>`
+}
+
 /* a hora do nome do arquivo é a de Brasília */
 async function loadBilhetes(): Promise<Item[]> {
   const config = siteConfig()
   const md = await createMarkdownRenderer(config.srcDir, config.markdown, config.site.base, config.logger)
   return readBilhetes(bilheteFiles(config.srcDir))
     .slice(0, 50)
-    .map(({ id, data, hora, texto }) => {
+    .map(({ id, data, hora, texto, midias }) => {
       const resumo = plain(texto)
       return {
         url: `${base()}/bilhetes#${id}`,
         title: resumo.length > 70 ? resumo.slice(0, 70).replace(/\s+\S*$/, '') + '…' : resumo,
         summary: '',
-        html: md.render(withBreaks(texto), { relativePath: 'bilhetes.md' }),
+        html: md.render(withBreaks(texto), { relativePath: 'bilhetes.md' }) + midiasHtml(midias),
         date: new Date(`${data}T${hora}:00-03:00`),
         tags: []
       }
