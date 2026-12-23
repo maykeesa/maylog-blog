@@ -7,6 +7,7 @@ import { useI18n } from '../composables/useI18n'
 import Section from '../components/Section.vue'
 import LogList from '../components/LogList.vue'
 import SceneArt from '../components/SceneArt.vue'
+import TopArtist from '../components/TopArtist.vue'
 
 const { t, lang, entries, href, posts } = useI18n()
 const RECENTES = 6
@@ -14,7 +15,7 @@ const recentes = computed(() => posts.value.slice(0, RECENTES))
 const primeiro = computed(() => posts.value[posts.value.length - 1]?.n ?? '001')
 const ultimo = computed(() => posts.value[0]?.n ?? '001')
 const agoraData = site.agora.atualizado.slice(8, 10) + '.' + site.agora.atualizado.slice(5, 7)
-const agora = computed(() => site.agora.itens.map((i) => par(i, lang.value)))
+const agora = computed(() => site.agora.itens.map((i) => ({ ...par(i, lang.value), statsfm: i.statsfm })))
 </script>
 
 <template>
@@ -38,7 +39,10 @@ const agora = computed(() => site.agora.itens.map((i) => par(i, lang.value)))
       <dl class="kv">
         <template v-for="item in agora" :key="item.rotulo">
           <dt>{{ item.rotulo }}</dt>
-          <dd>{{ item.valor }}</dd>
+          <dd>
+            <TopArtist v-if="item.statsfm" :statsfm="item.statsfm" :fallback="item.valor" />
+            <template v-else>{{ item.valor }}</template>
+          </dd>
         </template>
       </dl>
     </Section>

@@ -132,6 +132,10 @@ const pt = {
   'toc.intro': 'introdução',
   'toc.contents': 'sumário',
   'toc.top': 'voltar ao topo',
+  'statsfm.weeks': 'o mais ouvido nas últimas 4 semanas, pelo stats.fm',
+  'statsfm.months': 'o mais ouvido nos últimos 6 meses, pelo stats.fm',
+  'statsfm.lifetime': 'o mais ouvido desde sempre, pelo stats.fm',
+
   'com.title': 'comentários',
   'com.side': 'com a conta do github',
   'com.loading': 'carregando os comentários…',
@@ -314,6 +318,10 @@ const en: Record<Key, string> = {
   'toc.intro': 'intro',
   'toc.contents': 'contents',
   'toc.top': 'back to top',
+  'statsfm.weeks': 'most played in the last 4 weeks, from stats.fm',
+  'statsfm.months': 'most played in the last 6 months, from stats.fm',
+  'statsfm.lifetime': 'most played of all time, from stats.fm',
+
   'com.title': 'comments',
   'com.side': 'with a github account',
   'com.loading': 'loading comments…',

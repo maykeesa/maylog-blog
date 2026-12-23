@@ -18,13 +18,26 @@ export interface Par {
   valorEn?: string
 }
 
+/* períodos do stats.fm: 4 semanas, 6 meses e desde sempre */
+export type Periodo = 'weeks' | 'months' | 'lifetime'
+
+export interface Statsfm {
+  usuario: string
+  periodo: Periodo
+}
+
+/* item do bloco agora: com `statsfm`, o valor vira o artista mais ouvido no período */
+export interface ItemAgora extends Par {
+  statsfm?: Statsfm
+}
+
 export interface Site {
   nome: string
   autor: string
   url: string
   frase: string
   fraseEn: string
-  agora: { atualizado: string; itens: Par[] }
+  agora: { atualizado: string; itens: ItemAgora[] }
   previa: { imagem: 'pontilhado' | 'foto' | 'foto-pb' }
   acompanho: { nome: string; onde: string; url: string }[]
   redes: Rede[]

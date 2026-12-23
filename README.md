@@ -393,7 +393,7 @@ As imagens sorteadas na home (e usadas nos posts sem nenhuma imagem) ficam em `c
 | Arquivo | O que muda |
 |---|---|
 | `sobre.md` / `en/sobre.md` | Texto de apresentação da página sobre |
-| `conteudo.yml` | Domínio, frase do topo, bloco "agora", canais, redes, contato, ficha, colofão, contador de visitas e comentários (Giscus). Sem mexer em código: salve e, com `npm run dev`, a página atualiza na hora |
+| `conteudo.yml` | Domínio, frase do topo, bloco "agora", canais, redes, contato, ficha, colofão, contador de visitas e comentários (Giscus). O "ouvindo" pode vir do stats.fm (campos `statsfm` e `periodo`). Sem mexer em código: salve e, com `npm run dev`, a página atualiza na hora |
 | `.vitepress/theme/styles/tokens.css` | Cores dos temas white, dark e sepia |
 | `.vitepress/theme/lib/i18n.ts` | Textos da interface em português e inglês |
 | `TODO.md` | O que ainda falta fazer |

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
-import type { Par, Rede, Site } from './theme/site'
+import type { ItemAgora, Par, Periodo, Rede, Site } from './theme/site'
 import { yesNo } from './yesNo'
 
 /*
@@ -53,6 +53,18 @@ const toRede = (r: Raw): Rede => ({
 
 const IMAGENS = ['pontilhado', 'foto', 'foto-pb'] as const satisfies readonly Site['previa']['imagem'][]
 
+const PERIODOS: Record<string, Periodo> = { '4 semanas': 'weeks', '6 meses': 'months', sempre: 'lifetime' }
+
+/* item do bloco agora; sem período, valem 4 semanas */
+function toAgora(p: Raw, avisos: string[]): ItemAgora {
+  const usuario = opt(p.statsfm)
+  if (!usuario) return toPar(p)
+  const pedido = opt(p.periodo) ?? '4 semanas'
+  const periodo = Object.entries(PERIODOS).find(([nome]) => nome === pedido.trim().toLowerCase())?.[1]
+  if (!periodo) avisos.push(`periodo "${pedido}" não existe em "${str(p.rotulo)}"; ficou 4 semanas. Use ${Object.keys(PERIODOS).join(', ')}`)
+  return { ...toPar(p), statsfm: { usuario, periodo: periodo ?? 'weeks' } }
+}
+
 function load(file: string): Raw {
   try {
     return block(yaml.load(fs.readFileSync(file, 'utf8')), 'conteudo.yml')
@@ -80,7 +92,7 @@ function parse(raw: Raw): { site: Site; avisos: string[] } {
     url: str(s.url),
     frase: str(s.frase),
     fraseEn: str(s.frase_en || s.frase),
-    agora: { atualizado: str(agora.atualizado), itens: list(agora.itens, 'agora.itens', toPar) },
+    agora: { atualizado: str(agora.atualizado), itens: list(agora.itens, 'agora.itens', (p) => toAgora(p, avisos)) },
     previa: { imagem: imagem ?? 'pontilhado' },
     acompanho: list(raw.acompanhando, 'acompanhando', (c) => ({ nome: str(c.nome), onde: str(c.onde), url: str(c.url) })),
     redes: list(raw.redes, 'redes', toRede),

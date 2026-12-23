@@ -41,7 +41,9 @@ agora:
 
     - rotulo: ouvindo
       rotulo_en: listening
-      valor: Black Sabbath
+      valor: Black Sabbath # aparece se o stats.fm não responder
+      statsfm: maykeesa # mostra o artista mais ouvido; apague esta linha para voltar ao texto escrito à mão
+      periodo: 4 semanas # 4 semanas | 6 meses | sempre
 
     - rotulo: aprendendo
       rotulo_en: learning
