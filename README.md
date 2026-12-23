@@ -14,7 +14,7 @@
 O maylog é um weblog no sentido antigo: um registro. Cada post tem número, data, tema e título, e o site lista tudo como um arquivo de log. Os textos são arquivos Markdown, e o resultado é um site estático em português e inglês, feito com VitePress, Vue e TypeScript.
 
 <p align="center">
-  <img src=".github/prints/inicio.webp" width="720" alt="Página inicial do maylog no tema claro, com um vulcão pontilhado e a lista das entradas recentes"/>
+  <img src=".github/prints/inicio.webp" width="720" alt="Página inicial do maylog no tema claro, com um vulcão pontilhado, o último bilhete e a lista das entradas recentes"/>
 </p>
 
 ## ✨ O que ele tem
