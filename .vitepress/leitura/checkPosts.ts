@@ -3,12 +3,14 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { checkContent } from './readContent'
 import { readPost } from './readPost'
+import { serieId } from '../theme/lib/serieId'
 import { semImagens } from './readImagens'
 import { bilheteFiles, parseBilhete, parseName } from './readBilhetes'
 
 /*
   Confere o topo dos posts e o conteudo/site.yml e diz em qual arquivo está o problema.
     - valor desconhecido (foco, contraste, previa.imagem): só avisa, e vale o padrão
+    - série com um post só e nome quase igual ao de outra: só avisa que pode ser erro de digitação
     - bilhete com mais de 500 letras: só avisa que talvez seja um post
     - bilhete sem texto, ou mídia com campo desconhecido ou link incompleto: só avisa
     - bilhete com nome que não vira data e hora, dois no mesmo minuto, topo ilegível ou imagem que falta: na publicação para o build
@@ -28,6 +30,29 @@ function badImageNames(dir: string): string[] {
     .filter((f) => f.includes('%') && (all.includes(f) || all.includes(encodeURI(f))))
 }
 
+/* quantas letras é preciso trocar, pôr ou tirar para uma palavra virar a outra */
+function distancia(a: string, b: string): number {
+  let linha = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const nova = [i]
+    for (let j = 1; j <= b.length; j++) nova[j] = Math.min(linha[j] + 1, nova[j - 1] + 1, linha[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    linha = nova
+  }
+  return linha[b.length]
+}
+
+/* "caderno da solidao" e "cadernos da solidao" devem ser a mesma série; "viagem 1" e "viagem 2", não */
+function seriesParecidas(series: Map<string, { nome: string; posts: string[] }>): string[] {
+  const semNumero = (s: string) => s.replace(/\d+/g, '#')
+  return [...series].flatMap(([id, s]) => {
+    if (s.posts.length > 1) return []
+    const outra = [...series].find(
+      ([o, x]) => o !== id && (x.posts.length > 1 || o < id) && id.length > 4 && distancia(o, id) <= 2 && semNumero(o) !== semNumero(id)
+    )
+    return outra ? [`[maylog] conteudo/posts/${s.posts[0]}: a série "${s.nome}" só tem este post. Seria "${outra[1].nome}"?`] : []
+  })
+}
+
 function check(root: string): { avisos: string[]; erros: string[] } {
   const avisos: string[] = []
   const erros: string[] = []
@@ -37,6 +62,7 @@ function check(root: string): { avisos: string[]; erros: string[] } {
     erros.push(message(e))
   }
   const postsDir = path.join(root, 'conteudo/posts')
+  const series = new Map<string, { nome: string; posts: string[] }>()
   for (const dir of fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : []) {
     const file = path.join(postsDir, dir, 'index.md')
     if (!fs.existsSync(file)) continue
@@ -44,6 +70,12 @@ function check(root: string): { avisos: string[]; erros: string[] } {
     try {
       const post = readPost(file)
       avisos.push(...post.avisos.map((a) => `[maylog] conteudo/posts/${dir}: ${a}`))
+      const { serie } = post.campos
+      if (serie) {
+        const s = series.get(serieId(serie)) ?? { nome: serie, posts: [] }
+        s.posts.push(dir)
+        series.set(serieId(serie), s)
+      }
       for (const name of badImageNames(path.join(postsDir, dir))) {
         problems.push(`[maylog] conteudo/posts/${dir}: a imagem "${name}" tem % no nome. Renomeie sem o %`)
       }
@@ -52,6 +84,7 @@ function check(root: string): { avisos: string[]; erros: string[] } {
       problems.push(message(e))
     }
   }
+  avisos.push(...seriesParecidas(series))
   const vistos = new Set<string>()
   for (const file of bilheteFiles(root)) {
     const nome = path.basename(file)

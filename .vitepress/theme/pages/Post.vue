@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Content, withBase } from 'vitepress'
 import { useCurrentPost } from '../composables/usePosts'
+import SerieBox from '../components/SerieBox.vue'
+import SerieNav from '../components/SerieNav.vue'
 import PostToc from '../components/PostToc.vue'
 import RelatedPosts from '../components/RelatedPosts.vue'
 import BannerArt from '../components/BannerArt.vue'
@@ -40,11 +42,15 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
       <figcaption>{{ t('post.banner') }}</figcaption>
     </figure>
 
+    <SerieBox v-if="post.serieId" :post="post" />
+
     <PostToc :title="post.titulo" />
 
     <div class="post-body" :lang="post.ptOnly ? 'pt-BR' : undefined">
       <Content />
     </div>
+
+    <SerieNav v-if="post.serieId" :post="post" />
 
     <ShareBar :post="post" />
 

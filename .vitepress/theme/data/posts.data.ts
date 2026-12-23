@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { plain } from './plainText'
+import { serieId } from '../lib/serieId'
+import { temSumario } from '../lib/sumario'
 import { coverOf } from '../../leitura/postCover'
 import { readPost, type PostFields } from '../../leitura/readPost'
 
@@ -16,6 +18,8 @@ export interface PostText {
   subtitulo: string
   resumo: string
   minutos: number
+  serie?: string // nome da série, no idioma do texto
+  sumario: boolean // o texto tem subtítulos suficientes para o sumário
 }
 
 export interface Post extends PostText {
@@ -28,6 +32,7 @@ export interface Post extends PostText {
   ano: string
   tema: string
   tags: string[]
+  serieId?: string // igual em todas as partes da mesma série
   banner?: string
   capa?: string // imagem que representa o post: o banner ou a primeira imagem do texto
   contraste?: string
@@ -56,7 +61,9 @@ function readText(file: string, fallbackTitle: string): { campos: PostFields; co
       titulo: campos.titulo ?? fallbackTitle,
       subtitulo: campos.subtitulo ?? '',
       resumo: campos.resumo ?? firstParagraph(content),
-      minutos: Math.max(1, Math.round(plain(content).split(' ').length / 200))
+      minutos: Math.max(1, Math.round(plain(content).split(' ').length / 200)),
+      serie: campos.serie,
+      sumario: temSumario(content)
     }
   }
 }
@@ -84,6 +91,7 @@ export default {
           ano: data.slice(0, 4),
           tema: campos.tema ?? 'notas',
           tags: campos.tags,
+          serieId: campos.serie && serieId(campos.serie),
           banner: campos.banner,
           capa: coverOf(path.dirname(file), content, campos.banner),
           contraste: campos.contraste,

@@ -4,16 +4,18 @@ import { useSections } from '../composables/useSections'
 
 /*
   Seção com a barra cinza que abre e fecha.
-  O estado (aberta ou fechada) fica salvo no navegador, por seção.
+  O estado (aberta ou fechada) fica salvo no navegador, por seção. `fechada` é só o estado
+  inicial: vale até o leitor abrir ou fechar.
 */
-const { id, label, side } = defineProps<{
+const { id, label, side, fechada } = defineProps<{
   id: string
   label: string
   side?: string
+  fechada?: boolean
 }>()
 
 const { closed, sync, setClosed } = useSections()
-const open = computed(() => !closed.value[id])
+const open = computed(() => !(closed.value[id] ?? fechada))
 
 onMounted(() => {
   sync()

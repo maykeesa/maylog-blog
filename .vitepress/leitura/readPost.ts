@@ -20,6 +20,7 @@ export interface PostFields {
   resumo?: string
   data?: string // 2026-11-13
   tema?: string
+  serie?: string
   tags: string[]
   banner?: string
   foco?: number // 0 (topo ou esquerda) a 1 (base ou direita)
@@ -101,6 +102,7 @@ export function parsePost(md: string): ParsedPost {
       resumo: text(raw.resumo),
       data: 'data' in date ? date.data : undefined,
       tema: text(raw.tema),
+      serie: text(raw.serie ?? raw['série']),
       tags: parseTags(raw.tags),
       banner: text(raw.banner),
       foco,

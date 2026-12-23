@@ -1,7 +1,7 @@
 import { readonly, shallowRef } from 'vue'
 
 /*
-  Quais seções estão fechadas, por id. O estado é salvo no navegador e compartilhado:
+  Quais seções o leitor abriu ou fechou, por id; as que ele não tocou ficam no estado inicial de cada uma. O estado é salvo no navegador e compartilhado:
   a própria seção abre e fecha, e outra parte do site pode abrir uma (openSection).
 */
 const STORAGE = 'maylog-closed'
@@ -19,7 +19,7 @@ function sync() {
   try {
     closed.value = JSON.parse(localStorage.getItem(STORAGE) || '{}') || {}
   } catch {
-    /* sem armazenamento: todas começam abertas */
+    /* sem armazenamento: todas ficam no estado inicial */
   }
 }
 

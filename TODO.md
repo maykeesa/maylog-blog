@@ -15,7 +15,7 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
   - Rascunhos: ver se dá para usar a pasta com `_` ou um fluxo de revisão, com prévia da Vercel antes de publicar.
   - Escrever no Obsidian e colar no painel: fazer o build entender o jeito do Obsidian, para colar sem converter nada. `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. As imagens sobem pelo painel com o mesmo nome do Obsidian (nomes com espaço, como `Pasted image 2026….png`, precisam funcionar).
 - [ ] Livro de visitas: uma página `/visitas` (e `/en/`) para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
-- [ ] Séries: ligar textos em partes, com um campo no topo do post, "parte 2 de 3" na página e links para as outras partes.
+- [ ] Página para cada série (como `/series/caderno-da-solidao`): nome, as partes em ordem com data e resumo, e o link para ela na faixa que os posts já mostram. As séries em si já funcionam, pelo campo `serie` no topo do post.
 - [ ] Versão para imprimir: só o texto e as imagens do post, sem menus, comentários nem rodapé, para ler no papel ou salvar em PDF.
 - [ ] Post ao acaso: um link "me surpreenda" no menu. Fazer quando houver uns 10 posts.
 
@@ -38,4 +38,3 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 ## pontos técnicos conhecidos
 
 - [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `feedDevServer` já faz com o feed. Hoje as funções de `api/` só rodam na Vercel, e no dev aparece o texto de reserva do `conteudo/site.yml`. O contador fica de fora, para as visitas de teste não contarem.
-- [ ] Testar tudo no navegador e no celular, nos três temas e nos dois idiomas (incluindo o zoom no Firefox).

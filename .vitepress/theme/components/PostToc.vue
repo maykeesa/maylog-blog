@@ -4,6 +4,7 @@ import { useRoute } from 'vitepress'
 import Section from './Section.vue'
 import { useI18n } from '../composables/useI18n'
 import { highlightTarget, smoothScrollTo } from '../composables/useSmoothScroll'
+import { MIN_SECOES } from '../lib/sumario'
 import { currentZoom } from '../composables/useZoom'
 
 /*
@@ -17,7 +18,6 @@ interface Head {
   id: string
   text: string
 }
-const MIN = 3
 const heads = shallowRef<Head[]>([])
 const current = shallowRef(-1)
 const showBar = shallowRef(false)
@@ -28,7 +28,7 @@ const route = useRoute()
 const { t } = useI18n()
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const hasToc = computed(() => heads.value.length >= MIN)
+const hasToc = computed(() => heads.value.length >= MIN_SECOES)
 const partsLabel = computed(() => `${heads.value.length} ${t('toc.parts')}`)
 /* "§ 02 · o arquivo em branco" e "02/08" na barra fixa */
 const currentLabel = computed(() => `§ ${pad(current.value + 1)} · ${heads.value[current.value]?.text ?? t('toc.intro')}`)

@@ -6,13 +6,14 @@ import { useI18n } from '../composables/useI18n'
 import Section from './Section.vue'
 import PostArt from './PostArt.vue'
 
-/* Até 3 posts parecidos: cada tag em comum vale 3 pontos, o mesmo tema vale 2; empate vai para a data mais próxima. */
+/* Até 3 posts parecidos: cada tag em comum vale 3 pontos, o mesmo tema vale 2; empate vai para a data mais próxima.
+   As outras partes da mesma série ficam de fora, porque já aparecem no post. */
 const { post } = defineProps<{ post: Post }>()
 const { t, posts } = useI18n()
 
 const related = computed(() =>
   posts.value
-    .filter((p) => p.url !== post.url)
+    .filter((p) => p.url !== post.url && !(post.serieId && p.serieId === post.serieId))
     .map((p) => {
       const shared = p.tags.filter((tag) => post.tags.includes(tag))
       const same = p.tema === post.tema
