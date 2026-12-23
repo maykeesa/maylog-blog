@@ -31,7 +31,7 @@ const pt = {
   'lang.noen': 'este registro ainda não tem versão em inglês',
 
   'search.label': 'buscar',
-  'search.ph': 'java, livros, motor…',
+  'search.ph': 'solidão, paixão…',
   'search.clear': 'limpar busca',
   'search.hint': 'filtros da busca',
   'search.combine': 'combine filtros:',
@@ -62,7 +62,7 @@ const pt = {
   'home.readme': 'leia-me',
   'home.file': 'arquivo 000',
   'home.intro':
-    'Isto é um weblog no sentido antigo: um registro. Escrevo sobre tecnologia, livros, filmes e o que mais aparecer, sem algoritmo e sem pressa. Cada entrada tem número, data e tema, como linhas de um arquivo de log.',
+    'Isto é um weblog no sentido antigo: um registro. Escrevo sobre sentir, viver e o que observo no caminho, sem algoritmo e sem pressa. Cada entrada tem número, data e tema, como linhas de um arquivo de log.',
   'home.recent': 'entradas recentes',
   'home.all': 'ver arquivo completo',
   'home.now': 'agora',
@@ -229,7 +229,7 @@ const en: Record<Key, string> = {
   'lang.noen': 'this entry has no english version yet',
 
   'search.label': 'search',
-  'search.ph': 'java, books, engines…',
+  'search.ph': 'solidão, paixão…',
   'search.clear': 'clear search',
   'search.hint': 'search filters',
   'search.combine': 'combine filters:',
@@ -260,7 +260,7 @@ const en: Record<Key, string> = {
   'home.readme': 'readme',
   'home.file': 'file 000',
   'home.intro':
-    'This is a weblog in the old sense: a log. I write about technology, books, films and whatever else shows up, with no algorithm and no rush. Each entry has a number, a date and a topic, like lines in a log file.',
+    'This is a weblog in the old sense: a log. I write about feeling, living and what I notice along the way, with no algorithm and no rush. Each entry has a number, a date and a topic, like lines in a log file.',
   'home.recent': 'recent entries',
   'home.all': 'see full archive',
   'home.now': 'now',
