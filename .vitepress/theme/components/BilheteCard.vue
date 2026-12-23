@@ -91,10 +91,14 @@ async function copy() {
   margin: 0 0 12px;
 }
 .txt :deep(blockquote) {
-  margin: 0 0 12px;
-  padding: 0;
-  border: 0;
+  margin: 0 0 16px;
+  padding: 0 0 0 18px;
+  /* a mesma barra das citações dos posts */
+  border-left: 3px double var(--ink);
   font-style: italic;
+}
+.txt :deep(blockquote p:last-child) {
+  margin: 0;
 }
 .midias {
   list-style: none;
