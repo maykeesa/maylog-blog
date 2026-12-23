@@ -1,3 +1,6 @@
+# yaml-language-server: $schema=none
+# (a linha acima só avisa o VS Code de que este arquivo não é do Ansible, que usa o mesmo nome)
+#
 # ─────────────────────────────────────────────────────────────────────────────
 #  maylog · conteúdo do site
 #
