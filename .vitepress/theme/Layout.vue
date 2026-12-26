@@ -4,6 +4,7 @@ import { startAnchorScroll, startSmoothScroll, stopAnchorScroll, stopSmoothScrol
 import { Content, useData, useRoute } from 'vitepress'
 import { useSearch } from './composables/useSearch'
 import { useI18n } from './composables/useI18n'
+import { useSiteAtualizado } from './composables/useSiteAtualizado'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SearchBox from './components/SearchBox.vue'
@@ -29,6 +30,8 @@ const layout = computed(() => {
   const rel = page.value.relativePath
   return rel.startsWith('posts/') || rel.startsWith('en/posts/') ? 'post' : 'page'
 })
+useSiteAtualizado()
+
 const searching = computed(() => query.value.trim().length > 0)
 
 onMounted(() => {
