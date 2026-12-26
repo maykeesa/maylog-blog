@@ -171,7 +171,13 @@ function aoApagar() {
 .painel {
   max-width: 680px;
   margin: 0 auto;
+  overflow-x: clip;
   padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+}
+/* o Safari conta o conteúdo do campo de arquivo, mais largo que o botão que o esconde, e a página andava de lado */
+.painel :deep(input[type='file']) {
+  overflow: hidden;
+  contain: paint;
 }
 .painel.largo {
   max-width: 1160px;
