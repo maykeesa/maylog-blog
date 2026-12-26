@@ -19,6 +19,30 @@ function parar(motivo) {
   process.exit(1)
 }
 
+/*
+  O site publica as fotos de todas as pastas de posts/. As que só um rascunho usa ficam de fora:
+  a pasta inteira dos rascunhos, e as fotos novas de uma alteração que ainda não foi publicada.
+*/
+function tirarRascunhos(raiz) {
+  const posts = path.join(raiz, 'posts')
+  for (const pasta of fs.existsSync(posts) ? fs.readdirSync(posts, { withFileTypes: true }) : []) {
+    if (!pasta.isDirectory()) continue
+    const dir = path.join(posts, pasta.name)
+    if (pasta.name.startsWith('_')) {
+      fs.rmSync(dir, { recursive: true })
+      continue
+    }
+    const alteracao = path.join(dir, '_index.md')
+    if (!fs.existsSync(alteracao)) continue
+    fs.rmSync(alteracao)
+    const noAr = ['index.md', 'index.en.md'].map((f) => path.join(dir, f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+    for (const f of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
+      const nome = path.basename(f)
+      if (/\.(jpe?g|png|webp|gif)$/i.test(nome) && !noAr.includes(nome) && !noAr.includes(encodeURI(nome))) fs.rmSync(path.join(dir, f))
+    }
+  }
+}
+
 if (process.env.VERCEL) {
   const token = process.env.CONTENT_TOKEN?.trim()
   if (!token) parar('falta a variável CONTENT_TOKEN na Vercel, a chave de leitura do maylog-content.')
@@ -38,6 +62,7 @@ if (process.env.VERCEL) {
   }
   if (!fs.existsSync(path.join(NOVO, 'site.yml'))) parar('o maylog-content foi baixado, mas está sem o site.yml.')
   fs.rmSync(path.join(NOVO, '.git'), { recursive: true, force: true })
+  tirarRascunhos(NOVO)
   fs.rmSync(DESTINO, { recursive: true, force: true })
   fs.renameSync(NOVO, DESTINO)
   console.log('[maylog] textos baixados do maylog-content')
