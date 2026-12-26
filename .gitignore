@@ -3,8 +3,8 @@ node_modules/
 .vitepress/dist/
 .DS_Store
 *.log
-conteudo/posts/**/*.dither.png
-conteudo/posts/**/*.previa.webp
-conteudo/cenas/**/*.dither.png
+# os textos ficam no repositório privado maylog-content, clonado nesta pasta
+/conteudo/
+/.conteudo-novo/
 .claude/skills/typescript-best-practices/
 skills-lock.json

@@ -65,7 +65,7 @@ Sem anúncios e sem rastreio.
 | Contador de visitas | função da Vercel com Redis (Upstash) |
 | Artista mais ouvido, no bloco "agora" | função da Vercel com os dados do stats.fm |
 | Comentários | Giscus |
-| Hospedagem | Vercel, publicada a cada `git push` |
+| Hospedagem | Vercel, publicada a cada `git push` ou texto novo |
 
 O build confere o topo dos posts: uma data inválida interrompe a publicação e diz em qual post está o erro.
 
@@ -73,13 +73,14 @@ O build confere o topo dos posts: uma data inválida interrompe a publicação e
 
 ```
 maylog-blog/
-├── conteudo/          ← tudo o que se escreve ou troca sem mexer em código
+├── conteudo/          ← os textos, em um repositório privado, baixados a cada publicação
 │   ├── posts/         ← um post por pasta, com o texto e as imagens
 │   ├── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
 │   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
 │   └── site.yml       ← textos, links e opções do site
 ├── en/                ← páginas em inglês
 ├── api/               ← funções da Vercel: contador de visitas e artista mais ouvido
+├── scripts/           ← o que busca os textos antes do build e o que gera o ícone
 ├── public/            ← ícones e cores dos comentários
 └── .vitepress/
     ├── config.ts      ← configuração do site
