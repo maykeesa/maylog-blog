@@ -48,8 +48,10 @@ export function enderecoDe(titulo: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 60)
     .replace(/^-+|-+$/g, '')
+    /* título longo: corta em uma palavra inteira */
+    .replace(/^(.{1,60})(?:-.*)$/, (tudo, inicio: string) => (tudo.length > 60 ? inicio : tudo))
+    .slice(0, 60)
   return COMO_NUMERO.test(`${s}-`) ? `n-${s}` : s
 }
 

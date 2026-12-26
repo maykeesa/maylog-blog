@@ -18,10 +18,7 @@ export interface Opcoes<F extends object> {
   banner?(form: F): string
   /* o que falta para cada gravação; vazio quando está pronto */
   falta(form: F, acao: 'rascunho' | 'publicar'): string
-  /* algo além do texto que também se salva, como o endereço */
-  outraMudanca?(form: F, atual: TextoSalvo | undefined): boolean
   extra?(form: F): Partial<Pedido>
-  aoSalvar?(salvo: TextoSalvo): void
   confirmar(titulo: string, texto: string, sim: string): Promise<boolean>
   mudou(sairam: string[], salvo?: TextoSalvo): void
   terminou(como: 'publicado' | 'apagado'): void
@@ -64,7 +61,7 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
   const arquivo = computed(() => (ilegivel.value ? (atual.value?.texto ?? '') : o.escrever(form, atual.value?.texto)))
   /* o que está salvo, escrito do mesmo jeito, para comparar */
   const salvoComo = computed(() => (ilegivel.value ? '' : o.escrever(o.ler(atual.value?.texto ?? ''), atual.value?.texto)))
-  const mudou = computed(() => !ilegivel.value && (arquivo.value !== salvoComo.value || !!o.outraMudanca?.(form, atual.value)))
+  const mudou = computed(() => !ilegivel.value && arquivo.value !== salvoComo.value)
 
   /* segurança: o texto fica neste aparelho enquanto não é salvo */
   let espera: ReturnType<typeof setTimeout> | undefined
@@ -73,7 +70,7 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
     if (apagado) return
     clearTimeout(espera)
     espera = undefined
-    if (arquivo.value !== salvoComo.value && !ilegivel.value) guardarCopia(id.value, { arquivo: arquivo.value, versao: atual.value?.versao })
+    if (mudou.value) guardarCopia(id.value, { arquivo: arquivo.value, versao: atual.value?.versao })
     else apagarCopia(id.value)
   }
   watch(arquivo, () => {
@@ -138,7 +135,6 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
       const chave = chaveDe(salvo.caminho)
       salvos.value = acao === 'publicar' ? { chave, publicado: salvo } : { chave, rascunho: salvo, publicado: acao === 'rascunho' ? publicado.value : undefined }
       versao.value = 'rascunho'
-      o.aoSalvar?.(salvo)
       /* o que foi digitado enquanto salvava continua na tela, e na cópia deste aparelho */
       if (!semMudanca) guardar()
       /* ao publicar, o texto pode voltar com a data */
@@ -189,7 +185,7 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
   }
 
   return reactive({
-    form, arquivo, atual, publicado, rascunho, situacao, versao, temDuas, vendoSite, mudou, ilegivel, recuperado, desatualizada, ocupado, erro, aviso,
+    form, chave: id, arquivo, atual, publicado, rascunho, situacao, versao, temDuas, vendoSite, mudou, ilegivel, recuperado, desatualizada, ocupado, erro, aviso,
     faltaPublicar: computed(() => o.falta(form, 'publicar')),
     faltaRascunho: computed(() => o.falta(form, 'rascunho')),
     fazer, salvar, voltarAoSalvo, apagar, descartarRascunho, tirarDoSite

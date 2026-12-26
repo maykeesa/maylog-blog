@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue'
-import { enderecoDe, enderecoValido } from '../../../api/_painel/regras'
+import { computed, useTemplateRef } from 'vue'
+import { enderecoDe } from '../../../api/_painel/regras'
 import Section from '../components/Section.vue'
 import type { TextoSalvo } from './api'
 import BannerCampos from './BannerCampos.vue'
@@ -31,16 +31,6 @@ const lerSemErro = (arquivo: string): RegistroForm | undefined => {
   }
 }
 
-/* o nome da pasta: sai do título até alguém escrever outro, e trava depois da primeira publicação */
-const pastaDe = (t: TextoSalvo | undefined) => t?.caminho.split('/')[1] ?? ''
-const jaFoi = (pasta: string) => /^_?\d{3}-/.test(pasta)
-function escolhido(t: TextoSalvo | undefined): string | undefined {
-  const pasta = pastaDe(t).replace(/^_/, '')
-  return t && pasta !== enderecoDe(lerSemErro(t.texto)?.titulo ?? '') ? pasta : undefined
-}
-const proprio = shallowRef(escolhido(original?.rascunho))
-const enderecoFinal = (titulo: string) => proprio.value?.replace(/^-+|-+$/g, '') ?? enderecoDe(titulo)
-
 const edicao = useEdicao<RegistroForm>({
   nome: 'registro',
   original,
@@ -51,42 +41,27 @@ const edicao = useEdicao<RegistroForm>({
   banner: (form) => form.banner,
   falta(form, acao) {
     if (!form.titulo.trim()) return 'Falta o título.'
-    if (!jaFoi(pastaDe(original?.rascunho ?? original?.publicado)) && !enderecoValido(enderecoFinal(form.titulo))) {
-      return 'Confira o endereço, nos detalhes: só letras sem acento, números e hífens.'
-    }
+    if (!enderecoDe(form.titulo)) return 'O título precisa ter letras ou números, porque o endereço sai dele.'
     return acao === 'publicar' && !form.corpo.trim() ? 'Falta o texto.' : ''
   },
-  outraMudanca: (form, atual) => !!atual && !jaFoi(pastaDe(atual)) && enderecoFinal(form.titulo) !== pastaDe(atual).replace(/^_/, ''),
-  extra: (form) => ({ endereco: enderecoFinal(form.titulo) }),
-  aoSalvar(salvo) {
-    proprio.value = escolhido(salvo)
-  },
+  /* vira o nome da pasta; depois da primeira publicação, o servidor não muda mais */
+  extra: (form) => ({ endereco: enderecoDe(form.titulo) }),
   confirmar: async (titulo, texto, sim) => (await janela.value?.perguntar({ titulo, texto, sim })) ?? false,
   mudou: (sairam, salvo) => emit('mudou', sairam, salvo),
   terminou: (como) => (como === 'publicado' ? emit('publicado') : emit('apagado'))
 })
 const { form } = edicao
 
-const fixo = computed(() => {
-  const pasta = pastaDe(edicao.atual)
-  return jaFoi(pasta) ? `/posts/${pasta.replace(/^_/, '')}/` : undefined
-})
-const endereco = computed({
-  get: () => proprio.value ?? enderecoDe(form.titulo),
-  set: (v) => {
-    proprio.value = v ? v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-') : undefined
-  }
-})
-
-/* o que os outros registros já usam, do mais comum para o menos */
+/* o que os outros registros já usam: temas e tags do mais comum para o menos, e as séries da mais recente para a mais antiga */
 const usados = computed(() => {
-  const outros = todos.flatMap((i) => lerSemErro((i.rascunho ?? i.publicado)!.texto) ?? [])
+  const outros = todos.filter((i) => i.chave !== edicao.chave).flatMap((i) => lerSemErro((i.rascunho ?? i.publicado)!.texto) ?? [])
   const contar = (valores: string[]) => {
     const vezes = new Map<string, number>()
     for (const v of valores) if (v) vezes.set(v, (vezes.get(v) ?? 0) + 1)
-    return [...vezes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => v)
+    return [...vezes].map(([valor, n]) => ({ valor, vezes: n }))
   }
-  return { temas: contar(outros.map((r) => r.tema)), tags: contar(outros.flatMap((r) => listaDeTags(r.tags))).slice(0, 20), series: contar(outros.map((r) => r.serie)) }
+  const comuns = (valores: string[]) => contar(valores).sort((a, b) => b.vezes - a.vezes || a.valor.localeCompare(b.valor))
+  return { temas: comuns(outros.map((r) => r.tema)), tags: comuns(outros.flatMap((r) => listaDeTags(r.tags))), series: contar(outros.map((r) => r.serie)) }
 })
 
 const { data: hoje } = agora()
@@ -122,7 +97,7 @@ const trocarBanner = (arquivo: File) =>
         <input v-model="form.subtitulo" class="subtitulo" type="text" aria-label="subtítulo" placeholder="subtítulo, se quiser" autocomplete="off" />
       </FolhaTexto>
       <Section id="registro-detalhes" class="secao" label="detalhes" :side="resumoDetalhes" fechada>
-        <DetalhesRegistro :model-value="form" v-model:endereco="endereco" :usados="usados" :fixo="fixo" />
+        <DetalhesRegistro :model-value="form" :usados="usados" />
       </Section>
       <Section id="registro-banner" class="secao" label="banner" :side="form.banner ? 'com foto' : 'opcional'" fechada>
         <BannerCampos :model-value="form" @foto="trocarBanner" />
