@@ -6,6 +6,7 @@ import FilterDropdown, { type Option } from '../components/FilterDropdown.vue'
 import Section from '../components/Section.vue'
 import { apagarBilhete, type BilheteSalvo, type Pedido, salvarBilhete } from './api'
 import BarraFormatacao from './BarraFormatacao.vue'
+import Confirmar from './Confirmar.vue'
 import { apagarCopia, guardarCopia, lerCopia, NOVO } from './copiaLocal'
 import { agora, type Bilhete, conferir, escreverArquivo, type Formulario, lerArquivo, midiaVazia, nomeDe, semMarca } from './formulario'
 import { fotosDoTexto, fotosNovas, prepararFoto } from './fotos'
@@ -104,7 +105,12 @@ function mostrarSalvo() {
   Object.assign(form, abrirTexto(atual.value?.texto ?? ''))
   esquecerCopia()
 }
-const voltarAoSalvo = () => confirm('Voltar ao que está salvo? O texto recuperado se perde.') && mostrarSalvo()
+const janela = useTemplateRef<InstanceType<typeof Confirmar>>('janela')
+const confirmar = async (titulo: string, texto: string, sim: string) => (await janela.value?.perguntar({ titulo, texto, sim })) ?? false
+
+const voltarAoSalvo = async () => {
+  if (await confirmar('voltar ao salvo', 'O texto recuperado se perde.', 'voltar ao salvo')) mostrarSalvo()
+}
 
 const aba = shallowRef<'escrever' | 'previa'>('escrever')
 const hoje = agora()
@@ -181,9 +187,11 @@ const salvar = (acao: Pedido['acao']) =>
     else aviso.value = publicado.value ? 'Rascunho salvo. O site continua com a versão de antes.' : 'Rascunho salvo.'
   })
 
-const apagar = () => {
+const apagar = async () => {
   const alvo = publicado.value ?? rascunho.value
-  if (!alvo || !confirm(publicado.value ? 'Apagar este bilhete? Ele sai do site, e o rascunho da alteração, se houver, vai junto.' : 'Apagar este rascunho?')) return
+  if (!alvo) return
+  const texto = temDuas.value ? 'O bilhete sai do site, e o rascunho da alteração vai junto.' : publicado.value ? 'O bilhete sai do site.' : 'O rascunho deixa de existir no painel.'
+  if (!(await confirmar(publicado.value ? 'apagar bilhete' : 'apagar rascunho', texto, 'apagar'))) return
   return fazer('apagando…', async () => {
     const { sairam } = await apagarBilhete(alvo)
     esquecerCopia()
@@ -193,9 +201,9 @@ const apagar = () => {
   })
 }
 
-const descartarRascunho = () => {
+const descartarRascunho = async () => {
   const alvo = rascunho.value
-  if (!alvo || !confirm('Descartar o rascunho da alteração? O bilhete continua no site como está.')) return
+  if (!alvo || !(await confirmar('descartar rascunho', 'A alteração se perde. O bilhete continua no site como está.', 'descartar'))) return
   return fazer('descartando…', async () => {
     const { sairam } = await apagarBilhete(alvo)
     salvos.value = salvos.value && { ...salvos.value, rascunho: undefined }
@@ -205,8 +213,8 @@ const descartarRascunho = () => {
   })
 }
 
-const tirarDoSite = () => {
-  if (confirm('Tirar do site? O bilhete vira rascunho. Ao publicar de novo, ele volta com a mesma data e o mesmo link.')) return salvar('tirar')
+const tirarDoSite = async () => {
+  if (await confirmar('tirar do site', 'O bilhete vira rascunho. Ao publicar de novo, ele volta com a mesma data e o mesmo link.', 'tirar do site')) return salvar('tirar')
 }
 </script>
 
@@ -280,6 +288,8 @@ const tirarDoSite = () => {
         <button type="button" class="botao" :disabled="!!ocupado || vazio || !mudou" @click="salvar('rascunho')">salvar rascunho</button>
       </div>
     </footer>
+
+    <Confirmar ref="janela" />
   </main>
 </template>
 
