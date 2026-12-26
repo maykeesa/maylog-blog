@@ -167,8 +167,9 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
 .post-body p {
   margin: 0 0 1.1em;
 }
-/* o VitePress envolve o texto em duas div; a capitular vai no primeiro parágrafo de verdade */
-.post-body > div > div > p:first-child::first-letter {
+/* o VitePress envolve o texto em duas div; a capitular vai no primeiro parágrafo,
+   mesmo que o texto comece por uma ou mais imagens */
+.post-body > div > div > p:nth-child(1 of :not(figure))::first-letter {
   font-family: var(--mono);
   font-weight: 700;
   float: left;
