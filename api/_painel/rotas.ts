@@ -1,5 +1,7 @@
 import { type Armazem, Falha } from './armazem.js'
-import { apagar, caminhoDeFoto, listar, salvar } from './bilhetes.js'
+import * as daPastaBilhetes from './bilhetes.js'
+import { caminhoDeFoto, type Original, type Resposta, type TextoSalvo } from './comum.js'
+import * as daPastaPosts from './registros.js'
 
 /* Os endereços do painel, sem saber onde os textos ficam: valem para a Vercel e para o npm run dev. */
 
@@ -24,7 +26,13 @@ export function conferirOrigem(request: Request) {
   if (!origem || !URL.canParse(origem) || new URL(origem).host !== request.headers.get('host')) throw new Falha(403, 'Pedido recusado.')
 }
 
-export async function bilhetes(request: Request, armazem: Armazem): Promise<Response> {
+interface Regras {
+  listar(armazem: Armazem): Promise<TextoSalvo[]>
+  salvar(armazem: Armazem, corpo: unknown): Promise<Resposta>
+  apagar(armazem: Armazem, original: Original): Promise<{ sairam: string[] }>
+}
+
+const rotaDe = ({ listar, salvar, apagar }: Regras) => async (request: Request, armazem: Armazem): Promise<Response> => {
   if (request.method === 'GET') return json(await listar(armazem))
   conferirOrigem(request)
   if (request.method === 'POST') {
@@ -37,6 +45,9 @@ export async function bilhetes(request: Request, armazem: Armazem): Promise<Resp
   }
   throw new Falha(405, 'Pedido inválido.')
 }
+
+export const bilhetes = rotaDe(daPastaBilhetes)
+export const registros = rotaDe(daPastaPosts)
 
 const TIPOS: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' }
 

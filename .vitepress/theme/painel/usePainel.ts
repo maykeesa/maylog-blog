@@ -1,25 +1,29 @@
 import { computed, onMounted, readonly, shallowRef } from 'vue'
-import { type BilheteSalvo, ErroPainel, lerSessao, listarBilhetes, sair as sairDaConta } from './api'
-import { type Bilhete, juntar, nomeDe } from './formulario'
+import { bilhetes, ErroPainel, lerSessao, registros, sair as sairDaConta, type TextoSalvo } from './api'
+import { ehDePosts, type Item, juntar, nomeDe } from './itens'
 
-/* Quem está no painel e a lista de bilhetes, do mais novo para o mais antigo. */
+/* Quem está no painel e os textos salvos, do mais novo para o mais antigo. */
 
 type Estado = 'abrindo' | 'fora' | 'dentro'
 
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
-const ordem = (b: Bilhete) => nomeDe(b.chave)?.id ?? b.chave
+const ordem = (i: Item) => nomeDe(i.chave)?.id ?? i.chave
+const emOrdem = (textos: TextoSalvo[]) => juntar(textos).sort((a, b) => ordem(b).localeCompare(ordem(a)))
 
 export function usePainel() {
   const estado = shallowRef<Estado>('abrindo')
   const local = shallowRef(false)
   const erro = shallowRef('')
-  const lista = shallowRef<BilheteSalvo[]>([])
-  const bilhetes = computed(() => juntar(lista.value).sort((a, b) => ordem(b).localeCompare(ordem(a))))
+  const lista = shallowRef<TextoSalvo[]>([])
+  const itens = computed(() => ({
+    bilhetes: emOrdem(lista.value.filter((t) => !ehDePosts(t.caminho))),
+    arquivos: emOrdem(lista.value.filter((t) => ehDePosts(t.caminho)))
+  }))
 
   async function recarregar() {
     erro.value = ''
     try {
-      lista.value = await listarBilhetes()
+      lista.value = (await Promise.all([bilhetes.listar(), registros.listar()])).flat()
     } catch (e) {
       erro.value = mensagem(e)
       if (e instanceof ErroPainel && e.status === 401) estado.value = 'fora'
@@ -49,7 +53,7 @@ export function usePainel() {
   }
 
   /* aplica na lista o que mudou, sem precisar buscar tudo de novo */
-  function trocar(sairam: string[], salvo?: BilheteSalvo) {
+  function trocar(sairam: string[], salvo?: TextoSalvo) {
     lista.value = [...lista.value.filter((b) => !sairam.includes(b.caminho) && b.caminho !== salvo?.caminho), ...(salvo ? [salvo] : [])]
   }
 
@@ -64,5 +68,5 @@ export function usePainel() {
   }
 
   onMounted(abrir)
-  return { estado: readonly(estado), local: readonly(local), erro: readonly(erro), bilhetes, recarregar, trocar, sair }
+  return { estado: readonly(estado), local: readonly(local), erro: readonly(erro), itens, recarregar, trocar, sair }
 }

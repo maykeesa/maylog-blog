@@ -1,8 +1,8 @@
-import type { BilheteSalvo, Pedido, Resposta } from '../../../api/_painel/bilhetes'
+import type { Pedido, Resposta, TextoSalvo } from '../../../api/_painel/comum'
 
 /* Conversa do painel com as funções de api/painel/. */
 
-export type { BilheteSalvo, Pedido }
+export type { Pedido, TextoSalvo }
 
 export class ErroPainel extends Error {
   constructor(
@@ -39,10 +39,13 @@ async function comAcesso<T>(rota: string, init?: RequestInit): Promise<T> {
   }
 }
 
-export const listarBilhetes = () => comAcesso<BilheteSalvo[]>('bilhetes')
-export const salvarBilhete = (pedido: Pedido) =>
-  comAcesso<Resposta>('bilhetes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) })
-export const apagarBilhete = ({ caminho, versao }: BilheteSalvo) =>
-  comAcesso<Pick<Resposta, 'sairam'>>('bilhetes?' + new URLSearchParams({ caminho, versao }), { method: 'DELETE' })
+const textos = (rota: 'bilhetes' | 'registros') => ({
+  listar: () => comAcesso<TextoSalvo[]>(rota),
+  salvar: (pedido: Pedido) =>
+    comAcesso<Resposta>(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) }),
+  apagar: ({ caminho, versao }: TextoSalvo) => comAcesso<Pick<Resposta, 'sairam'>>(`${rota}?` + new URLSearchParams({ caminho, versao }), { method: 'DELETE' })
+})
+export const bilhetes = textos('bilhetes')
+export const registros = textos('registros')
 
 export const enderecoDaFoto = (caminho: string) => '/api/painel/imagem?' + new URLSearchParams({ caminho }).toString().replace(/[()]/g, encodeURIComponent)

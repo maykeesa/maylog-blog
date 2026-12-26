@@ -1,29 +1,33 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import Wordmark from '../components/Wordmark.vue'
 import BilheteEditor from './BilheteEditor.vue'
-import type { Bilhete } from './formulario'
 import { lerCopia, NOVO } from './copiaLocal'
 import Entrada from './Entrada.vue'
 import ListaBilhetes from './ListaBilhetes.vue'
-import ListaPosts from './ListaPosts.vue'
+import type { TextoSalvo } from './api'
+import { chaveDe, type Item } from './itens'
+import ListaRegistros from './ListaRegistros.vue'
+import RegistroEditor from './RegistroEditor.vue'
 import { usePainel } from './usePainel'
 
 /* Painel para escrever pelo navegador (/admin): entrada, uma aba para cada tipo de texto e o editor. */
-const { estado, local, erro, bilhetes, recarregar, trocar, sair } = usePainel()
+const { estado, local, erro, itens, recarregar, trocar, sair } = usePainel()
 
-const editando = shallowRef<{ original?: Bilhete }>()
 const aviso = shallowRef('')
 
 /* os nomes e a ordem do menu do site; os registros dos arquivos ficam na pasta posts/ */
 const ABAS = ['bilhetes', 'arquivos'] as const
-const aba = shallowRef<(typeof ABAS)[number]>('bilhetes')
+type Aba = (typeof ABAS)[number]
+const NOMES: Record<Aba, string> = { bilhetes: 'bilhete', arquivos: 'registro' }
+const aba = shallowRef<Aba>('bilhetes')
+const editando = shallowRef<{ tipo: Aba; original?: Item }>()
 
 /* o editor entra no histórico, para o botão de voltar do celular fechar o editor e não o painel */
 const ANCORA = '#editar'
-function abrir(original?: Bilhete) {
+function abrir(original?: Item) {
   aviso.value = ''
-  editando.value = { original }
+  editando.value = { tipo: aba.value, original }
   if (location.hash !== ANCORA) location.hash = ANCORA
   window.scrollTo(0, 0)
 }
@@ -34,8 +38,48 @@ function fechar() {
 function aoVoltar() {
   if (location.hash !== ANCORA) editando.value = undefined
 }
+
+/* recarregar a página volta para a mesma aba e o mesmo texto; vale só para esta aba do navegador */
+const LEMBRETE = 'maylog-painel-aberto'
+interface Lembrete {
+  aba: Aba
+  editando: boolean
+  chave?: string // sem ela, é um texto que ainda não foi salvo
+}
+function lembrar(chave = editando.value?.original?.chave) {
+  try {
+    sessionStorage.setItem(LEMBRETE, JSON.stringify({ aba: aba.value, editando: !!editando.value, chave } satisfies Lembrete))
+  } catch {
+    /* sem permissão: ao recarregar, volta para a lista */
+  }
+}
+function lerLembrete(): Lembrete | undefined {
+  try {
+    const l = JSON.parse(sessionStorage.getItem(LEMBRETE) ?? 'null') as Lembrete | null
+    return l && ABAS.includes(l.aba) ? l : undefined
+  } catch {
+    return undefined
+  }
+}
+const parar = watch(estado, (e) => {
+  if (e !== 'dentro') return
+  parar()
+  const l = lerLembrete()
+  if (l) aba.value = l.aba
+  const original = l?.chave ? itens.value[l.aba].find((i) => i.chave === l.chave) : undefined
+  if (location.hash === ANCORA) {
+    if (l?.editando && (original || !l.chave)) editando.value = { tipo: l.aba, original }
+    else history.replaceState(history.state, '', location.pathname)
+  }
+  watch([aba, editando], () => lembrar())
+})
+
+function aoMudar(sairam: string[], salvo?: TextoSalvo) {
+  trocar(sairam, salvo)
+  if (salvo) lembrar(chaveDe(salvo.caminho))
+}
+
 onMounted(() => {
-  if (location.hash === ANCORA) history.replaceState(history.state, '', location.pathname)
   window.addEventListener('popstate', aoVoltar)
 })
 onBeforeUnmount(() => window.removeEventListener('popstate', aoVoltar))
@@ -45,7 +89,7 @@ function aoPublicar() {
   fechar()
 }
 function aoApagar() {
-  aviso.value = 'Bilhete apagado.'
+  aviso.value = `${editando.value?.tipo === 'arquivos' ? 'Registro' : 'Bilhete'} apagado.`
   fechar()
 }
 </script>
@@ -68,17 +112,19 @@ function aoApagar() {
 
     <Entrada v-else-if="estado === 'fora'" />
 
-    <BilheteEditor v-else-if="editando" :original="editando.original" @fechar="fechar" @mudou="trocar" @publicado="aoPublicar" @apagado="aoApagar" />
+    <BilheteEditor v-else-if="editando?.tipo === 'bilhetes'" :original="editando.original" @fechar="fechar" @mudou="aoMudar" @publicado="aoPublicar" @apagado="aoApagar" />
+
+    <RegistroEditor v-else-if="editando" :original="editando.original" :todos="itens.arquivos" @fechar="fechar" @mudou="aoMudar" @publicado="aoPublicar" @apagado="aoApagar" />
 
     <main v-else>
       <nav aria-label="tipo de texto">
         <button v-for="a in ABAS" :key="a" type="button" :aria-pressed="aba === a" @click="aba = a">{{ a }}</button>
-        <button v-if="aba === 'bilhetes'" type="button" class="linkbtn novo" @click="abrir()">
-          {{ lerCopia(NOVO) ? 'continuar o bilhete' : '+ novo bilhete' }}
+        <button type="button" class="linkbtn novo" @click="abrir()">
+          {{ lerCopia(NOVO[aba]) ? 'continuar o' : '+ novo' }} {{ NOMES[aba] }}
         </button>
       </nav>
-      <ListaPosts v-if="aba === 'arquivos'" />
-      <ListaBilhetes v-else :bilhetes="bilhetes" @abrir="abrir" />
+      <ListaRegistros v-if="aba === 'arquivos'" :itens="itens.arquivos" @abrir="abrir" />
+      <ListaBilhetes v-else :itens="itens.bilhetes" @abrir="abrir" />
     </main>
   </div>
 </template>

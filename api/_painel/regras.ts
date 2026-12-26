@@ -29,7 +29,7 @@ export const IMAGEM = /!\[([^\]]*)\]\(\s*<?((?:(?!\]\().)+?\.(?:jpe?g|png|webp|g
   "publicado: sim" no topo de um rascunho diz que ele já esteve no site: ao publicar de novo, volta com a
   data e o link da primeira vez. O painel põe e tira essa linha sozinho.
 */
-const TOPO = /^---[ \t]*\n([\s\S]*?\n)?---[ \t]*(?:\n|$)/
+export const TOPO = /^---[ \t]*\n([\s\S]*?\n)?---[ \t]*(?:\n|$)/
 const MARCA = /^publicado:[ \t]*(?:sim|true)[ \t]*\n/m
 
 export const jaPublicado = (texto: string) => MARCA.test(texto.match(TOPO)?.[1] ?? '')
@@ -39,4 +39,25 @@ export function marcarPublicado(texto: string, sim: boolean): string {
   const corpo = m ? texto.slice(m[0].length) : texto
   const topo = (sim ? 'publicado: sim\n' : '') + (m?.[1] ?? '').replace(MARCA, '')
   return topo.trim() ? `---\n${topo}---\n${corpo}` : corpo
+}
+
+/* o endereço de um registro, a partir do título: "A paixão sempre será" → a-paixao-sempre-sera */
+export function enderecoDe(titulo: string): string {
+  const s = titulo
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, '')
+  return COMO_NUMERO.test(`${s}-`) ? `n-${s}` : s
+}
+
+/* três algarismos e hífen no começo são o número do registro */
+const COMO_NUMERO = /^\d{3}-/
+export const enderecoValido = (s: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length <= 80 && !COMO_NUMERO.test(`${s}-`)
+
+export function dataValida(iso: string): boolean {
+  const d = new Date(`${iso}T12:00:00Z`)
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso
 }

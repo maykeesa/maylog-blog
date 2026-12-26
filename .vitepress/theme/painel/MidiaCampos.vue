@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import FilterDropdown, { type Option } from '../components/FilterDropdown.vue'
 import { TIPOS, type TipoMidia } from '../lib/midias'
+import CampoLinha from './CampoLinha.vue'
 import type { CampoMidia, MidiaForm } from './formulario'
 
 /* Uma mídia citada, em linhas como as de um log: tipo, título e só os campos que fazem sentido para o tipo. */
@@ -43,14 +44,16 @@ const campos = computed(() => (Object.keys(NOMES) as CampoMidia[]).filter((c) =>
       <FilterDropdown v-model="tipo" label="tipo" title="tipo de mídia" :options="OPCOES" />
       <button type="button" class="linkbtn" @click="emit('tirar')">tirar</button>
     </div>
-    <label v-if="midia.tipo !== 'link'">
-      <span>título</span>
-      <input v-model="midia.titulo" type="text" />
-    </label>
-    <label v-for="c in campos" :key="c">
-      <span>{{ NOMES[c] }}</span>
-      <input v-model="midia[c]" :type="c === 'link' ? 'url' : 'text'" :placeholder="EXEMPLOS[c]" :autocapitalize="c === 'autor' ? 'words' : 'none'" />
-    </label>
+    <CampoLinha v-if="midia.tipo !== 'link'" v-model="midia.titulo" nome="título" />
+    <CampoLinha
+      v-for="c in campos"
+      :key="c"
+      v-model="midia[c]"
+      :nome="NOMES[c]"
+      :type="c === 'link' ? 'url' : 'text'"
+      :placeholder="EXEMPLOS[c]"
+      :autocapitalize="c === 'autor' ? 'words' : 'none'"
+    />
   </div>
 </template>
 
@@ -66,43 +69,7 @@ const campos = computed(() => (Object.keys(NOMES) as CampoMidia[]).filter((c) =>
   align-items: center;
   margin-bottom: 6px;
 }
-label {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: baseline;
-}
-label span {
-  color: var(--muted);
-}
-/* a linha pontilhada das listas do site no lugar da caixa */
-input {
-  width: 100%;
-  padding: 6px 2px 4px;
-  font: inherit;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  border-bottom: 1px dotted var(--muted);
-  border-radius: 0;
-}
-input::placeholder {
-  color: var(--muted);
-  opacity: 0.6;
-}
-input:hover {
-  border-bottom-color: var(--ink);
-}
-input:focus {
-  outline: 0;
-  background: var(--bar);
-  border-bottom: 1px solid var(--ink);
-}
-/* no toque: linhas mais altas, e 16 px porque abaixo disso o iPhone dá zoom na página */
 @media (pointer: coarse) {
-  input {
-    min-height: 42px;
-    font-size: 16px;
-  }
   .linkbtn {
     min-height: 40px;
   }

@@ -63,15 +63,32 @@ export async function prepararFoto(arquivo: File): Promise<string> {
   return nome
 }
 
-/* só as que o texto ainda usa */
-export function fotosDoTexto(corpo: string): { nome: string; base64: string }[] {
-  const nomes = new Set([...corpo.matchAll(IMAGEM)].map((m) => m[2].replace(/^(\.\/)?imagens\//, '')))
-  const fotos = [...nomes].flatMap((nome) => {
-    const foto = fotosNovas.get(nome)
-    return foto ? [{ nome, base64: foto.base64 }] : []
-  })
+export interface FotoParaEnviar {
+  nome: string
+  base64: string
+  pasta: 'imagens' | 'banner'
+}
+
+/* só as novas que o texto ainda usa, e o banner, se for novo */
+export function fotosUsadas(corpo: string, banner = ''): FotoParaEnviar[] {
+  const nomes = [...new Set([...corpo.matchAll(IMAGEM)].map((m) => m[2].replace(/^(\.\/)?imagens\//, '')))]
+  const novas = (lista: string[], pasta: FotoParaEnviar['pasta']) =>
+    lista.flatMap((nome) => {
+      const foto = fotosNovas.get(nome)
+      return foto ? [{ nome, base64: foto.base64, pasta }] : []
+    })
+  const fotos = [...novas(nomes, 'imagens'), ...novas([banner.replace(/^banner\//, '')], 'banner')]
   if (fotos.reduce((soma, f) => soma + f.base64.length, 0) > MAX_ENVIO) {
     throw new Error('As fotos novas passam do limite de um envio. Tire algumas, salve e adicione as outras depois.')
   }
   return fotos
+}
+
+/* depois de salvas, as fotos vêm do servidor */
+export function esquecerFotos(fotos: FotoParaEnviar[]) {
+  for (const { nome } of fotos) {
+    const foto = fotosNovas.get(nome)
+    if (foto) URL.revokeObjectURL(foto.url)
+    fotosNovas.delete(nome)
+  }
 }

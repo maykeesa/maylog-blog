@@ -6,10 +6,7 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## melhorias combinadas
 
-- [ ] Painel (`/admin`), etapa 2: escrever e editar os registros, na aba arquivos (no site eles aparecem como arquivos; a pasta e o endereço são `posts`). A etapa 1 (entrada pelo GitHub e bilhetes, com fotos, mídias e rascunhos) já funciona e salva no `maylog-content`.
-  - Campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `serie`, `banner`, `contraste`, `resumo`), com o número e o nome da pasta gerados sozinhos. O nome da pasta não muda depois de publicado, por causa dos comentários.
-  - Fotos na pasta `imagens/` do post, banner e prévia. Rascunho é a pasta com `_` no começo.
-- [ ] Painel, etapa 3: versão em inglês (`index.en.md`) e colar do Obsidian sem converter nada.
+- [ ] Painel (`/admin`), etapa 3: versão em inglês (`index.en.md`) e colar do Obsidian sem converter nada.
   - `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. Nomes com espaço, como `Pasted image 2026….png`, precisam funcionar.
 - [ ] Livro de visitas: uma página `/visitas` (e `/en/`) para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
 - [ ] Página para cada série (como `/series/caderno-da-solidao`): nome, as partes em ordem com data e resumo, e o link para ela na faixa que os posts já mostram. As séries em si já funcionam, pelo campo `serie` no topo do post.

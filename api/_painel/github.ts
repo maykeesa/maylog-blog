@@ -46,6 +46,14 @@ export function armazemGithub(token: string): Armazem {
     return data
   }
 
+  async function imagem(caminho: string): Promise<Uint8Array | undefined> {
+    const url = `https://api.github.com/repos/${DONO}/${REPO}/contents/${caminho.split('/').map(encodeURIComponent).join('/')}?ref=${RAMO}`
+    const r = await fetch(url, { headers: { ...cabecalhos, Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(20000) })
+    if (r.status === 404) return undefined
+    if (!r.ok) throw new Falha(r.status === 401 ? 401 : 502, `O GitHub respondeu com erro ${r.status}.`)
+    return new Uint8Array(await r.arrayBuffer())
+  }
+
   return {
     async listar(pasta) {
       const { repository } = await graphql<{
@@ -63,23 +71,25 @@ export function armazemGithub(token: string): Armazem {
       return { base, arquivos: abrir(repository.object?.entries) }
     },
 
-    async imagem(caminho) {
-      const url = `https://api.github.com/repos/${DONO}/${REPO}/contents/${caminho.split('/').map(encodeURIComponent).join('/')}?ref=${RAMO}`
-      const r = await fetch(url, { headers: { ...cabecalhos, Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(20000) })
-      if (r.status === 404) return undefined
-      if (!r.ok) throw new Falha(r.status === 401 ? 401 : 502, `O GitHub respondeu com erro ${r.status}.`)
-      return new Uint8Array(await r.arrayBuffer())
-    },
+    imagem,
 
-    async gravar({ mensagem, gravar, apagar }, base) {
+    async gravar({ mensagem, gravar, mover = [], apagar }, base) {
+      /* o GitHub não move arquivos em um commit: grava no lugar novo e apaga do antigo */
+      const movidos = await Promise.all(
+        mover.map(async ({ de, para }) => {
+          const bytes = await imagem(de)
+          if (!bytes) throw new BaseAntiga(`${de} não está mais lá`)
+          return { path: para, contents: Buffer.from(bytes).toString('base64') }
+        })
+      )
       await graphql(GRAVAR, {
         input: {
           branch: { repositoryNameWithOwner: `${DONO}/${REPO}`, branchName: RAMO },
           message: { headline: mensagem },
           expectedHeadOid: base,
           fileChanges: {
-            additions: gravar.map((g) => ({ path: g.caminho, contents: g.base64 })),
-            deletions: apagar.map((path) => ({ path }))
+            additions: [...gravar.map((g) => ({ path: g.caminho, contents: g.base64 })), ...movidos],
+            deletions: [...apagar, ...mover.map((m) => m.de)].map((path) => ({ path }))
           }
         }
       })

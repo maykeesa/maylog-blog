@@ -14,6 +14,7 @@ export interface Arquivo {
 export interface Mudanca {
   mensagem: string
   gravar: { caminho: string; base64: string }[]
+  mover?: { de: string; para: string }[] // fotos de um registro que muda de pasta
   apagar: string[]
 }
 

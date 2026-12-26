@@ -1,7 +1,5 @@
 import yaml from 'js-yaml'
-import { lerNome } from '../../../api/_painel/regras'
 import { isRaw, readMidias, semAcento, text } from '../../leitura/readMidias'
-import type { BilheteSalvo } from './api'
 import { DETALHES, TIPOS, type Detalhe, type Midia, type TipoMidia } from '../lib/midias'
 
 /*
@@ -25,7 +23,8 @@ export const midiaVazia = (tipo: TipoMidia = 'livro'): MidiaForm => ({
   chave: ++ultima, tipo, titulo: '', autor: '', temporada: '', episodio: '', capitulo: '', pagina: '', minuto: '', link: ''
 })
 
-function separar(arquivo: string): { topo: string; corpo: string } {
+/* o topo, sem as linhas ---, e o texto */
+export function separar(arquivo: string): { topo: string; corpo: string } {
   const texto = arquivo.replace(/\r\n/g, '\n')
   const m = texto.match(/^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/)
   return m ? { topo: m[1] ?? '', corpo: texto.slice(m[0].length).trim() } : { topo: '', corpo: texto.trim() }
@@ -80,30 +79,4 @@ export function escreverArquivo({ corpo, midias }: Formulario, original = ''): s
 export function conferir(arquivo: string): { corpo: string; midias: Midia[]; avisos: string[] } {
   const { topo, corpo } = separar(arquivo)
   return { corpo, ...readMidias(lerTopo(topo)) }
-}
-
-export const nomeDe = (caminho: string) => lerNome(caminho.split('/').pop() ?? '')
-const ehRascunho = (caminho: string) => /(^|\/)_[^/]*$/.test(caminho)
-export const semMarca = (caminho: string) => caminho.replace(/(^|\/)_([^/]*)$/, '$1$2')
-
-/* um bilhete pode estar no site e ter, ao mesmo tempo, uma alteração em rascunho */
-export interface Bilhete {
-  chave: string // o caminho sem o _ de rascunho
-  publicado?: BilheteSalvo
-  rascunho?: BilheteSalvo
-}
-
-export function juntar(arquivos: BilheteSalvo[]): Bilhete[] {
-  const pares = new Map<string, Bilhete>()
-  for (const a of arquivos) {
-    const chave = semMarca(a.caminho)
-    pares.set(chave, { ...pares.get(chave), chave, [ehRascunho(a.caminho) ? 'rascunho' : 'publicado']: a })
-  }
-  return [...pares.values()]
-}
-
-export function agora(): { data: string; hora: string } {
-  const d = new Date()
-  const n = (v: number) => String(v).padStart(2, '0')
-  return { data: `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}`, hora: `${n(d.getHours())}:${n(d.getMinutes())}` }
 }

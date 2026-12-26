@@ -69,8 +69,9 @@ export default defineConfig({
   description: 'registros sobre o que der vontade de escrever.',
   cleanUrls: true,
   appearance: false,
-  /* rascunhos (conteudo/posts/_algo/) abrem no npm run dev, mas não viram página no site publicado */
-  srcExclude: ['README.md', 'TODO.md', 'conteudo/bilhetes/**', '**/index.en.md', ...(process.env.NODE_ENV === 'production' ? ['conteudo/posts/_*/**'] : [])],
+  /* rascunhos (conteudo/posts/_algo/) abrem no npm run dev, mas não viram página no site publicado;
+     _index.md é a alteração em rascunho de um registro, que só o painel lê */
+  srcExclude: ['README.md', 'TODO.md', 'conteudo/bilhetes/**', '**/index.en.md', 'conteudo/posts/*/_index.md', ...(process.env.NODE_ENV === 'production' ? ['conteudo/posts/_*/**'] : [])],
   /* os textos ficam juntos em conteudo/, e o endereço continua /posts/<pasta>/ (os comentários dependem dele) */
   rewrites: { 'conteudo/posts/:slug/index.md': 'posts/:slug/index.md' },
   locales: {

@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { armazemDisco } from '../../api/_painel/disco'
-import { bilhetes, imagem, json, responder } from '../../api/_painel/rotas'
+import { bilhetes, imagem, json, registros, responder } from '../../api/_painel/rotas'
 
 /*
   Painel (/admin) no npm run dev: sem entrada pelo GitHub, e salvando direto na pasta conteudo/ do computador.
@@ -27,6 +27,7 @@ export function painelDev(): Plugin {
       const rotas: Record<string, (r: Request) => Promise<Response>> = {
         '/api/painel/sessao': async () => json({ dentro: true, local: true }),
         '/api/painel/bilhetes': (r) => bilhetes(r, armazem),
+        '/api/painel/registros': (r) => registros(r, armazem),
         '/api/painel/imagem': (r) => imagem(r, armazem)
       }
       server.middlewares.use(async (req, res, next) => {

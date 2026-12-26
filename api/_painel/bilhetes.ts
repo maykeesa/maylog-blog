@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto'
 import { posix as path } from 'node:path'
-import { type Armazem, type Arquivo, BaseAntiga, Falha, type Mudanca } from './armazem.js'
+import { type Armazem, type Arquivo, Falha, type Mudanca } from './armazem.js'
+import { achar, citadas, corpoDe, lerPedido, type Original, type Pedido, type Resposta, tentar, type Texto, type TextoSalvo, versaoDe } from './comum.js'
 import { IMAGEM, jaPublicado, lerNome, marcarPublicado } from './regras.js'
 
 /*
@@ -17,61 +17,12 @@ import { IMAGEM, jaPublicado, lerNome, marcarPublicado } from './regras.js'
 const PASTA = 'bilhetes'
 const MAX_TEXTO = 60_000
 
-export interface BilheteSalvo {
-  caminho: string
-  versao: string
-  texto: string
-}
-
-interface Original {
-  caminho: string
-  versao: string
-}
-
-const ACOES = ['rascunho', 'publicar', 'tirar'] as const
-export type Acao = (typeof ACOES)[number]
-
-export interface Pedido {
-  original?: Original // o arquivo aberto na tela: o rascunho, se houver, ou o publicado
-  noAr?: string // a versão do publicado, quando o aberto é o rascunho de uma alteração
-  agora: { data: string; hora: string } // do relógio de quem escreve
-  acao: Acao
-  texto: string
-  fotos: { nome: string; base64: string }[]
-}
-
-export interface Resposta {
-  salvo: BilheteSalvo
-  sairam: string[] // arquivos que deixaram de existir
-}
-
-const ehBilhete = (a: Arquivo): a is Arquivo & { texto: string } => a.texto !== null && !path.basename(a.caminho).startsWith('.')
+const ehBilhete = (a: Arquivo): a is Texto => a.texto !== null && !path.basename(a.caminho).startsWith('.')
 const ehRascunho = (caminho: string) => path.basename(caminho).startsWith('_')
 
-export async function listar(armazem: Armazem): Promise<BilheteSalvo[]> {
+export async function listar(armazem: Armazem): Promise<TextoSalvo[]> {
   const { arquivos } = await armazem.listar(PASTA)
   return arquivos.filter(ehBilhete).map(({ caminho, versao, texto }) => ({ caminho, versao, texto }))
-}
-
-function decodificar(s: string) {
-  try {
-    return decodeURIComponent(s)
-  } catch {
-    return s
-  }
-}
-
-/* fotos do texto que ficam junto dos bilhetes: como estão escritas e os caminhos possíveis */
-function citadas(texto: string, pasta: string) {
-  return [...texto.matchAll(IMAGEM)]
-    .map((m) => m[2])
-    .filter((src) => !/^https?:/i.test(src))
-    .map((src) => ({ src, caminhos: [src, decodificar(src)].map((s) => path.join(pasta, s)) }))
-}
-
-/* o mesmo código que o Git dá ao arquivo, para continuar editando depois de salvar */
-export function versaoDe(conteudo: Uint8Array): string {
-  return createHash('sha1').update(`blob ${conteudo.length}\0`).update(conteudo).digest('hex')
 }
 
 /* o rascunho de um publicado mora ao lado dele, com o mesmo nome e um _ na frente */
@@ -88,13 +39,6 @@ function semUso(arquivos: Arquivo[], saem: Set<string>, entra?: { caminho: strin
   return arquivos.map((a) => a.caminho).filter((c) => c.startsWith(`${PASTA}/`) && velhas.has(c) && !usadas.has(c))
 }
 
-function achar(arquivos: Arquivo[], original: Original): Arquivo & { texto: string } {
-  const achado = arquivos.filter(ehBilhete).find((a) => a.caminho === original.caminho)
-  if (!achado) throw new Falha(409, 'Este bilhete não existe mais: foi publicado, renomeado ou apagado em outro lugar. Copie o texto e recarregue a página.')
-  if (achado.versao !== original.versao) throw new Falha(409, 'Este bilhete foi alterado em outro lugar depois que você abriu. Copie o texto e recarregue a página.')
-  return achado
-}
-
 /* dois bilhetes não podem ter o mesmo minuto: anda para o próximo livre */
 function caminhoNovo(arquivos: Arquivo[], agora: Pedido['agora']): string {
   const ocupados = new Set(arquivos.map((a) => lerNome(path.basename(a.caminho))?.id))
@@ -109,7 +53,7 @@ function caminhoNovo(arquivos: Arquivo[], agora: Pedido['agora']): string {
 /* o que está no site e o que está em rascunho, conferindo se é o mesmo que a tela mostrava */
 function lerPar(arquivos: Arquivo[], { original, noAr }: Pedido) {
   if (!original) return {}
-  const aberto = achar(arquivos, original)
+  const aberto = achar(arquivos.filter(ehBilhete), original, 'bilhete')
   if (ehRascunho(aberto.caminho)) {
     const publicado = arquivos.find((a) => a.caminho === semMarca(aberto.caminho))
     if (publicado?.versao !== noAr) throw new Falha(409, 'A versão que está no site mudou em outro lugar depois que você abriu. Copie o texto e recarregue a página.')
@@ -167,71 +111,19 @@ function montar(arquivos: Arquivo[], pedido: Pedido): { mudanca?: Mudanca; respo
   }
 }
 
-/* se outra gravação entrar no meio, lê tudo de novo e tenta mais duas vezes */
-async function tentar<T>(armazem: Armazem, preparar: (arquivos: Arquivo[]) => { mudanca?: Mudanca; resposta: T }): Promise<T> {
-  for (let vez = 1; ; vez++) {
-    const { base, arquivos } = await armazem.listar(PASTA)
-    const { mudanca, resposta } = preparar(arquivos)
-    try {
-      if (mudanca) await armazem.gravar(mudanca, base)
-      return resposta
-    } catch (e) {
-      if (!(e instanceof BaseAntiga)) throw e
-      if (vez === 3) throw new Falha(409, 'Outra gravação aconteceu ao mesmo tempo. Tente de novo.')
-    }
-  }
-}
-
 export async function salvar(armazem: Armazem, corpo: unknown): Promise<Resposta> {
-  const pedido = lerPedido(corpo)
-  return tentar(armazem, (arquivos) => montar(arquivos, pedido))
+  const pedido = lerPedido(corpo, 'bilhete', MAX_TEXTO)
+  if (!corpoDe(pedido.texto)) throw new Falha(400, 'O bilhete está vazio.')
+  return tentar(armazem, PASTA, (arquivos) => montar(arquivos, pedido))
 }
 
 /* apagar o publicado leva junto o rascunho da alteração; apagar o rascunho deixa o publicado como está */
 export async function apagar(armazem: Armazem, original: Original): Promise<{ sairam: string[] }> {
-  return tentar(armazem, (arquivos) => {
-    const antes = achar(arquivos, original)
+  return tentar(armazem, PASTA, (arquivos) => {
+    const antes = achar(arquivos.filter(ehBilhete), original, 'bilhete')
     const par = [antes.caminho, comMarca(antes.caminho)]
     const sairam = arquivos.map((a) => a.caminho).filter((c) => par.includes(c))
     const mensagem = `bilhete: apaga ${path.basename(antes.caminho, '.md')}`
     return { mudanca: { mensagem, gravar: [], apagar: [...sairam, ...semUso(arquivos, new Set(sairam))] }, resposta: { sairam } }
   })
-}
-
-/* caminho de uma foto dos bilhetes, sem deixar sair da pasta */
-export function caminhoDeFoto(caminho: string): string {
-  if (path.normalize(caminho) !== caminho || !caminho.startsWith(`${PASTA}/`) || !/\.(jpe?g|png|webp|gif)$/i.test(caminho)) throw new Falha(400, 'Foto inválida.')
-  return caminho
-}
-
-const objeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-
-/* confere tudo que chega do navegador */
-function lerPedido(corpo: unknown): Pedido {
-  const ruim = (motivo: string) => new Falha(400, motivo)
-  if (!objeto(corpo)) throw ruim('Pedido inválido.')
-  const { original, noAr, agora, texto, fotos } = corpo
-  const acao = ACOES.find((a) => a === corpo.acao)
-  if (typeof texto !== 'string' || !acao || !objeto(agora) || !Array.isArray(fotos)) throw ruim('Pedido inválido.')
-  if (!texto.replace(/^---\n[\s\S]*?\n---(\n|$)/, '').trim()) throw ruim('O bilhete está vazio.')
-  if (texto.length > MAX_TEXTO) throw ruim('O texto é grande demais para um bilhete.')
-  const { data, hora } = agora
-  if (typeof data !== 'string' || typeof hora !== 'string' || !lerNome(`${data}-${hora.replace(':', '')}.md`)) throw ruim('Data ou hora inválida.')
-  if (original !== undefined && !(objeto(original) && typeof original.caminho === 'string' && typeof original.versao === 'string')) throw ruim('Pedido inválido.')
-  if (noAr !== undefined && typeof noAr !== 'string') throw ruim('Pedido inválido.')
-  return {
-    original: objeto(original) ? { caminho: String(original.caminho), versao: String(original.versao) } : undefined,
-    noAr,
-    agora: { data, hora },
-    acao,
-    texto,
-    fotos: fotos.map((f: unknown) => {
-      if (!objeto(f) || typeof f.nome !== 'string' || typeof f.base64 !== 'string') throw ruim('Foto inválida.')
-      const inicio = Buffer.from(f.base64.slice(0, 16), 'base64')
-      const jpg = inicio[0] === 0xff && inicio[1] === 0xd8 && /^[a-z0-9-]{1,80}\.jpg$/.test(f.nome)
-      const gif = inicio.toString('latin1').startsWith('GIF8') && /^[a-z0-9-]{1,80}\.gif$/.test(f.nome)
-      if (!jpg && !gif) throw ruim(`A foto "${f.nome}" não é um jpg nem um gif.`)
-      return { nome: f.nome, base64: f.base64 }
-    })
-  }
 }

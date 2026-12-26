@@ -9,7 +9,7 @@ export interface Copia {
 }
 
 const PREFIXO = 'maylog-painel:'
-export const NOVO = 'novo'
+export const NOVO = { bilhetes: 'novo', arquivos: 'novo-registro' }
 
 export function lerCopia(id: string): Copia | undefined {
   try {
