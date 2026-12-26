@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
 import { posix as path } from 'node:path'
 import { type Armazem, type Arquivo, BaseAntiga, Falha, type Mudanca } from './armazem.js'
-import { IMAGEM, lerNome } from './regras.js'
+import { IMAGEM, jaPublicado, lerNome, marcarPublicado } from './regras.js'
 
 /*
   O que o painel faz com os bilhetes. O texto chega pronto, com o topo das mídias; aqui se decide o nome
   do arquivo, a pasta do ano e o que fazer com as fotos.
     - Rascunho tem _ no começo do nome e fica fora do site.
-    - Ao publicar, o bilhete recebe a data e a hora de agora. Editar um já publicado não muda o nome, que é o link dele.
+    - Ao publicar pela primeira vez, o bilhete recebe a data e a hora de agora. Depois disso o nome, que é o link dele,
+      não muda mais: nem ao editar, nem ao voltar a rascunho e publicar de novo.
     - Foto que nenhum bilhete usa mais é apagada junto.
 */
 
@@ -91,6 +92,7 @@ function destinoDe(arquivos: Arquivo[], antes: Arquivo | undefined, pedido: Pedi
   if (!antes) return caminhoNovo(arquivos, pedido.agora, pedido.rascunho)
   const { caminho } = antes
   if (ehRascunho(caminho) === pedido.rascunho) return caminho
+  if (!pedido.rascunho && antes.texto !== null && jaPublicado(antes.texto)) return path.join(path.dirname(caminho), path.basename(caminho).replace(/^_/, ''))
   if (!pedido.rascunho) return caminhoNovo(arquivos.filter((a) => a !== antes), pedido.agora, false)
   return path.join(path.dirname(caminho), `_${path.basename(caminho)}`)
 }
@@ -102,7 +104,8 @@ function montar(arquivos: Arquivo[], pedido: Pedido): { mudanca?: Mudanca; salvo
   const novas = new Map(pedido.fotos.map((f) => [`${pasta}/imagens/${f.nome}`, f.base64]))
 
   /* rascunho de um ano publicado no outro: as fotos ficam onde estão, e o caminho no texto se ajusta */
-  let texto = pedido.texto
+  const eraPublico = !!antes && (!ehRascunho(antes.caminho) || jaPublicado(antes.texto ?? ''))
+  let texto = marcarPublicado(pedido.texto, pedido.rascunho && eraPublico)
   const pastaAntes = antes ? path.dirname(antes.caminho) : pasta
   if (pastaAntes !== pasta) {
     texto = texto.replace(IMAGEM, (tudo: string, _alt: string, src: string) =>

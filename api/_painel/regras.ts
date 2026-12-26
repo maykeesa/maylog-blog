@@ -24,3 +24,19 @@ export function lerNome(nome: string): NomeBilhete | undefined {
 
 /* ![descrição](imagens/foto.jpg); vai até a extensão, então aceita espaços e parênteses no nome: "foto (1).jpg" */
 export const IMAGEM = /!\[([^\]]*)\]\(\s*<?((?:(?!\]\().)+?\.(?:jpe?g|png|webp|gif))>?\s*\)/gi
+
+/*
+  "publicado: sim" no topo de um rascunho diz que ele já esteve no site: ao publicar de novo, volta com a
+  data e o link da primeira vez. O painel põe e tira essa linha sozinho.
+*/
+const TOPO = /^---[ \t]*\n([\s\S]*?\n)?---[ \t]*(?:\n|$)/
+const MARCA = /^publicado:[ \t]*(?:sim|true)[ \t]*\n/m
+
+export const jaPublicado = (texto: string) => MARCA.test(texto.match(TOPO)?.[1] ?? '')
+
+export function marcarPublicado(texto: string, sim: boolean): string {
+  const m = texto.match(TOPO)
+  const corpo = m ? texto.slice(m[0].length) : texto
+  const topo = (sim ? 'publicado: sim\n' : '') + (m?.[1] ?? '').replace(MARCA, '')
+  return topo.trim() ? `---\n${topo}---\n${corpo}` : corpo
+}

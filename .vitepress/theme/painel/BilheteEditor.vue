@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, shallowRef, useTemplateRef, watch } from 'vue'
+import { jaPublicado } from '../../../api/_painel/regras'
 import BilheteCard from '../components/BilheteCard.vue'
 import Section from '../components/Section.vue'
 import { apagarBilhete, salvarBilhete, type BilheteSalvo } from './api'
@@ -81,7 +82,7 @@ function descartar() {
 const aba = shallowRef<'escrever' | 'previa'>('escrever')
 const hoje = agora()
 const quando = computed(
-  () => (publicado.value && nomeDe(atual.value!.caminho)) || { id: `${hoje.data}-${hoje.hora.replace(':', '')}`, ...hoje }
+  () => (atual.value && (publicado.value || jaPublicado(atual.value.texto)) && nomeDe(atual.value.caminho)) || { id: `${hoje.data}-${hoje.hora.replace(':', '')}`, ...hoje }
 )
 const previa = computed(() => (ilegivel.value ? undefined : montarPrevia(arquivo.value, atual.value?.caminho, quando.value)))
 
@@ -156,7 +157,7 @@ const apagar = () => {
 }
 
 const despublicar = () => {
-  if (confirm('Voltar a rascunho? O bilhete sai do site e, ao publicar de novo, recebe a data do dia.')) return salvar(true)
+  if (confirm('Voltar a rascunho? O bilhete sai do site. Ao publicar de novo, ele volta com a mesma data e o mesmo link.')) return salvar(true)
 }
 </script>
 
