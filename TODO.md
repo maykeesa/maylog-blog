@@ -6,14 +6,11 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## melhorias combinadas
 
-- [ ] Painel para escrever e editar posts pelo navegador (`maylog.net/admin`), sem abrir o projeto nem dar push: um CMS baseado em git (Sveltia CMS, de preferência; Decap CMS é a alternativa mais conhecida), em que cada post salvo vira um commit no GitHub e a Vercel publica sozinha.
-  - Login com a conta do GitHub, com o OAuth feito por uma função em `api/`, como a do contador.
-  - Coleção dos posts apontando para `conteudo/posts/<pasta>/index.md`, com os campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `banner`, `contraste`, `resumo`) e as imagens indo para a pasta `imagens/` do próprio post.
-  - Versão em inglês (`index.en.md`) como segundo idioma do mesmo post.
-  - Pensar em como gerar o número da pasta (`003-…`) sozinho, já que o CMS não sabe qual é o próximo.
-  - Reduzir as fotos enviadas pelo painel (no envio ou no build), para não subir imagens de vários MB.
-  - Rascunhos: ver se dá para usar a pasta com `_` ou um fluxo de revisão, com prévia da Vercel antes de publicar.
-  - Escrever no Obsidian e colar no painel: fazer o build entender o jeito do Obsidian, para colar sem converter nada. `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. As imagens sobem pelo painel com o mesmo nome do Obsidian (nomes com espaço, como `Pasted image 2026….png`, precisam funcionar).
+- [ ] Painel (`/admin`), etapa 2: escrever e editar posts. A etapa 1 (entrada pelo GitHub e bilhetes, com fotos, mídias e rascunhos) já funciona e salva no `maylog-content`.
+  - Campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `serie`, `banner`, `contraste`, `resumo`), com o número e o nome da pasta gerados sozinhos. O nome da pasta não muda depois de publicado, por causa dos comentários.
+  - Fotos na pasta `imagens/` do post, banner e prévia. Rascunho é a pasta com `_` no começo.
+- [ ] Painel, etapa 3: versão em inglês (`index.en.md`) e colar do Obsidian sem converter nada.
+  - `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. Nomes com espaço, como `Pasted image 2026….png`, precisam funcionar.
 - [ ] Livro de visitas: uma página `/visitas` (e `/en/`) para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
 - [ ] Página para cada série (como `/series/caderno-da-solidao`): nome, as partes em ordem com data e resumo, e o link para ela na faixa que os posts já mostram. As séries em si já funcionam, pelo campo `serie` no topo do post.
 - [ ] Versão para imprimir: só o texto e as imagens do post, sem menus, comentários nem rodapé, para ler no papel ou salvar em PDF.
