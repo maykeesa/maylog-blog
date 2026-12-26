@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch } from 'vue'
 import { startAnchorScroll, startSmoothScroll, stopAnchorScroll, stopSmoothScroll } from './composables/useSmoothScroll'
 import { Content, useData, useRoute } from 'vitepress'
 import { useSearch } from './composables/useSearch'
@@ -15,6 +15,9 @@ import Archive from './pages/Archive.vue'
 import About from './pages/About.vue'
 import Bilhetes from './pages/Bilhetes.vue'
 import NotFound from './pages/NotFound.vue'
+
+/* o painel só é baixado por quem abre /admin */
+const Painel = defineAsyncComponent(() => import('./painel/Painel.vue'))
 
 const { frontmatter, page } = useData()
 const route = useRoute()
@@ -54,7 +57,8 @@ const footline = computed(() => {
 </script>
 
 <template>
-  <div class="wrap">
+  <ClientOnly v-if="layout === 'painel'"><Painel /></ClientOnly>
+  <div v-else class="wrap">
     <SiteHeader :since="since">
       <template #search><SearchBox /></template>
     </SiteHeader>
@@ -70,5 +74,5 @@ const footline = computed(() => {
     </main>
     <SiteFooter :footline="footline" />
   </div>
-  <HoverPeek />
+  <HoverPeek v-if="layout !== 'painel'" />
 </template>

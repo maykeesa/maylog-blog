@@ -15,9 +15,9 @@ import { DETALHES, TIPOS, type Detalhe, type Midia, type TipoMidia } from '../th
 type Raw = Record<string, unknown>
 
 /* "Página" e "pagina" são o mesmo campo */
-const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
-const text = (v: unknown) => (v == null ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim())
-const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date)
+export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+export const text = (v: unknown) => (v == null ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim())
+export const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date)
 
 const isTipo = (k: string): k is TipoMidia => Object.hasOwn(TIPOS, k)
 const NOMES = Object.keys(DETALHES) as Detalhe[]

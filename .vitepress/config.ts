@@ -8,6 +8,7 @@ import { ditherBanners } from './saida/banners'
 import { bilheteImagesDev, writeBilheteImages } from './saida/bilhetes'
 import { checkPosts } from './leitura/checkPosts'
 import { feedDevServer, writeFeed } from './saida/feed'
+import { painelDev } from './saida/painelDev'
 import { ogHead, pageInfo, writeOgImages } from './saida/og'
 import { writeStatic404 } from './saida/static404'
 import { codeTitle } from './markdown/codeTitle'
@@ -77,7 +78,7 @@ export default defineConfig({
     en: { label: 'en', lang: 'en', link: '/en/', description: 'notes on whatever feels worth writing.' }
   },
   vite: {
-    plugins: [checkPosts(), ditherBanners(), feedDevServer(), bilheteImagesDev()]
+    plugins: [checkPosts(), ditherBanners(), feedDevServer(), bilheteImagesDev(), painelDev()]
   },
   markdown: {
     theme: codeTheme,
@@ -102,7 +103,9 @@ export default defineConfig({
   },
   /* mapa do site para buscadores (usa o domínio do conteudo/site.yml) */
   sitemap: {
-    hostname: site.url.replace(/\/$/, '') + '/'
+    hostname: site.url.replace(/\/$/, '') + '/',
+    /* o painel não é para leitores */
+    transformItems: (items) => items.filter((i) => i.url !== 'admin')
   },
   async buildEnd(config) {
     await writeFeed(config)

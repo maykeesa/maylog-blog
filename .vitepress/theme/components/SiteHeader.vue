@@ -7,6 +7,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCurrentPost } from '../composables/usePosts'
 import { data as site } from '../data/site.data'
 import { data as bilhetes } from '../data/bilhetes.data'
+import Wordmark from './Wordmark.vue'
 
 const { since } = defineProps<{ since?: string }>()
 const { theme, setTheme } = useTheme()
@@ -80,9 +81,7 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
   </div>
 
   <header class="mast">
-    <p class="wordmark">
-      <a :href="withBase(href('/'))">may<span class="log">log</span><span class="cursor" aria-hidden="true"></span></a>
-    </p>
+    <Wordmark />
     <p class="tagline">{{ frase }}</p>
     <div class="navrow">
       <nav class="main" :aria-label="lang === 'en' ? 'Main' : 'Principal'">
@@ -178,36 +177,6 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
 .mast {
   padding-block: 28px 8px;
 }
-.wordmark {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 44px;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  margin: 0;
-}
-.wordmark a,
-.wordmark a:visited {
-  color: var(--ink);
-  text-decoration: none;
-}
-.wordmark .log {
-  font-weight: 400;
-}
-.cursor {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.09em;
-  background: var(--ink);
-  vertical-align: baseline;
-  margin-left: 2px;
-  animation: blink 1.1s steps(1) infinite;
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
 .tagline {
   font-family: var(--mono);
   font-size: 13px;
@@ -239,10 +208,5 @@ nav.main a[aria-current='page'] {
 }
 nav.main a[aria-current='page']::before {
   content: '» ';
-}
-@media (max-width: 560px) {
-  .wordmark {
-    font-size: 36px;
-  }
 }
 </style>

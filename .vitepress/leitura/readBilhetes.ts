@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import yaml from 'js-yaml'
+import { lerNome } from '../../api/_painel/regras'
 import type { Midia } from '../theme/lib/midias'
 import { readImagens, type Imagem } from './readImagens'
 import { readMidias } from './readMidias'
@@ -23,17 +24,7 @@ export interface BilheteFile {
   rascunho: boolean
 }
 
-const NOME = /^_?(\d{4})-?(\d{2})-?(\d{2})[ T_-]?(\d{2})[h:.-]?(\d{2})\.md$/
-
-export function parseName(file: string): { id: string; data: string; hora: string } | undefined {
-  const m = path.basename(file).match(NOME)
-  if (!m) return undefined
-  const [, ano, mes, dia, h, min] = m
-  const data = `${ano}-${mes}-${dia}`
-  const d = new Date(`${data}T${h}:${min}:00Z`)
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 16) !== `${data}T${h}:${min}`) return undefined
-  return { id: `${data}-${h}${min}`, data, hora: `${h}:${min}` }
-}
+export const parseName = (file: string) => lerNome(path.basename(file))
 
 export function bilheteFiles(root: string): string[] {
   const dir = path.join(root, 'conteudo/bilhetes')
@@ -71,6 +62,3 @@ export function readBilhetes(files: string[]): BilheteFile[] {
     .filter((b) => !b.rascunho || process.env.NODE_ENV !== 'production')
     .sort((a, b) => b.id.localeCompare(a.id))
 }
-
-/* no Markdown, uma quebra simples continua a linha; num bilhete ela vale como quebra */
-export const withBreaks = (texto: string) => texto.replace(/([^\n])\n(?!\n)/g, '$1  \n')

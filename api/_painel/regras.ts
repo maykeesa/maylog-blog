@@ -1,0 +1,26 @@
+/*
+  Regras que o painel e o build do site dividem: o nome dos bilhetes e as imagens citadas no texto.
+  Sem nenhum import, para servir na função da Vercel, no build e no navegador.
+*/
+
+const NOME = /^_?(\d{4})-?(\d{2})-?(\d{2})[ T_-]?(\d{2})[h:.-]?(\d{2})\.md$/
+
+export interface NomeBilhete {
+  id: string // 2026-12-23-2215
+  data: string // 2026-12-23
+  hora: string // 22:15
+}
+
+/* só o nome do arquivo, sem a pasta */
+export function lerNome(nome: string): NomeBilhete | undefined {
+  const m = nome.match(NOME)
+  if (!m) return undefined
+  const [, ano, mes, dia, h, min] = m
+  const data = `${ano}-${mes}-${dia}`
+  const d = new Date(`${data}T${h}:${min}:00Z`)
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 16) !== `${data}T${h}:${min}`) return undefined
+  return { id: `${data}-${h}${min}`, data, hora: `${h}:${min}` }
+}
+
+/* ![descrição](imagens/foto.jpg); vai até a extensão, então aceita espaços e parênteses no nome: "foto (1).jpg" */
+export const IMAGEM = /!\[([^\]]*)\]\(\s*<?((?:(?!\]\().)+?\.(?:jpe?g|png|webp|gif))>?\s*\)/gi

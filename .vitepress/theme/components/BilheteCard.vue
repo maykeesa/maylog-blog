@@ -10,8 +10,8 @@ import BilheteInfo from './BilheteInfo.vue'
 import MidiaList from './MidiaList.vue'
 import StoryModal from './StoryModal.vue'
 
-/* Um bilhete: o papelzinho com o texto, a data (que é o link dele) e o compartilhar. */
-const { bilhete } = defineProps<{ bilhete: Bilhete }>()
+/* Um bilhete: o papelzinho com o texto, a data (que é o link dele) e o compartilhar. Na prévia do painel, sem o compartilhar. */
+const { bilhete } = defineProps<{ bilhete: Bilhete; previa?: boolean }>()
 const { t, lang, href } = useI18n()
 const { theme } = useTheme()
 const { message: copied, flash } = useFlash()
@@ -55,7 +55,7 @@ async function copy() {
     <MidiaList v-if="bilhete.midias.length" class="origem" :midias="bilhete.midias" />
     <footer>
       <BilheteInfo :bilhete="bilhete" />
-      <span class="acts">
+      <span v-if="!previa" class="acts">
         <button type="button" class="linkbtn" @click="copy">{{ copied || t('share.copy') }}</button>
         <button type="button" class="linkbtn" @click="story = true">{{ t('bil.image') }}</button>
       </span>

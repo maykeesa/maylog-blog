@@ -3,7 +3,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { MarkdownRenderer, SiteConfig } from 'vitepress'
 import type { Plugin } from 'vite'
-import { bilheteFiles, readBilhetes, withBreaks, type BilheteFile } from '../leitura/readBilhetes'
+import { bilheteFiles, readBilhetes, type BilheteFile } from '../leitura/readBilhetes'
+import { galerias, withBreaks } from '../theme/lib/bilheteTexto'
 
 /*
   HTML e imagens dos bilhetes. Cada foto vira um .webp de até 1400 px, já girado para o lado certo e
@@ -35,8 +36,7 @@ export async function renderBilhete(md: MarkdownRenderer, { texto, imagens }: Bi
     html = html.replaceAll(`<img src="${url}"`, `<a href="${site}${url}" target="_blank" rel="noopener"${nome}><img src="${site}${url}" ${size}`)
   }
   html = html.replace(/(<a [^>]*><img [^>]*>)/g, '$1</a>')
-  /* imagens seguidas viram uma galeria */
-  return html.replace(/(?:<figure>(?:(?!<\/figure>)[\s\S])*<\/figure>\s*){2,}/g, (g) => `<div class="galeria">${g}</div>\n`)
+  return galerias(html)
 }
 
 /* no fim do build: grava as imagens dos bilhetes publicados */

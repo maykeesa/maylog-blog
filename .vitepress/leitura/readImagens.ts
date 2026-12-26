@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { IMAGEM } from '../../api/_painel/regras'
 import { safeDecode } from '../theme/lib/safeDecode'
 
 /*
@@ -15,8 +16,6 @@ export interface Imagem {
   alt: string
 }
 
-/* vai até a extensão, então aceita espaços e parênteses no nome: "foto (1).jpg" */
-const IMAGEM = /!\[([^\]]*)\]\(\s*<?((?:(?!\]\().)+?\.(?:jpe?g|png|webp|gif))>?\s*\)/gi
 const OUTRA = /!\[[^\]]*\]\(\s*<?(?!https?:|\/midia\/)([^)>]+)>?\s*\)/gi
 
 const conteudo = () => path.resolve(process.cwd(), 'conteudo') + path.sep
@@ -49,6 +48,3 @@ export function readImagens(texto: string, dir: string): { texto: string; imagen
   for (const [, src] of novo.matchAll(OUTRA)) erros.push(`a imagem "${src}" não é jpg, png, webp nem gif`)
   return { texto: novo.replace(/\n{3,}/g, '\n\n').trim(), imagens, erros }
 }
-
-/* o texto sem as imagens e as legendas delas (a linha em itálico logo embaixo) */
-export const semImagens = (texto: string) => texto.replace(/!\[[^\]]*\]\([^)]*\)(\s*\n\s*\*[^*\n]+\*(?=\s*(\n|$)))?/g, '').trim()

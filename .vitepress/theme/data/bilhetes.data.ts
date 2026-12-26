@@ -1,7 +1,7 @@
 import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import { readBilhetes } from '../../leitura/readBilhetes'
-import { semImagens } from '../../leitura/readImagens'
 import { renderBilhete } from '../../saida/bilhetes'
+import { semImagens, separarAutor } from '../lib/bilheteTexto'
 import { plain } from './plainText'
 import type { Midia } from '../lib/midias'
 
@@ -42,19 +42,19 @@ export default {
     return Promise.all(
       bilhetes.map(async (b) => {
         const texto = semImagens(b.texto)
-        const assinatura = texto.match(/(?:^|\n)[>\s]*—\s*([^\n]+)$/)
+        const { corpo, autor } = separarAutor(texto)
         return {
           id: b.id,
           data: b.data,
           hora: b.hora,
           html: await renderBilhete(md, b),
-          texto: plain(assinatura ? texto.slice(0, assinatura.index) : texto),
+          texto: plain(corpo),
           letras: [...plain(texto)].length,
-          autor: assinatura ? plain(assinatura[1]) : undefined,
+          autor: autor && plain(autor),
           midias: b.midias,
           foto: b.imagens[0]?.url,
           fotos: b.imagens.length,
-          ...resumir(assinatura ? texto.slice(0, assinatura.index) : texto)
+          ...resumir(corpo)
         }
       })
     )

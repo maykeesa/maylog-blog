@@ -65,6 +65,7 @@ Sem anúncios e sem rastreio.
 | Contador de visitas | função da Vercel com Redis (Upstash) |
 | Artista mais ouvido, no bloco "agora" | função da Vercel com os dados do stats.fm |
 | Comentários | Giscus |
+| Painel para escrever pelo navegador | Vue e funções da Vercel, com entrada pelo GitHub |
 | Hospedagem | Vercel, publicada a cada `git push` ou texto novo |
 
 O build confere o topo dos posts: uma data inválida interrompe a publicação e diz em qual post está o erro.
@@ -79,7 +80,7 @@ maylog-blog/
 │   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
 │   └── site.yml       ← textos, links e opções do site
 ├── en/                ← páginas em inglês
-├── api/               ← funções da Vercel: contador de visitas e artista mais ouvido
+├── api/               ← funções da Vercel: contador de visitas, artista mais ouvido e painel de escrita
 ├── scripts/           ← o que busca os textos antes do build e o que gera o ícone
 ├── public/            ← ícones e cores dos comentários
 └── .vitepress/

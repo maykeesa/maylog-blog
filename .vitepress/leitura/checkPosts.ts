@@ -4,7 +4,7 @@ import type { Plugin } from 'vite'
 import { checkContent } from './readContent'
 import { readPost } from './readPost'
 import { serieId } from '../theme/lib/serieId'
-import { semImagens } from './readImagens'
+import { semImagens } from '../theme/lib/bilheteTexto'
 import { bilheteFiles, parseBilhete, parseName } from './readBilhetes'
 
 /*
