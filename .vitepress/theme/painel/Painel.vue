@@ -69,7 +69,8 @@ function aoApagar(antigo: string) {
 
     <main v-else-if="estado === 'fora'" class="entrar">
       <p>Só quem escreve o blog entra aqui.</p>
-      <a class="botao forte" href="/api/painel/entrar">entrar com o GitHub</a>
+      <!-- o target impede o VitePress de tratar o endereço como uma página do site -->
+      <a class="botao forte" href="/api/painel/entrar" target="_self">entrar com o GitHub</a>
     </main>
 
     <BilheteEditor v-else-if="editando" :original="editando.original" :local="local" @fechar="fechar" @salvo="aoSalvar" @apagado="aoApagar" />
