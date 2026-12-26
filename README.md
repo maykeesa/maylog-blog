@@ -37,11 +37,19 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 
 **Navegação**
 
-* Busca em título, tema, tags e texto, com filtros como `tag:java` ou `data:2026.11`
+* Busca em título, tema, tags e texto, com filtros como `tag:solidão` ou `data:2026.11`
 * Arquivo com filtros por tema, tag e ano, que ficam no endereço e podem ser compartilhados
 * Posts relacionados por tema e tags
 * Séries: textos em partes, ligados entre si
 * Bilhetes: textos de poucas linhas entre um post e outro, com feed próprio
+
+**Escrita**
+
+* Painel próprio para escrever pelo celular ou pelo computador, com entrada pelo GitHub
+* Prévia ao lado do texto, com a aparência do site
+* Rascunhos, inclusive de textos já publicados: a versão do site só muda ao publicar
+* Fotos reduzidas no próprio aparelho, sem os dados de localização
+* Cada texto salvo vira um commit, com o histórico guardado no repositório dos textos
 
 **Conversa e compartilhamento**
 

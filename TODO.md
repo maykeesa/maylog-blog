@@ -2,7 +2,7 @@
 
 O que ficou para depois. Apague o item quando terminar.
 
-O site está em https://maylog.net (domínio no Squarespace, `www` redirecionando para ele; hospedagem e contador na Vercel), publicado sozinho a cada `git push`.
+O site está em https://maylog.net (domínio no Squarespace, `www` redirecionando para ele; hospedagem, contador e painel na Vercel), publicado sozinho a cada `git push` e a cada mudança no `maylog-content` que não seja só de rascunho. É lá que o painel (`/admin`) grava.
 
 ## melhorias combinadas
 
@@ -31,4 +31,11 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## pontos técnicos conhecidos
 
-- [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `feedDevServer` já faz com o feed. Hoje as funções de `api/` só rodam na Vercel, e no dev aparece o texto de reserva do `conteudo/site.yml`. O contador fica de fora, para as visitas de teste não contarem.
+- [ ] Testar os registros no painel do site: criar, salvar rascunho, mudar o título, salvar de novo, publicar e apagar em `maylog.net/admin`. Os bilhetes já foram testados lá; os registros, só no computador e com um GitHub simulado.
+- [ ] Conferir a validade da chave `CONTENT_TOKEN` no GitHub e anotar a data aqui. Se ela vencer, o site continua no ar, mas nada novo é publicado: o build para e avisa que não conseguiu baixar o `maylog-content`.
+- [ ] Testes automáticos das regras do painel (`api/_painel/`): data que não muda, rascunho ao lado do publicado, número e endereço do registro, fotos que mudam de pasta. Até agora foram conferidas com testes temporários, que não ficaram no projeto.
+- [ ] Contador de visitas sem os robôs: hoje `api/contador.ts` não olha quem está visitando, então o número inclui os robôs que rodam JavaScript.
+- [ ] Tema novo sem tradução: o painel aceita qualquer tema, mas o nome em inglês depende de `TEMAS_EN`, em `.vitepress/theme/lib/i18n.ts`. Sem ele, o tema aparece em português nas páginas em inglês. Uma saída é levar essa lista para o `conteudo/site.yml`.
+- [ ] Série terminada: o painel sugere continuar qualquer série, porque não há como marcar que uma acabou. Só vale a pena quando houver várias.
+- [ ] No `npm run dev`, criar ou publicar um registro recarrega a tela do painel. O texto aberto volta sozinho, e no site isso não acontece.
+- [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `painelDev` já faz com o painel. Hoje aparece o texto de reserva do `conteudo/site.yml`. O contador fica de fora, para as visitas de teste não contarem.
