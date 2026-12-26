@@ -6,7 +6,7 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## melhorias combinadas
 
-- [ ] Painel (`/admin`), etapa 2: escrever e editar posts. A etapa 1 (entrada pelo GitHub e bilhetes, com fotos, mídias e rascunhos) já funciona e salva no `maylog-content`.
+- [ ] Painel (`/admin`), etapa 2: escrever e editar os registros, na aba arquivos (no site eles aparecem como arquivos; a pasta e o endereço são `posts`). A etapa 1 (entrada pelo GitHub e bilhetes, com fotos, mídias e rascunhos) já funciona e salva no `maylog-content`.
   - Campos do topo (`titulo`, `subtitulo`, `data`, `tema`, `tags`, `serie`, `banner`, `contraste`, `resumo`), com o número e o nome da pasta gerados sozinhos. O nome da pasta não muda depois de publicado, por causa dos comentários.
   - Fotos na pasta `imagens/` do post, banner e prévia. Rascunho é a pasta com `_` no começo.
 - [ ] Painel, etapa 3: versão em inglês (`index.en.md`) e colar do Obsidian sem converter nada.

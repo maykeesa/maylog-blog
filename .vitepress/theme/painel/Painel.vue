@@ -15,7 +15,8 @@ const { estado, local, erro, bilhetes, recarregar, trocar, sair } = usePainel()
 const editando = shallowRef<{ original?: BilheteSalvo }>()
 const aviso = shallowRef('')
 
-const ABAS = ['posts', 'bilhetes'] as const
+/* os nomes e a ordem do menu do site; os registros dos arquivos ficam na pasta posts/ */
+const ABAS = ['bilhetes', 'arquivos'] as const
 const aba = shallowRef<(typeof ABAS)[number]>('bilhetes')
 
 /* o editor entra no histórico, para o botão de voltar do celular fechar o editor e não o painel */
@@ -79,7 +80,7 @@ function aoApagar(antigo: string) {
           {{ lerCopia(NOVO) ? 'continuar o bilhete' : '+ novo bilhete' }}
         </button>
       </nav>
-      <ListaPosts v-if="aba === 'posts'" />
+      <ListaPosts v-if="aba === 'arquivos'" />
       <ListaBilhetes v-else :bilhetes="bilhetes" @abrir="abrir" />
     </main>
   </div>

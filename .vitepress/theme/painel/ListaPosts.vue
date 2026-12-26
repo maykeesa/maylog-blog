@@ -3,7 +3,7 @@ import LogList from '../components/LogList.vue'
 import Section from '../components/Section.vue'
 import { useI18n } from '../composables/useI18n'
 
-/* Aba dos posts. Por enquanto só mostra os publicados: escrever e editar é a etapa 2 (TODO.md). */
+/* Aba dos arquivos, com os registros da pasta posts/. Por enquanto só mostra os publicados: escrever e editar é a etapa 2 (TODO.md). */
 const { posts } = useI18n()
 </script>
 
@@ -11,7 +11,7 @@ const { posts } = useI18n()
   <Section id="painel-posts" class="grupo" label="publicados" :side="String(posts.length)">
     <LogList :posts="posts" />
   </Section>
-  <p class="mudo nota">Escrever e editar posts por aqui é a próxima etapa. Por enquanto, cada linha abre o post no site.</p>
+  <p class="mudo nota">Escrever e editar registros por aqui é a próxima etapa. Por enquanto, cada linha abre o registro no site.</p>
 </template>
 
 <style scoped>
