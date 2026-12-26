@@ -4,6 +4,7 @@ import Wordmark from '../components/Wordmark.vue'
 import type { BilheteSalvo } from './api'
 import BilheteEditor from './BilheteEditor.vue'
 import { lerCopia, NOVO } from './copiaLocal'
+import Entrada from './Entrada.vue'
 import ListaBilhetes from './ListaBilhetes.vue'
 import ListaPosts from './ListaPosts.vue'
 import { usePainel } from './usePainel'
@@ -67,11 +68,7 @@ function aoApagar(antigo: string) {
 
     <p v-if="estado === 'abrindo'" class="mudo">abrindo…</p>
 
-    <main v-else-if="estado === 'fora'" class="entrar">
-      <p>Só quem escreve o blog entra aqui.</p>
-      <!-- o target impede o VitePress de tratar o endereço como uma página do site -->
-      <a class="botao forte" href="/api/painel/entrar" target="_self">entrar com o GitHub</a>
-    </main>
+    <Entrada v-else-if="estado === 'fora'" />
 
     <BilheteEditor v-else-if="editando" :original="editando.original" :local="local" @fechar="fechar" @salvo="aoSalvar" @apagado="aoApagar" />
 
@@ -153,9 +150,6 @@ function aoApagar(antigo: string) {
 .nome {
   flex: 1;
   color: var(--muted);
-}
-.entrar {
-  padding: 32px 0;
 }
 /* o mesmo menu do site: a aba atual em negrito, com » */
 nav {
