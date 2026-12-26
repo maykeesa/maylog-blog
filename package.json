@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
+    "build": "node scripts/conteudo.mjs && vitepress build",
     "preview": "vitepress preview",
     "typecheck": "vue-tsc --noEmit"
   },
