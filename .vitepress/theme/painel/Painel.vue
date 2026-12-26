@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import Wordmark from '../components/Wordmark.vue'
-import type { BilheteSalvo } from './api'
 import BilheteEditor from './BilheteEditor.vue'
+import type { Bilhete } from './formulario'
 import { lerCopia, NOVO } from './copiaLocal'
 import Entrada from './Entrada.vue'
 import ListaBilhetes from './ListaBilhetes.vue'
@@ -12,7 +12,7 @@ import { usePainel } from './usePainel'
 /* Painel para escrever pelo navegador (/admin): entrada, uma aba para cada tipo de texto e o editor. */
 const { estado, local, erro, bilhetes, recarregar, trocar, sair } = usePainel()
 
-const editando = shallowRef<{ original?: BilheteSalvo }>()
+const editando = shallowRef<{ original?: Bilhete }>()
 const aviso = shallowRef('')
 
 /* os nomes e a ordem do menu do site; os registros dos arquivos ficam na pasta posts/ */
@@ -21,7 +21,7 @@ const aba = shallowRef<(typeof ABAS)[number]>('bilhetes')
 
 /* o editor entra no histórico, para o botão de voltar do celular fechar o editor e não o painel */
 const ANCORA = '#editar'
-function abrir(original?: BilheteSalvo) {
+function abrir(original?: Bilhete) {
   aviso.value = ''
   editando.value = { original }
   if (location.hash !== ANCORA) location.hash = ANCORA
@@ -40,14 +40,11 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('popstate', aoVoltar))
 
-function aoSalvar(antigo: string | undefined, salvo: BilheteSalvo, noAr: boolean) {
-  trocar(antigo, salvo)
-  if (!noAr) return
+function aoPublicar() {
   aviso.value = local.value ? 'Salvo na pasta conteudo/. Falta o commit e o push.' : 'Publicado. O site mostra assim que a Vercel terminar, em um ou dois minutos.'
   fechar()
 }
-function aoApagar(antigo: string) {
-  trocar(antigo)
+function aoApagar() {
   aviso.value = 'Bilhete apagado.'
   fechar()
 }
@@ -71,7 +68,7 @@ function aoApagar(antigo: string) {
 
     <Entrada v-else-if="estado === 'fora'" />
 
-    <BilheteEditor v-else-if="editando" :original="editando.original" :local="local" @fechar="fechar" @salvo="aoSalvar" @apagado="aoApagar" />
+    <BilheteEditor v-else-if="editando" :original="editando.original" @fechar="fechar" @mudou="trocar" @publicado="aoPublicar" @apagado="aoApagar" />
 
     <main v-else>
       <nav aria-label="tipo de texto">

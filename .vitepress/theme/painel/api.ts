@@ -1,4 +1,4 @@
-import type { BilheteSalvo, Pedido } from '../../../api/_painel/bilhetes'
+import type { BilheteSalvo, Pedido, Resposta } from '../../../api/_painel/bilhetes'
 
 /* Conversa do painel com as funções de api/painel/. */
 
@@ -41,8 +41,8 @@ async function comAcesso<T>(rota: string, init?: RequestInit): Promise<T> {
 
 export const listarBilhetes = () => comAcesso<BilheteSalvo[]>('bilhetes')
 export const salvarBilhete = (pedido: Pedido) =>
-  comAcesso<BilheteSalvo>('bilhetes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) })
+  comAcesso<Resposta>('bilhetes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) })
 export const apagarBilhete = ({ caminho, versao }: BilheteSalvo) =>
-  comAcesso('bilhetes?' + new URLSearchParams({ caminho, versao }), { method: 'DELETE' })
+  comAcesso<Pick<Resposta, 'sairam'>>('bilhetes?' + new URLSearchParams({ caminho, versao }), { method: 'DELETE' })
 
 export const enderecoDaFoto = (caminho: string) => '/api/painel/imagem?' + new URLSearchParams({ caminho }).toString().replace(/[()]/g, encodeURIComponent)

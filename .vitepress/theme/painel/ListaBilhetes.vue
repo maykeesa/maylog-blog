@@ -3,31 +3,31 @@ import { computed } from 'vue'
 import Section from '../components/Section.vue'
 import { plain } from '../data/plainText'
 import { semImagens } from '../lib/bilheteTexto'
-import type { BilheteSalvo } from './api'
 import { lerCopia } from './copiaLocal'
-import { ehRascunho, nomeDe } from './formulario'
+import { type Bilhete, nomeDe } from './formulario'
 
-/* Aba dos bilhetes: rascunhos em cima, publicados embaixo, uma linha para cada, como no log da home. */
-const { bilhetes } = defineProps<{ bilhetes: BilheteSalvo[] }>()
-const emit = defineEmits<{ abrir: [bilhete: BilheteSalvo] }>()
+/* Aba dos bilhetes: rascunhos em cima, publicados embaixo, uma linha para cada, como no log da home.
+   Publicado com alteração em rascunho continua embaixo, com uma etiqueta. */
+const { bilhetes } = defineProps<{ bilhetes: Bilhete[] }>()
+const emit = defineEmits<{ abrir: [bilhete: Bilhete] }>()
 
-function linha(b: BilheteSalvo) {
-  const nome = nomeDe(b.caminho)
+function linha(b: Bilhete) {
+  const nome = nomeDe(b.chave)
   /* o começo do texto, sem o topo nem as marcas; o que não couber some na borda */
-  const corpo = b.texto.replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, '')
+  const corpo = (b.rascunho ?? b.publicado)!.texto.replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, '')
   return {
     bilhete: b,
     data: nome ? nome.data.replace(/-/g, '.') : '—',
     hora: nome?.hora ?? '',
     texto: plain(semImagens(corpo)).slice(0, 160) || '(só foto)',
-    pendente: !!lerCopia(b.caminho)
+    etiquetas: [...(b.publicado && b.rascunho ? ['alteração em rascunho'] : []), ...(lerCopia(b.chave) ? ['não salvo'] : [])]
   }
 }
 
 const grupos = computed(() =>
   [
-    { id: 'painel-rascunhos', nome: 'rascunhos', linhas: bilhetes.filter((b) => ehRascunho(b.caminho)).map(linha) },
-    { id: 'painel-publicados', nome: 'publicados', linhas: bilhetes.filter((b) => !ehRascunho(b.caminho)).map(linha) }
+    { id: 'painel-rascunhos', nome: 'rascunhos', linhas: bilhetes.filter((b) => !b.publicado).map(linha) },
+    { id: 'painel-publicados', nome: 'publicados', linhas: bilhetes.filter((b) => b.publicado).map(linha) }
   ].filter((g) => g.linhas.length)
 )
 </script>
@@ -35,10 +35,10 @@ const grupos = computed(() =>
 <template>
   <Section v-for="g in grupos" :id="g.id" :key="g.id" class="grupo" :label="g.nome" :side="String(g.linhas.length)">
     <ul>
-      <li v-for="l in g.linhas" :key="l.bilhete.caminho">
+      <li v-for="l in g.linhas" :key="l.bilhete.chave">
         <button type="button" @click="emit('abrir', l.bilhete)">
           <span class="d">{{ l.data }} <span class="h">{{ l.hora }}</span></span>
-          <span class="t"><b>{{ l.texto }}</b><small v-if="l.pendente">não salvo</small><i></i>→</span>
+          <span class="t"><b>{{ l.texto }}</b><small v-for="e in l.etiquetas" :key="e">{{ e }}</small><i></i>→</span>
         </button>
       </li>
     </ul>

@@ -85,7 +85,7 @@ function check(root: string): { avisos: string[]; erros: string[] } {
     }
   }
   avisos.push(...seriesParecidas(series))
-  const vistos = new Set<string>()
+  const vistos = new Map<string, string>()
   for (const file of bilheteFiles(root)) {
     const nome = path.basename(file)
     const onde = path.relative(root, file).replace(/\\/g, '/')
@@ -95,8 +95,10 @@ function check(root: string): { avisos: string[]; erros: string[] } {
       problems.push(`[maylog] ${onde}: o nome precisa ser a data e a hora, como 2026-12-23-2215.md`)
       continue
     }
-    if (vistos.has(id)) problems.push(`[maylog] ${onde}: já existe outro bilhete nesse mesmo minuto`)
-    vistos.add(id)
+    /* _X ao lado de X é a alteração em rascunho do mesmo bilhete, não outro bilhete */
+    const semMarca = path.join(path.dirname(file), nome.replace(/^_/, ''))
+    if (vistos.has(id) && vistos.get(id) !== semMarca) problems.push(`[maylog] ${onde}: já existe outro bilhete nesse mesmo minuto`)
+    vistos.set(id, semMarca)
     const { texto, avisos: doTopo, erro } = parseBilhete(file)
     avisos.push(...doTopo.map((a) => `[maylog] ${onde}: ${a}`))
     if (erro) problems.push(`[maylog] ${onde}: ${erro}`)

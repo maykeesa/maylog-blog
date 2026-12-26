@@ -1,6 +1,7 @@
 import yaml from 'js-yaml'
 import { lerNome } from '../../../api/_painel/regras'
 import { isRaw, readMidias, semAcento, text } from '../../leitura/readMidias'
+import type { BilheteSalvo } from './api'
 import { DETALHES, TIPOS, type Detalhe, type Midia, type TipoMidia } from '../lib/midias'
 
 /*
@@ -82,7 +83,24 @@ export function conferir(arquivo: string): { corpo: string; midias: Midia[]; avi
 }
 
 export const nomeDe = (caminho: string) => lerNome(caminho.split('/').pop() ?? '')
-export const ehRascunho = (caminho: string) => (caminho.split('/').pop() ?? '').startsWith('_')
+const ehRascunho = (caminho: string) => /(^|\/)_[^/]*$/.test(caminho)
+export const semMarca = (caminho: string) => caminho.replace(/(^|\/)_([^/]*)$/, '$1$2')
+
+/* um bilhete pode estar no site e ter, ao mesmo tempo, uma alteração em rascunho */
+export interface Bilhete {
+  chave: string // o caminho sem o _ de rascunho
+  publicado?: BilheteSalvo
+  rascunho?: BilheteSalvo
+}
+
+export function juntar(arquivos: BilheteSalvo[]): Bilhete[] {
+  const pares = new Map<string, Bilhete>()
+  for (const a of arquivos) {
+    const chave = semMarca(a.caminho)
+    pares.set(chave, { ...pares.get(chave), chave, [ehRascunho(a.caminho) ? 'rascunho' : 'publicado']: a })
+  }
+  return [...pares.values()]
+}
 
 export function agora(): { data: string; hora: string } {
   const d = new Date()

@@ -1,20 +1,20 @@
 import { computed, onMounted, readonly, shallowRef } from 'vue'
 import { type BilheteSalvo, ErroPainel, lerSessao, listarBilhetes, sair as sairDaConta } from './api'
-import { nomeDe } from './formulario'
+import { type Bilhete, juntar, nomeDe } from './formulario'
 
 /* Quem está no painel e a lista de bilhetes, do mais novo para o mais antigo. */
 
 type Estado = 'abrindo' | 'fora' | 'dentro'
 
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
-const ordem = (b: BilheteSalvo) => nomeDe(b.caminho)?.id ?? b.caminho
+const ordem = (b: Bilhete) => nomeDe(b.chave)?.id ?? b.chave
 
 export function usePainel() {
   const estado = shallowRef<Estado>('abrindo')
   const local = shallowRef(false)
   const erro = shallowRef('')
   const lista = shallowRef<BilheteSalvo[]>([])
-  const bilhetes = computed(() => [...lista.value].sort((a, b) => ordem(b).localeCompare(ordem(a))))
+  const bilhetes = computed(() => juntar(lista.value).sort((a, b) => ordem(b).localeCompare(ordem(a))))
 
   async function recarregar() {
     erro.value = ''
@@ -48,9 +48,9 @@ export function usePainel() {
     if (motivo) erro.value = motivo
   }
 
-  /* troca um bilhete salvo na lista, sem precisar buscar tudo de novo */
-  function trocar(antigo: string | undefined, novo?: BilheteSalvo) {
-    lista.value = [...lista.value.filter((b) => b.caminho !== antigo && b.caminho !== novo?.caminho), ...(novo ? [novo] : [])]
+  /* aplica na lista o que mudou, sem precisar buscar tudo de novo */
+  function trocar(sairam: string[], salvo?: BilheteSalvo) {
+    lista.value = [...lista.value.filter((b) => !sairam.includes(b.caminho) && b.caminho !== salvo?.caminho), ...(salvo ? [salvo] : [])]
   }
 
   async function sair() {

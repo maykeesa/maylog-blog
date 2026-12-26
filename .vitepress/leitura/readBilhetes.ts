@@ -60,5 +60,7 @@ export function readBilhetes(files: string[]): BilheteFile[] {
       return name && texto ? [{ ...name, texto, midias, imagens, rascunho }] : []
     })
     .filter((b) => !b.rascunho || process.env.NODE_ENV !== 'production')
+    /* no npm run dev, a alteração em rascunho aparece no lugar do publicado */
+    .filter((b, _, todos) => b.rascunho || !todos.some((o) => o.rascunho && o.id === b.id))
     .sort((a, b) => b.id.localeCompare(a.id))
 }

@@ -33,8 +33,7 @@ export async function bilhetes(request: Request, armazem: Armazem): Promise<Resp
   }
   if (request.method === 'DELETE') {
     const busca = new URL(request.url).searchParams
-    await apagar(armazem, { caminho: busca.get('caminho') ?? '', versao: busca.get('versao') ?? '' })
-    return json({ ok: true })
+    return json(await apagar(armazem, { caminho: busca.get('caminho') ?? '', versao: busca.get('versao') ?? '' }))
   }
   throw new Falha(405, 'Pedido inválido.')
 }
