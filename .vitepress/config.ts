@@ -10,6 +10,7 @@ import { checkPosts } from './leitura/checkPosts'
 import { feedDevServer, writeFeed } from './saida/feed'
 import { painelDev } from './saida/painelDev'
 import { ogHead, pageInfo, writeOgImages } from './saida/og'
+import { recuperar } from './saida/recuperar'
 import { writeStatic404 } from './saida/static404'
 import { codeTitle } from './markdown/codeTitle'
 import { containerLabels } from './markdown/containerLabels'
@@ -142,6 +143,7 @@ export default defineConfig({
         href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap'
       }
     ],
+    ['script', {}, recuperar],
     ['script', {}, themeBootstrap]
   ]
 })
