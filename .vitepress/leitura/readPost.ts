@@ -19,6 +19,7 @@ export interface PostFields {
   subtitulo?: string
   resumo?: string
   data?: string // 2026-11-13
+  inicio?: string // quando começou a ser escrito
   tema?: string
   serie?: string
   tags: string[]
@@ -48,15 +49,15 @@ const realDate = (iso: string) => {
 }
 
 /* `typed` é o topo como foi digitado: o YAML transforma 2026-02-31 em 3 de março sem reclamar */
-function parseDate(v: unknown, typed: string): { data: string } | { erro: string } {
+function parseDate(v: unknown, typed: string, campo = 'data'): { data: string } | { erro: string } {
   const s = text(v)
   if (!s) return { erro: 'falta a data. Use data: AAAA-MM-DD' }
-  const plainDate = typed.match(/^data:\s*(\d{4}-\d{2}-\d{2})\s*(?:#.*)?$/m)?.[1]
+  const plainDate = typed.match(new RegExp(`^${campo}:\\s*(\\d{4}-\\d{2}-\\d{2})\\s*(?:#.*)?$`, 'm'))?.[1]
   const iso = plainDate ?? s.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
   if (iso && realDate(iso)) return { data: iso }
   const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
   const guess = br && `${br[3]}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}`
-  return { erro: `data "${plainDate ?? s}" inválida. Use ${guess && realDate(guess) ? guess : 'o formato AAAA-MM-DD'}` }
+  return { erro: `${campo} "${plainDate ?? s}" inválida. Use ${guess && realDate(guess) ? guess : 'o formato AAAA-MM-DD'}` }
 }
 
 /* aceita [ia, vue] e também ia, vue */
@@ -77,6 +78,9 @@ export function parsePost(md: string): ParsedPost {
   const { data: raw, content, matter: typed }: { data: Record<string, unknown>; content: string; matter: string } = matter(md, {})
   const avisos: string[] = []
   const date = parseDate(raw.data, typed)
+
+  const inicio = text(raw.inicio) ? parseDate(raw.inicio, typed, 'inicio') : undefined
+  if (inicio && 'erro' in inicio) avisos.push(`${inicio.erro}. O post ficou só com a data de publicação`)
 
   const focoText = text(raw.foco)
   const foco = focoText === undefined ? undefined : parseFoco(focoText)
@@ -101,6 +105,7 @@ export function parsePost(md: string): ParsedPost {
       subtitulo: text(raw.subtitulo),
       resumo: text(raw.resumo),
       data: 'data' in date ? date.data : undefined,
+      inicio: inicio && 'data' in inicio ? inicio.data : undefined,
       tema: text(raw.tema),
       serie: text(raw.serie ?? raw['série']),
       tags: parseTags(raw.tags),

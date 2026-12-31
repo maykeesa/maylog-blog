@@ -3,9 +3,12 @@
   cair, o texto volta. É só uma segurança; o rascunho de verdade é o que se salva no GitHub.
 */
 
+import type { Momento } from '../../../api/_painel/comum'
+
 export interface Copia {
   arquivo: string // o texto como seria salvo
   versao?: string // a versão do bilhete que estava sendo editada
+  desde?: Momento // quando a escrita começou
 }
 
 const PREFIXO = 'maylog-painel:'

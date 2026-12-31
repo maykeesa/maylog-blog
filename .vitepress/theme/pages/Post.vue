@@ -24,7 +24,11 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${'/arquiv
   <article v-if="post" class="post">
     <div class="meta">
       <span>{{ t('post.n') }} {{ post.n }}</span>
-      <span>{{ post.dataLog }}</span>
+      <template v-if="post.inicioLog">
+        <span>{{ t('post.start') }} {{ post.inicioLog }}</span>
+        <span>{{ t('post.published') }} {{ post.dataLog }}</span>
+      </template>
+      <span v-else>{{ post.dataLog }}</span>
       <span>{{ t('post.topic') }} <a class="meta-link" :href="archiveLink('tema', post.tema)">{{ post.tema }}</a></span>
       <span>{{ post.minutos }} {{ t('post.read') }}</span>
     </div>

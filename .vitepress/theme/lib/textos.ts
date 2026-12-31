@@ -122,6 +122,8 @@ const TEXTOS = {
   'e404.art': 'Barras de teste de TV com chuvisco: sem sinal',
 
   'post.n': 'nº',
+  'post.start': 'início:',
+  'post.published': 'publicação:',
   'post.topic': 'tema:',
   'post.read': 'min de leitura',
   'post.tags': 'tags:',

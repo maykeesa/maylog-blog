@@ -4,6 +4,7 @@ import type { MarkdownRenderer } from 'vitepress'
 import { codeTitle } from '../../markdown/codeTitle'
 import { figures } from '../../markdown/figures'
 import { plain } from '../data/plainText'
+import { comecouAntes, comPontos } from '../lib/datas'
 import { emOutraAba } from './emOutraAba'
 import { mostrarFoto } from './mostrarFoto'
 import { listaDeTags, type RegistroForm } from './registro'
@@ -70,6 +71,7 @@ md.renderer.rules.image = (tokens, i, opcoes, env: { pasta?: string }, self) => 
 export interface PreviaRegistro {
   numero: string
   data: string
+  inicio?: string // só quando foi antes do dia da publicação
   tema: string
   minutos: number
   titulo: string
@@ -88,10 +90,12 @@ const posicaoDe = (foco: string) => {
 
 /* `caminho` é o do arquivo salvo, para achar as fotos da pasta dele */
 export function montarPreviaRegistro(form: RegistroForm, caminho: string | undefined, hoje: string): PreviaRegistro {
+  const data = form.data || hoje
   const pasta = caminho?.split('/').slice(0, -1).join('/') ?? ''
   return {
     numero: caminho?.match(/\/_?(\d{3})-/)?.[1] ?? '···',
-    data: (form.data || hoje).replace(/-/g, '.'),
+    data: comPontos(data),
+    inicio: comecouAntes(form.inicio, data) ? comPontos(form.inicio) : undefined,
     tema: form.tema || 'notas',
     minutos: Math.max(1, Math.round(plain(form.corpo).split(' ').length / 200)),
     titulo: form.titulo || 'sem título',

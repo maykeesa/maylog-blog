@@ -30,8 +30,9 @@ export function separar(arquivo: string): { topo: string; corpo: string } {
   return m ? { topo: m[1] ?? '', corpo: texto.slice(m[0].length).trim() } : { topo: '', corpo: texto.trim() }
 }
 
+/* sem o tipo data do YAML, para uma data voltar ao arquivo como foi escrita */
 function lerTopo(topo: string): Record<string, unknown> {
-  const dados: unknown = yaml.load(topo) ?? {}
+  const dados: unknown = yaml.load(topo, { schema: yaml.CORE_SCHEMA }) ?? {}
   if (!isRaw(dados)) throw new Error('o topo precisa ter campos, como "midias:"')
   return dados
 }
@@ -70,7 +71,7 @@ export function escreverArquivo({ corpo, midias }: Formulario, original = ''): s
   if (semChave(usadas) !== semChave(original ? lerArquivo(original).midias : [])) {
     const outros = Object.fromEntries(Object.entries(lerTopo(topo)).filter(([k]) => !ehMidias(k)))
     const dados = { ...outros, ...(usadas.length ? { midias: usadas.map(escreverMidia) } : {}) }
-    novoTopo = Object.keys(dados).length ? yaml.dump(dados, { lineWidth: -1 }).trimEnd() : ''
+    novoTopo = Object.keys(dados).length ? yaml.dump(dados, { schema: yaml.CORE_SCHEMA, lineWidth: -1 }).trimEnd() : ''
   }
   return `${novoTopo ? `---\n${novoTopo}\n---\n` : ''}${corpo.trim()}\n`
 }

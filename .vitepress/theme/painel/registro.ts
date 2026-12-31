@@ -8,7 +8,7 @@ import { separar } from './formulario'
   mexido: comentários e campos que o painel não conhece ficam como estão.
 */
 
-const CAMPOS = ['titulo', 'subtitulo', 'data', 'tema', 'tags', 'serie', 'banner', 'foco', 'contraste', 'resumo'] as const
+const CAMPOS = ['titulo', 'subtitulo', 'inicio', 'data', 'tema', 'tags', 'serie', 'banner', 'foco', 'contraste', 'resumo'] as const
 type Campo = (typeof CAMPOS)[number]
 export type RegistroForm = Record<Campo, string> & { corpo: string }
 
@@ -27,7 +27,7 @@ export function lerRegistro(arquivo: string): RegistroForm {
 
 function escrito(campo: Campo, valor: string): string {
   if (campo === 'tags') return yaml.dump(listaDeTags(valor), { flowLevel: 0, lineWidth: -1 }).trim()
-  if (campo === 'data' && dataValida(valor)) return valor
+  if ((campo === 'data' || campo === 'inicio') && dataValida(valor)) return valor
   return yaml.dump(valor.replace(/\s+/g, ' '), { lineWidth: -1 }).trim()
 }
 

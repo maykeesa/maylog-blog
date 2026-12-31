@@ -1,7 +1,7 @@
 import { posix as path } from 'node:path'
 import { type Armazem, type Arquivo, Falha, type Mudanca } from './armazem.js'
 import { achar, citadas, corpoDe, lerPedido, type Original, type Pedido, type Resposta, tentar, type Texto, type TextoSalvo, versaoDe } from './comum.js'
-import { dataValida, enderecoValido, TOPO } from './regras.js'
+import { dataValida, enderecoValido, inicioDe, TOPO } from './regras.js'
 
 /*
   O que o painel faz com os registros, cada um em uma pasta de posts/:
@@ -9,8 +9,8 @@ import { dataValida, enderecoValido, TOPO } from './regras.js'
     posts/003-meu-texto/index.md    publicado; o nome da pasta é o endereço, e os comentários dependem dele
     posts/003-meu-texto/_index.md   alteração em rascunho: o site continua com o index.md
     posts/_003-meu-texto/index.md   saiu do site; ao voltar, recupera o mesmo número e o mesmo endereço
-  O número e a data são dados na primeira publicação. As fotos ficam em imagens/ e banner/, dentro da pasta, e
-  mudam de lugar com ela.
+  O início é anotado na primeira vez que se salva; o número e a data, na primeira publicação. As fotos
+  ficam em imagens/ e banner/, dentro da pasta, e mudam de lugar com ela.
 */
 
 const PASTA = 'posts'
@@ -51,6 +51,13 @@ function semUso(naPasta: Arquivo[], saem: string[], entra: string | undefined, p
   return naPasta.filter((a) => a.texto === null && (sobras.includes(a.caminho) || geradas.includes(a.caminho))).map((a) => a.caminho)
 }
 
+/* `linha` entra depois do início, se houver, ou do título */
+function comLinha(texto: string, linha: string): string {
+  const topo = topoDe(texto)
+  const depois = /^inicio:.*\n/m.test(topo) ? /^inicio:.*\n/m : /^titulo:.*\n/m
+  return `---\n${topo.replace(depois, (l) => `${l}${linha}\n`)}---\n${texto.replace(TOPO, '')}`
+}
+
 /* a data da primeira publicação, a não ser que já haja uma escrita */
 function comData(texto: string, hoje: string): string {
   const topo = topoDe(texto)
@@ -59,8 +66,7 @@ function comData(texto: string, hoje: string): string {
     if (!dataValida(data)) throw new Falha(422, `A data "${data}" não existe. Use o formato 2026-12-31.`)
     return texto
   }
-  const novo = topo.replace(/^data:.*\n/m, '').replace(/^titulo:.*\n/m, (linha) => `${linha}data: ${hoje}\n`)
-  return `---\n${novo}---\n${texto.replace(TOPO, '')}`
+  return comLinha(`---\n${topo.replace(/^data:.*\n/m, '')}---\n${texto.replace(TOPO, '')}`, `data: ${hoje}`)
 }
 
 function destinoDe(arquivos: Arquivo[], pedido: Pedido, atual: string | undefined): string {
@@ -102,7 +108,10 @@ function montar(arquivos: Arquivo[], pedido: Pedido): { mudanca?: Mudanca; respo
 
   const destino = destinoDe(arquivos, pedido, atual)
   const caminho = em(destino, acao === 'rascunho' && noSite ? '_index.md' : 'index.md')
-  const texto = acao === 'publicar' ? comData(pedido.texto, pedido.agora.data) : pedido.texto
+  const inicio = inicioDe(pedido.texto)
+  if (acao === 'publicar' && inicio && !dataValida(inicio.replace(/^(["'])(.*)\1$/, '$2').replace(/\s+#.*$/, ''))) throw new Falha(422, `O início "${inicio}" não existe. Use o formato 2026-12-31.`)
+  const comInicio = aberto || inicio ? pedido.texto : comLinha(pedido.texto, `inicio: ${(pedido.desde ?? pedido.agora).data}`)
+  const texto = acao === 'publicar' ? comData(comInicio, pedido.agora.data) : comInicio
 
   /* as fotos são conferidas na pasta de agora, que muda de nome só no fim */
   const pasta = atual ?? destino

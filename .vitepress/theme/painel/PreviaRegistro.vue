@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/textos'
 import type { PreviaRegistro } from './previaRegistro'
 
 /* A prévia de um registro, com as mesmas classes da página do post (pages/Post.vue). */
@@ -17,7 +18,11 @@ function aoClicar(e: MouseEvent) {
   <article class="post folha" @click="aoClicar">
     <div class="meta">
       <span>nº {{ registro.numero }}</span>
-      <span>{{ registro.data }}</span>
+      <template v-if="registro.inicio">
+        <span>{{ t('post.start') }} {{ registro.inicio }}</span>
+        <span>{{ t('post.published') }} {{ registro.data }}</span>
+      </template>
+      <span v-else>{{ registro.data }}</span>
       <span>tema: {{ registro.tema }}</span>
       <span>{{ registro.minutos }} min</span>
       <span v-if="registro.serie">série: {{ registro.serie }}</span>
@@ -26,7 +31,7 @@ function aoClicar(e: MouseEvent) {
     <p v-if="registro.subtitulo" class="dek">{{ registro.subtitulo }}</p>
     <p v-if="registro.tags.length" class="post-tags">
       <span class="post-tags-h">tags:</span>
-      <span v-for="t in registro.tags" :key="t">#{{ t }}</span>
+      <span v-for="tag in registro.tags" :key="tag">#{{ tag }}</span>
     </p>
     <figure v-if="registro.banner" class="post-banner">
       <img :src="registro.banner.url" :style="{ objectPosition: registro.banner.posicao }" alt="" />

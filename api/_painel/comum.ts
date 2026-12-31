@@ -26,10 +26,16 @@ export interface FotoEnviada {
   pasta: (typeof PASTAS_DE_FOTO)[number]
 }
 
+export interface Momento {
+  data: string // 2026-12-31
+  hora: string // 22:15
+}
+
 export interface Pedido {
   original?: Original // o arquivo aberto na tela: o rascunho, se houver, ou o publicado
   noAr?: string // a versão do publicado, quando o aberto é o rascunho de uma alteração
-  agora: { data: string; hora: string } // do relógio de quem escreve
+  agora: Momento // do relógio de quem escreve
+  desde?: Momento // quando a escrita começou, em um texto que ainda não foi salvo
   acao: Acao
   texto: string
   fotos: FotoEnviada[]
@@ -101,19 +107,25 @@ export const corpoDe = (texto: string) => texto.replace(/^---[ \t]*\n[\s\S]*?\n-
 export function lerPedido(corpo: unknown, nome: string, maximo: number): Pedido {
   const ruim = (motivo: string) => new Falha(400, motivo)
   if (!objeto(corpo)) throw ruim('Pedido inválido.')
-  const { original, noAr, agora, texto, fotos, endereco } = corpo
+  const { original, noAr, agora, desde, texto, fotos, endereco } = corpo
   const acao = ACOES.find((a) => a === corpo.acao)
   if (typeof texto !== 'string' || !acao || !objeto(agora) || !Array.isArray(fotos)) throw ruim('Pedido inválido.')
   if (texto.length > maximo) throw ruim(`O texto é grande demais para um ${nome}.`)
-  const { data, hora } = agora
-  if (typeof data !== 'string' || typeof hora !== 'string' || !lerNome(`${data}-${hora.replace(':', '')}.md`)) throw ruim('Data ou hora inválida.')
+  const momento = ({ data, hora }: Record<string, unknown>): Momento => {
+    if (typeof data !== 'string' || typeof hora !== 'string') throw ruim('Data ou hora inválida.')
+    const lido = lerNome(`${data}-${hora.replace(':', '')}.md`)
+    if (!lido) throw ruim('Data ou hora inválida.')
+    return { data: lido.data, hora: lido.hora }
+  }
+  if (desde !== undefined && !objeto(desde)) throw ruim('Pedido inválido.')
   if (original !== undefined && !(objeto(original) && typeof original.caminho === 'string' && typeof original.versao === 'string')) throw ruim('Pedido inválido.')
   if (noAr !== undefined && typeof noAr !== 'string') throw ruim('Pedido inválido.')
   if (endereco !== undefined && typeof endereco !== 'string') throw ruim('Pedido inválido.')
   return {
     original: objeto(original) ? { caminho: String(original.caminho), versao: String(original.versao) } : undefined,
     noAr,
-    agora: { data, hora },
+    agora: momento(agora),
+    desde: desde && momento(desde),
     acao,
     texto,
     endereco,

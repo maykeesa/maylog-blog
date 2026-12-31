@@ -1,7 +1,7 @@
 import { posix as path } from 'node:path'
 import { type Armazem, type Arquivo, Falha, type Mudanca } from './armazem.js'
-import { achar, citadas, corpoDe, lerPedido, type Original, type Pedido, type Resposta, tentar, type Texto, type TextoSalvo, versaoDe } from './comum.js'
-import { IMAGEM, jaPublicado, lerNome, marcarPublicado } from './regras.js'
+import { achar, citadas, corpoDe, lerPedido, type Momento, type Original, type Pedido, type Resposta, tentar, type Texto, type TextoSalvo, versaoDe } from './comum.js'
+import { IMAGEM, inicioDe, jaPublicado, lerNome, marcarDatas } from './regras.js'
 
 /*
   O que o painel faz com os bilhetes. O texto chega pronto, com o topo das mídias; aqui se decide o nome
@@ -11,6 +11,7 @@ import { IMAGEM, jaPublicado, lerNome, marcarPublicado } from './regras.js'
       o _ na frente, até ser publicada (entra no lugar do outro) ou descartada.
     - Ao publicar pela primeira vez, o bilhete recebe a data e a hora de agora. Depois disso o nome, que é o link dele,
       não muda mais: nem ao editar, nem ao sair do site e voltar.
+    - O topo guarda quando o texto começou e quando foi ao site pela primeira vez. Nenhum dos dois aparece no site.
     - Foto que nenhum bilhete usa mais é apagada junto.
 */
 
@@ -50,6 +51,15 @@ function caminhoNovo(arquivos: Arquivo[], agora: Pedido['agora']): string {
   }
 }
 
+const escrito = (m?: Momento) => m && `${m.data} ${m.hora}`
+
+/* o rascunho leva no nome a hora em que foi criado; de um publicado sem essa anotação, não dá mais para saber */
+function comecoDe(texto: string, aberto: Texto | undefined, jaFoi: boolean, { desde, agora }: Pedido): string | undefined {
+  const anotado = inicioDe(texto)
+  if (anotado || jaFoi) return anotado
+  return escrito(aberto ? lerNome(path.basename(aberto.caminho)) : (desde ?? agora))
+}
+
 /* o que está no site e o que está em rascunho, conferindo se é o mesmo que a tela mostrava */
 function lerPar(arquivos: Arquivo[], { original, noAr }: Pedido) {
   if (!original) return {}
@@ -77,7 +87,10 @@ function montar(arquivos: Arquivo[], pedido: Pedido): { mudanca?: Mudanca; respo
   const novas = new Map(pedido.fotos.map((f) => [`${pasta}/imagens/${f.nome}`, f.base64]))
 
   /* rascunho de um ano publicado no outro: as fotos ficam onde estão, e o caminho no texto se ajusta */
-  let texto = marcarPublicado(pedido.texto, acao === 'tirar' || (acao === 'rascunho' && jaFoi && !publicado))
+  let texto = marcarDatas(pedido.texto, {
+    inicio: comecoDe(pedido.texto, aberto, jaFoi, pedido),
+    publicado: jaFoi || acao === 'publicar' ? escrito(lerNome(path.basename(nome))) : undefined
+  })
   const pastaAntes = aberto ? path.dirname(aberto.caminho) : pasta
   if (pastaAntes !== pasta) {
     texto = texto.replace(IMAGEM, (tudo: string, _alt: string, src: string) =>

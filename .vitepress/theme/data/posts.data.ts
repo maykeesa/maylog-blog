@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { plain } from './plainText'
+import { comecouAntes, comPontos } from '../lib/datas'
 import { serieId } from '../lib/serieId'
 import { temSumario } from '../lib/sumario'
 import { coverOf } from '../../leitura/postCover'
@@ -22,6 +23,7 @@ export interface Post {
   url: string // /posts/NNN-slug/
   data: string // 2026-11-13
   dataLog: string // 2026.11.13
+  inicioLog?: string // quando começou a ser escrito, se foi antes do dia da publicação
   ano: string
   tema: string
   tags: string[]
@@ -63,7 +65,8 @@ export default {
           slug: folder,
           url: `/posts/${folder}/`,
           data,
-          dataLog: data.replace(/-/g, '.'),
+          dataLog: comPontos(data),
+          inicioLog: comecouAntes(campos.inicio, data) ? comPontos(campos.inicio) : undefined,
           ano: data.slice(0, 4),
           tema: campos.tema ?? 'notas',
           tags: campos.tags,

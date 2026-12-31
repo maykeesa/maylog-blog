@@ -63,6 +63,9 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
   const salvoComo = computed(() => (ilegivel.value ? '' : o.escrever(o.ler(atual.value?.texto ?? ''), atual.value?.texto)))
   const mudou = computed(() => !ilegivel.value && arquivo.value !== salvoComo.value)
 
+  /* quando a escrita de um texto novo começou, mesmo que só seja salva em outro dia */
+  let desde = recuperado.value ? copia?.desde : undefined
+
   /* segurança: o texto fica neste aparelho enquanto não é salvo */
   let espera: ReturnType<typeof setTimeout> | undefined
   let apagado = false
@@ -70,10 +73,11 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
     if (apagado) return
     clearTimeout(espera)
     espera = undefined
-    if (mudou.value) guardarCopia(id.value, { arquivo: arquivo.value, versao: atual.value?.versao })
+    if (mudou.value) guardarCopia(id.value, { arquivo: arquivo.value, versao: atual.value?.versao, desde })
     else apagarCopia(id.value)
   }
   watch(arquivo, () => {
+    desde ??= agora()
     clearTimeout(espera)
     espera = setTimeout(guardar, 400)
   })
@@ -91,10 +95,22 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
     recuperado.value = false
     apagarCopia(id.value)
   }
+  /* o servidor anota datas no topo; o que foi digitado enquanto salvava continua na tela */
+  function trazerDoServidor(enviado: string, salvo: string) {
+    if (salvo === enviado) return
+    const antes = o.ler(enviado) as Record<string, unknown>
+    const depois = o.ler(salvo) as Record<string, unknown>
+    const tela = form as Record<string, unknown>
+    for (const [campo, valor] of Object.entries(depois)) {
+      const atual = tela[campo]
+      if (typeof valor === 'string' && valor !== antes[campo] && typeof atual === 'string' && atual.trim() === antes[campo]) tela[campo] = valor
+    }
+  }
   function mostrarSalvo() {
     ilegivel.value = ''
     Object.assign(form, abrirTexto(atual.value?.texto ?? ''))
     esquecerCopia()
+    desde = undefined
   }
 
   const ocupado = shallowRef('')
@@ -125,20 +141,18 @@ export function useEdicao<F extends { corpo: string }>(o: Opcoes<F>) {
         original: antes && { caminho: antes.caminho, versao: antes.versao },
         noAr: rascunho.value && publicado.value?.versao,
         agora: agora(),
+        desde: antes ? undefined : desde,
         acao,
         texto: enviado,
         fotos
       })
       esquecerFotos(fotos)
       esquecerCopia()
-      const semMudanca = arquivo.value === enviado
       const chave = chaveDe(salvo.caminho)
       salvos.value = acao === 'publicar' ? { chave, publicado: salvo } : { chave, rascunho: salvo, publicado: acao === 'rascunho' ? publicado.value : undefined }
       versao.value = 'rascunho'
-      /* o que foi digitado enquanto salvava continua na tela, e na cópia deste aparelho */
-      if (!semMudanca) guardar()
-      /* ao publicar, o texto pode voltar com a data */
-      else if (acao === 'publicar') Object.assign(form, abrirTexto(salvo.texto))
+      trazerDoServidor(enviado, salvo.texto)
+      guardar()
       o.mudou(sairam, salvo)
       if (acao === 'publicar') o.terminou('publicado')
       else if (acao === 'tirar') aviso.value = 'Saiu do site e virou rascunho.'

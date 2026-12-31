@@ -26,18 +26,24 @@ export function lerNome(nome: string): NomeBilhete | undefined {
 export const IMAGEM = /!\[([^\]]*)\]\(\s*<?((?:(?!\]\().)+?\.(?:jpe?g|png|webp|gif))>?\s*\)/gi
 
 /*
-  "publicado: sim" no topo de um rascunho diz que ele já esteve no site: ao publicar de novo, volta com a
-  data e o link da primeira vez. O painel põe e tira essa linha sozinho.
+  Datas no topo, que o painel escreve sozinho:
+    inicio      quando o texto começou a ser escrito
+    publicado   só nos bilhetes: a primeira vez no site. Em um rascunho, diz que ele já esteve lá e que, ao publicar
+                de novo, volta com a mesma data e o mesmo link. "publicado: sim" vale o mesmo.
 */
 export const TOPO = /^---[ \t]*\n([\s\S]*?\n)?---[ \t]*(?:\n|$)/
-const MARCA = /^publicado:[ \t]*(?:sim|true)[ \t]*\n/m
+const INICIO = /^inicio:[ \t]*(\S.*)\n/m
+const PUBLICADO = /^publicado:[ \t]*(?:sim|true|["']?\d{4}-\d{2}-\d{2}.*)[ \t]*\n/m
 
-export const jaPublicado = (texto: string) => MARCA.test(texto.match(TOPO)?.[1] ?? '')
+const topoDe = (texto: string) => texto.match(TOPO)?.[1] ?? ''
+export const inicioDe = (texto: string) => topoDe(texto).match(INICIO)?.[1].trim()
+export const jaPublicado = (texto: string) => PUBLICADO.test(topoDe(texto))
 
-export function marcarPublicado(texto: string, sim: boolean): string {
-  const m = texto.match(TOPO)
-  const corpo = m ? texto.slice(m[0].length) : texto
-  const topo = (sim ? 'publicado: sim\n' : '') + (m?.[1] ?? '').replace(MARCA, '')
+/* sem valor, a linha sai */
+export function marcarDatas(texto: string, { inicio, publicado }: { inicio?: string; publicado?: string }): string {
+  const corpo = texto.replace(TOPO, '')
+  const resto = topoDe(texto).replace(/^inicio:.*\n/m, '').replace(PUBLICADO, '')
+  const topo = (inicio ? `inicio: ${inicio}\n` : '') + (publicado ? `publicado: ${publicado}\n` : '') + resto
   return topo.trim() ? `---\n${topo}---\n${corpo}` : corpo
 }
 
