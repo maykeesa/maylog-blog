@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { THEMES, useTheme } from '../composables/useTheme'
 import { ZOOM_CHOICES, useZoom } from '../composables/useZoom'
 import { t } from '../lib/textos'
 import { data as site } from '../data/site.data'
 import { data as bilhetes } from '../data/bilhetes.data'
+import SeletorTema from './SeletorTema.vue'
 import Wordmark from './Wordmark.vue'
 
 const { since } = defineProps<{ since?: string }>()
-const { theme, setTheme } = useTheme()
 const { choice: zoom, setZoom, autoPercent } = useZoom()
 const { frontmatter } = useData()
 
@@ -39,9 +38,7 @@ const nav = computed(() => [
   <div class="top">
     <span class="top-txt">{{ topText }}</span>
     <div class="top-ctl">
-      <div class="themes" role="group" :aria-label="t('aria.theme')">
-        <button v-for="th in THEMES" :key="th" type="button" :aria-pressed="theme === th" @click="setTheme(th)">{{ th }}</button>
-      </div>
+      <SeletorTema />
       <span class="ctl-sep zoom-only" aria-hidden="true">|</span>
       <div class="zoom zoom-only" role="group" :aria-label="t('aria.zoom')">
         <button
@@ -95,13 +92,11 @@ const nav = computed(() => [
 .ctl-sep {
   color: var(--rule);
 }
-.themes,
 .zoom {
   display: flex;
   gap: 1px;
   align-items: baseline;
 }
-.themes button,
 .zoom button {
   font: inherit;
   background: none;
@@ -111,20 +106,14 @@ const nav = computed(() => [
   padding: 2px 3px;
   text-decoration: none;
 }
-.themes button[aria-pressed='true'],
 .zoom button[aria-pressed='true'] {
   color: var(--ink);
   font-weight: 700;
   cursor: default;
 }
-.themes button[aria-pressed='true'] {
-  cursor: pointer;
-}
-.themes button[aria-pressed='true']::before,
 .zoom button[aria-pressed='true']::before {
   content: '[';
 }
-.themes button[aria-pressed='true']::after,
 .zoom button[aria-pressed='true']::after {
   content: ']';
 }

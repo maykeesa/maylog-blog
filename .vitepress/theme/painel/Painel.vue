@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import SeletorTema from '../components/SeletorTema.vue'
 import Wordmark from '../components/Wordmark.vue'
 import BilheteEditor from './BilheteEditor.vue'
 import { lerCopia, NOVO } from './copiaLocal'
@@ -96,9 +97,12 @@ function aoApagar() {
 
 <template>
   <div class="painel" :class="{ largo: editando }">
+    <div class="faixa">
+      <span>painel{{ local ? ' · local' : '' }}</span>
+      <SeletorTema />
+    </div>
     <header class="topo">
       <Wordmark class="marca" />
-      <span class="nome">painel{{ local ? ' · local' : '' }}</span>
       <template v-if="estado === 'dentro' && !editando">
         <button type="button" class="linkbtn" @click="recarregar">atualizar</button>
         <button v-if="!local" type="button" class="linkbtn" @click="sair">sair</button>
@@ -182,6 +186,23 @@ function aoApagar() {
 .painel.largo {
   max-width: 1160px;
 }
+/* a mesma faixa do topo do site */
+.faixa {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+@media (pointer: coarse) {
+  .faixa :deep(button) {
+    padding: 8px 5px;
+  }
+}
 .topo {
   display: flex;
   align-items: baseline;
@@ -192,14 +213,11 @@ function aoApagar() {
   font: 400 13px/1.5 var(--mono);
 }
 .painel .marca {
+  margin-right: auto;
   font-size: 28px;
 }
 .marca :deep(.log) {
   font-size: 11px;
-}
-.nome {
-  flex: 1;
-  color: var(--muted);
 }
 /* o mesmo menu do site: a aba atual em negrito, com » */
 nav {
