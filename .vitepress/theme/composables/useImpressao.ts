@@ -1,21 +1,21 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
 /*
-  Prepara o texto do post para o papel. O que some e o que muda de aparência está em styles/print.css;
+  Prepara o texto de um post ou bilhete para o papel. O que some e o que muda de aparência está em styles/print.css;
   aqui fica o que o CSS não resolve: fotos que ainda não carregaram e blocos "detalhes" fechados.
 */
 const ESPERA = 5000
 
-const noTexto = <T extends Element>(seletor: string) => [...document.querySelectorAll<T>(`.post-body ${seletor}`)]
+export function useImpressao(texto: () => Element | null) {
+  const noTexto = <T extends Element>(seletor: string) => [...(texto()?.querySelectorAll<T>(seletor) ?? [])]
 
-/* as fotos só carregam perto de aparecer na tela; para imprimir, precisam vir todas */
-const pedirFotos = () =>
-  noTexto<HTMLImageElement>('img').map((img) => {
-    img.loading = 'eager'
-    return img.decode().catch(() => {})
-  })
+  /* as fotos só carregam perto de aparecer na tela; para imprimir, precisam vir todas */
+  const pedirFotos = () =>
+    noTexto<HTMLImageElement>('img').map((img) => {
+      img.loading = 'eager'
+      return img.decode().catch(() => {})
+    })
 
-export function useImpressao() {
   let abertos: HTMLDetailsElement[] = []
 
   /* vale também para o Ctrl+P e para o "imprimir" do navegador */

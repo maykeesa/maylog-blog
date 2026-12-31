@@ -1,72 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import type { Post } from '../data/posts.data'
 import { data as site } from '../data/site.data'
-import { useTheme } from '../composables/useTheme'
-import { t } from '../lib/textos'
 import { useImpressao } from '../composables/useImpressao'
-import { useFlash } from '../composables/useFlash'
+import { useTheme } from '../composables/useTheme'
+import { trechoSelecionado } from '../lib/selecao'
+import Compartilhar from './Compartilhar.vue'
 import StoryModal from './StoryModal.vue'
 
+/* O compartilhar no fim de um post. */
 const { post } = defineProps<{ post: Post }>()
 const { theme } = useTheme()
-const { imprimir } = useImpressao()
+const texto = () => document.querySelector('.post-body')
+const { imprimir } = useImpressao(texto)
 
 const url = computed(() => site.url.replace(/\/$/, '') + post.url)
-const wa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(`${post.titulo} — ${url.value}`))
-
-const { message: copied, flash } = useFlash()
-const copyLabel = computed(() => copied.value || t('share.copy'))
-const hasNative = shallowRef(false)
 const story = shallowRef<{ quote: string; fromSelection: boolean } | null>(null)
-
-onMounted(() => (hasNative.value = typeof navigator.share === 'function'))
-
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(url.value)
-    flash(t('share.copied'))
-  } catch {
-    flash(`${t('share.fail')} ${url.value}`)
-  }
-}
-async function native() {
-  try {
-    await navigator.share({ title: post.titulo, url: url.value })
-  } catch {
-    /* cancelado */
-  }
-}
 
 /* se o leitor selecionou um trecho do post antes de clicar, ele vira a citação */
 function openStory() {
-  const sel = window.getSelection()
-  const text = sel?.toString().trim().replace(/\s+/g, ' ') || ''
-  const inPost = !!sel?.anchorNode?.parentElement?.closest('.post-body')
-  if (inPost && text.length >= 15) {
-    story.value = { quote: text.length > 280 ? text.slice(0, 277) + '…' : text, fromSelection: true }
-    return
-  }
-  const bq = document.querySelector('.post-body blockquote')?.textContent?.trim()
-  story.value = { quote: bq || post.subtitulo || post.resumo, fromSelection: false }
+  const trecho = trechoSelecionado(texto())
+  const bq = texto()?.querySelector('blockquote')?.textContent?.trim()
+  story.value = { quote: trecho || bq || post.subtitulo || post.resumo, fromSelection: !!trecho }
 }
 </script>
 
 <template>
-  <div class="share">
-    <span class="share-h">{{ t('share.title') }}</span>
-    <button type="button" class="linkbtn" @click="copy">{{ copyLabel }}</button>
-    <span class="sep">·</span>
-    <button type="button" class="linkbtn" @mousedown.prevent @click="openStory">{{ t('share.story') }}</button>
-    <span class="sep">·</span>
-    <a :href="wa" target="_blank" rel="noopener">whatsapp</a>
-    <span class="sep">·</span>
-    <button type="button" class="linkbtn" @click="imprimir">{{ t('share.print') }}</button>
-    <template v-if="hasNative">
-      <span class="sep">·</span>
-      <button type="button" class="linkbtn" @click="native">{{ t('share.more') }}</button>
-    </template>
-  </div>
+  <Compartilhar class="no-post" :url="url" :titulo="post.titulo" @story="openStory" @imprimir="imprimir" />
   <StoryModal
     v-if="story"
     :post="post"
@@ -79,20 +39,10 @@ function openStory() {
 </template>
 
 <style scoped>
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  font-family: var(--mono);
-  font-size: 13px;
+.no-post {
   margin-top: 36px;
   padding: 10px 0;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-}
-.share-h,
-.sep {
-  color: var(--muted);
 }
 </style>

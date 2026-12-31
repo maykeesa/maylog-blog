@@ -56,6 +56,29 @@
   .so-papel {
     display: block;
   }
+  /* um bilhete só, quando a impressão sai do compartilhar dele */
+  .wrap:has(.a-imprimir) > :not(main),
+  main:has(.a-imprimir) :not(.a-imprimir, .a-imprimir *, :has(.a-imprimir)),
+  .bilhete .share {
+    display: none !important;
+  }
+  .a-imprimir {
+    padding: 0;
+    outline: 0;
+  }
+  .a-imprimir > .wordmark {
+    margin-bottom: 20pt;
+    font-size: 20pt;
+  }
+  .a-imprimir .txt {
+    font-size: 13pt;
+  }
+  .a-imprimir .txt figure {
+    break-inside: avoid;
+  }
+  .a-imprimir .txt img {
+    max-height: 115mm !important;
+  }
 
   /* a logo e os dados dividem a primeira linha */
   .post > .wordmark {
@@ -64,7 +87,7 @@
     font-size: 20pt;
   }
   /* o cursor vira um traço fixo: no papel nada pisca, e o navegador não imprime cor de fundo */
-  .post > .wordmark .cursor {
+  .so-papel.wordmark .cursor {
     height: 0;
     background: none;
     border-bottom: 0.09em solid var(--ink);

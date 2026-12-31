@@ -6,7 +6,7 @@ import { data as site } from '../data/site.data'
 import { t } from '../lib/textos'
 import { pauseSmoothScroll } from '../composables/useSmoothScroll'
 
-/* bilhete: só existe o formato de citação, com o texto inteiro */
+/* bilhete: só existe o formato de citação, com o texto inteiro ou o trecho selecionado */
 const { post, url, quote, fromSelection, bilhete, theme: initialTheme } = defineProps<{
   post: StorySubject
   url: string
@@ -18,8 +18,11 @@ const { post, url, quote, fromSelection, bilhete, theme: initialTheme } = define
 const emit = defineEmits<{ close: [] }>()
 
 /* valores iniciais vindos de quem abriu a janela; depois o leitor troca à vontade */
-const layout = shallowRef<StoryLayout>(fromSelection ? 'citacao' : 'capa')
+const layout = shallowRef<StoryLayout>(fromSelection || bilhete ? 'citacao' : 'capa')
 const theme = shallowRef<StoryTheme>(initialTheme)
+const imagem = shallowRef(true)
+/* em um bilhete sem foto e com texto longo, a cena pontilhada não cabe: não há o que escolher */
+const temImagem = shallowRef(true)
 const src = shallowRef('')
 const busy = shallowRef(true)
 const canSend = shallowRef(false)
@@ -35,12 +38,13 @@ async function render() {
   busy.value = true
   const labels = {
     entry: t('story.entry'),
-    excerpt: t(bilhete ? 'bil.one' : 'story.excerpt'),
+    excerpt: t(!bilhete ? 'story.excerpt' : fromSelection ? 'bil.excerpt' : 'bil.one'),
     readFull: t(bilhete ? 'bil.more' : 'story.readFull')
   }
-  const cv = await drawStory(post, { layout: layout.value, theme: theme.value, quote, url, labels, bilhete })
+  const { canvas: cv, comImagem } = await drawStory(post, { layout: layout.value, theme: theme.value, quote, url, labels, bilhete, trecho: fromSelection, imagem: imagem.value })
   const png = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'))
   if (run !== latest) return
+  if (imagem.value) temImagem.value = comImagem
   src.value = cv.toDataURL('image/png')
   blob = png
   busy.value = false
@@ -99,10 +103,11 @@ onBeforeUnmount(() => {
   setPageInert(false)
   opener?.focus({ preventScroll: true })
 })
-watch([layout, theme], render)
+watch([layout, theme, imagem], render)
 
 const THEMES = ['white', 'dark', 'sepia'] as const
 const tip = computed(() => {
+  if (bilhete) return t(fromSelection ? 'bil.tipSel' : 'bil.tip')
   if (layout.value === 'capa') return t('story.tipCover')
   return fromSelection ? t('story.tipSel') : t('story.tipQuote')
 })
@@ -127,13 +132,20 @@ const tip = computed(() => {
               <button type="button" :aria-pressed="layout === 'citacao'" @click="layout = 'citacao'">{{ t('story.quote') }}</button>
             </div>
           </div>
+          <div v-if="temImagem">
+            <p class="lbl">{{ t('story.image') }}</p>
+            <div class="seg">
+              <button type="button" :aria-pressed="imagem" @click="imagem = true">{{ t('story.withImage') }}</button>
+              <button type="button" :aria-pressed="!imagem" @click="imagem = false">{{ t('story.noImage') }}</button>
+            </div>
+          </div>
           <div>
             <p class="lbl">{{ t('story.theme') }}</p>
             <div class="seg">
               <button v-for="th in THEMES" :key="th" type="button" :aria-pressed="theme === th" @click="theme = th">{{ th }}</button>
             </div>
           </div>
-          <p v-if="!bilhete" class="tip">{{ tip }}</p>
+          <p class="tip">{{ tip }}</p>
           <div class="actions">
             <button type="button" class="btn" :disabled="busy" @click="download">{{ t('story.download') }}</button>
             <button v-if="canSend" type="button" class="btn" :disabled="busy" @click="send">{{ t('story.send') }}</button>
