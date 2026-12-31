@@ -32,7 +32,7 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 **Imagens**
 
 * Fotos convertidas em pontilhado de 1 bit durante o build, com corte e contraste escolhidos para cada uma
-* 20 cenas pontilhadas sorteadas na página inicial, pintadas com as cores do tema
+* 21 cenas pontilhadas sorteadas na página inicial, pintadas com as cores do tema
 
 **Navegação**
 
