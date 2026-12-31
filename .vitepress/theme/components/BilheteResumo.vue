@@ -8,7 +8,7 @@ import MidiaList from './MidiaList.vue'
 
 /*
   O bilhete na home, sempre pequeno: o curto sai inteiro; o longo, só o começo;
-  o que tem foto, com uma miniatura ao lado. O resto fica na página dos bilhetes.
+  o que tem foto, com uma miniatura em preto e branco ao lado. O resto fica na página dos bilhetes.
 */
 const { bilhete } = defineProps<{ bilhete: Bilhete }>()
 const { t, href } = useI18n()
@@ -68,6 +68,8 @@ const link = computed(() => withBase(`${href('/bilhetes')}#${bilhete.id}`))
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* colorida, só na página dos bilhetes */
+  filter: grayscale(1);
 }
 .foto span {
   position: absolute;
