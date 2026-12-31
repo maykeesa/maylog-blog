@@ -60,7 +60,7 @@ onMounted(() => {
         </template>
       </dl>
     </Section>
-    <Section v-if="site.acompanho.length" id="acompanho" :label="t('home.following')" :side="t('home.channels')">
+    <Section v-if="site.acompanho.length" id="acompanho" :label="t('home.following')" :side="t('home.elsewhere')">
       <ul class="follow">
         <li v-for="c in site.acompanho" :key="c.url">
           <a :href="c.url" target="_blank" rel="noopener">{{ c.nome }}</a> <span class="via">{{ c.onde }}</span>

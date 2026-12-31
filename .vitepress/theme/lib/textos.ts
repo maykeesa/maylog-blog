@@ -63,7 +63,7 @@ const TEXTOS = {
   'home.all': 'ver arquivo completo',
   'home.now': 'agora',
   'home.following': 'acompanhando',
-  'home.channels': 'canais',
+  'home.elsewhere': 'por aí',
 
   'art.scene': 'cena',
   'art.label': 'Arte pontilhada',
