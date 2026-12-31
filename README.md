@@ -54,6 +54,7 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 
 * Comentários pelo GitHub Discussions, com o Giscus
 * Imagem para os stories do Instagram, com a capa do post ou uma citação
+* Versão para imprimir ou salvar em PDF, só com o texto e as imagens
 * Prévia do link, sitemap e feeds em RSS e JSON
 
 Sem anúncios e sem rastreio.

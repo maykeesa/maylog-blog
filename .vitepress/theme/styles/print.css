@@ -1,0 +1,159 @@
+/*
+  Impressão e "salvar em PDF". Todo papel usa as cores do tema claro, e de um post saem só o título, os dados,
+  o banner e o texto. O que depende de JavaScript está em composables/useImpressao.ts.
+*/
+.so-papel {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm 20mm 15mm;
+  }
+
+  :root,
+  :root[data-theme] {
+    --bg: #fff;
+    --ink: #000;
+    --muted: #55544f;
+    --rule: #bbb9b1;
+    --bar: #f1f0eb;
+    --link: #000;
+    --visited: #000;
+    --sel: #fff1a8;
+    --c-bg: #fff;
+    --c-kw: #1f3fae;
+    --c-str: #2e6b3c;
+    --c-com: #6b6a64;
+    --c-fn: #8b4513;
+    --c-num: #9a3b1c;
+    --c-type: #0f6668;
+    color-scheme: light;
+  }
+  /* o tamanho escolhido no topo do site é para a tela */
+  html {
+    zoom: 1 !important;
+  }
+  body {
+    font-size: 11.5pt;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* fica só o post */
+  .wrap:has(> main > .post) > :not(main),
+  .wrap > main > .post > :not(.meta, h1, .dek, .post-banner, .post-body, .so-papel),
+  .post .meta > :last-child, /* tempo de leitura */
+  .post-banner figcaption,
+  .post-body .footnote-backref,
+  button.copy,
+  .peek {
+    display: none !important;
+  }
+  .so-papel {
+    display: block;
+  }
+
+  /* a logo e os dados dividem a primeira linha */
+  .post > .wordmark {
+    float: left;
+    margin-right: 14pt;
+    font-size: 20pt;
+  }
+  /* o cursor vira um traço fixo: no papel nada pisca, e o navegador não imprime cor de fundo */
+  .post > .wordmark .cursor {
+    height: 0;
+    background: none;
+    border-bottom: 0.09em solid var(--ink);
+    animation: none;
+  }
+  .post .meta {
+    justify-content: flex-end;
+    margin: 0;
+    padding-top: 6pt;
+    font-size: 8.5pt;
+  }
+  .meta-link {
+    text-decoration: none;
+  }
+  .post h1 {
+    clear: both;
+    margin: 0 0 16pt;
+    padding-top: 12pt;
+    font-size: 24pt;
+  }
+  .post h1:has(+ .dek) {
+    margin-bottom: 6pt;
+  }
+  .post .dek {
+    font-size: 13pt;
+    margin-bottom: 20pt;
+  }
+  .post-body h2 {
+    font-size: 16pt;
+    margin-top: 1.6em;
+  }
+  .endereco {
+    margin: 24pt 0 0;
+    padding-top: 8pt;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    color: var(--muted);
+  }
+
+  /* quebras de página: título junto do que vem depois, foto junto da legenda, nada de linha sozinha */
+  .post h1,
+  .post .dek,
+  .post-body :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+  .post-banner,
+  .post-body :is(figure, blockquote, tr, .custom-block:not(details)) {
+    break-inside: avoid;
+  }
+  .post-body p,
+  .post-body li {
+    orphans: 3;
+    widows: 3;
+  }
+  /* foto alta não ocupa a página toda, nem deixa meia página vazia antes dela */
+  .post-body img {
+    width: auto;
+    max-height: 115mm;
+  }
+  .post-body mark {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  /* no tema escuro, o pontilhado é desenhado sobre um papel cinza */
+  [data-theme='dark'] canvas.dither {
+    filter: brightness(1.2);
+  }
+
+  /* o que na tela rola para o lado, no papel precisa caber */
+  .post-body table {
+    display: table;
+    font-size: 9pt;
+  }
+  div[class*='language-'] pre {
+    overflow: visible;
+    font-size: 9pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  div[class*='language-'] code {
+    width: auto;
+  }
+  /* uma linha comprida ocupa duas, e os números sairiam do lugar */
+  div[class*='language-'] .line-numbers-wrapper {
+    display: none;
+  }
+  div[class*='language-'].line-numbers-mode {
+    padding-left: 0;
+  }
+}

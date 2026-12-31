@@ -4,11 +4,13 @@ import type { Post } from '../data/posts.data'
 import { data as site } from '../data/site.data'
 import { useTheme } from '../composables/useTheme'
 import { t } from '../lib/textos'
+import { useImpressao } from '../composables/useImpressao'
 import { useFlash } from '../composables/useFlash'
 import StoryModal from './StoryModal.vue'
 
 const { post } = defineProps<{ post: Post }>()
 const { theme } = useTheme()
+const { imprimir } = useImpressao()
 
 const url = computed(() => site.url.replace(/\/$/, '') + post.url)
 const wa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(`${post.titulo} — ${url.value}`))
@@ -58,6 +60,8 @@ function openStory() {
     <button type="button" class="linkbtn" @mousedown.prevent @click="openStory">{{ t('share.story') }}</button>
     <span class="sep">·</span>
     <a :href="wa" target="_blank" rel="noopener">whatsapp</a>
+    <span class="sep">·</span>
+    <button type="button" class="linkbtn" @click="imprimir">{{ t('share.print') }}</button>
     <template v-if="hasNative">
       <span class="sep">·</span>
       <button type="button" class="linkbtn" @click="native">{{ t('share.more') }}</button>

@@ -7,6 +7,7 @@ import PostToc from '../components/PostToc.vue'
 import RelatedPosts from '../components/RelatedPosts.vue'
 import BannerArt from '../components/BannerArt.vue'
 import ShareBar from '../components/ShareBar.vue'
+import Wordmark from '../components/Wordmark.vue'
 import Comments from '../components/Comments.vue'
 import { data as site } from '../data/site.data'
 import { computed } from 'vue'
@@ -16,12 +17,16 @@ import { t } from '../lib/textos'
 const { post, newer, older } = useCurrentPost()
 const banner = computed(() => (post.value ? bannerOf(post.value) : undefined))
 
+/* só aparece no papel (styles/print.css) */
+const endereco = computed(() => (site.url.replace(/^https?:\/\//, '').replace(/\/$/, '') + post.value?.url).replace(/\/$/, ''))
+
 /* link para os arquivos já filtrados (ex.: /arquivos?tag=java) */
 const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${'/arquivos'}?${key}=${encodeURIComponent(value)}`)
 </script>
 
 <template>
   <article v-if="post" class="post">
+    <Wordmark class="so-papel" />
     <div class="meta">
       <span>{{ t('post.n') }} {{ post.n }}</span>
       <template v-if="post.inicioLog">
@@ -51,6 +56,7 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${'/arquiv
     <div class="post-body">
       <Content />
     </div>
+    <p class="so-papel endereco">{{ endereco }}</p>
 
     <SerieNav v-if="post.serieId" :post="post" />
 

@@ -165,6 +165,7 @@ const TEXTOS = {
   'share.copied': 'link copiado!',
   'share.fail': 'não deu:',
   'share.story': 'imagem para stories',
+  'share.print': 'imprimir ou pdf',
   'share.more': 'mais opções…',
   'story.title': 'imagem para stories · 1080×1920',
   'story.close': 'Fechar',
