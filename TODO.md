@@ -4,6 +4,13 @@ O que ficou para depois. Apague o item quando terminar.
 
 O site está em https://maylog.net (domínio no Squarespace, `www` redirecionando para ele; hospedagem, contador e painel na Vercel), publicado sozinho a cada `git push` e a cada mudança no `maylog-content` que não seja só de rascunho. É lá que o painel (`/admin`) grava.
 
+## testar no iPhone
+
+Antes, fechar e abrir o site, para pegar a versão nova.
+
+- [ ] Seleção nos bilhetes: selecionar um trecho e tocar em "imagem para stories". No topo da imagem deve aparecer "trecho de um bilhete". Se vier o bilhete inteiro, o Safari está desfazendo a seleção no toque.
+- [ ] Impressão: tocar em "imprimir ou pdf" pelo atalho da tela inicial, em um post e em um bilhete. Se a janela não abrir ali, tentar pelo Safari.
+
 ## quando houver a primeira série
 
 As séries já funcionam pelo campo `serie` no topo do post. Outras melhorias devem aparecer com o uso.
