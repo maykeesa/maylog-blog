@@ -2,6 +2,7 @@ import { type Armazem, Falha } from './armazem.js'
 import * as daPastaBilhetes from './bilhetes.js'
 import { caminhoDeFoto, type Original, type Resposta, type TextoSalvo } from './comum.js'
 import * as daPastaPosts from './registros.js'
+import { abrirSite, salvarSite } from './site.js'
 
 /* Os endereços do painel, sem saber onde os textos ficam: valem para a Vercel e para o npm run dev. */
 
@@ -48,6 +49,13 @@ const rotaDe = ({ listar, salvar, apagar }: Regras) => async (request: Request, 
 
 export const bilhetes = rotaDe(daPastaBilhetes)
 export const registros = rotaDe(daPastaPosts)
+
+export async function site(request: Request, armazem: Armazem): Promise<Response> {
+  if (request.method === 'GET') return json(await abrirSite(armazem))
+  conferirOrigem(request)
+  const corpo: unknown = await request.json().catch(() => undefined)
+  return json(await salvarSite(armazem, corpo))
+}
 
 const TIPOS: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' }
 

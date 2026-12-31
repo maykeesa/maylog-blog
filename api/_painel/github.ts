@@ -19,6 +19,13 @@ const LISTAR = `query ($dono: String!, $repo: String!, $ramo: String!, $pasta: S
   }
 }`
 
+const LER = `query ($dono: String!, $repo: String!, $ramo: String!, $arquivo: String!) {
+  repository(owner: $dono, name: $repo) {
+    ref(qualifiedName: $ramo) { target { oid } }
+    object(expression: $arquivo) { ... on Blob { oid text isTruncated } }
+  }
+}`
+
 const GRAVAR = `mutation ($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }`
 
 export function armazemGithub(token: string): Armazem {
@@ -69,6 +76,16 @@ export function armazemGithub(token: string): Armazem {
           return [{ caminho: e.path, versao: e.oid, texto: texto ?? null }]
         })
       return { base, arquivos: abrir(repository.object?.entries) }
+    },
+
+    async texto(caminho) {
+      const { repository } = await graphql<{
+        repository: { ref: { target: { oid: string } } | null; object: { oid?: string; text?: string | null; isTruncated?: boolean } | null } | null
+      }>(LER, { dono: DONO, repo: REPO, ramo: `refs/heads/${RAMO}`, arquivo: `${RAMO}:${caminho}` })
+      const base = repository?.ref?.target.oid
+      if (!base) throw new Falha(403, `O painel não achou o ${REPO}. Confira a instalação do aplicativo no GitHub.`)
+      const { oid, text, isTruncated } = repository.object ?? {}
+      return oid && text != null && !isTruncated ? { base, versao: oid, texto: text } : undefined
     },
 
     imagem,

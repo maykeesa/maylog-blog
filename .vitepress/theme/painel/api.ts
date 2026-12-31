@@ -1,8 +1,9 @@
 import type { Pedido, Resposta, TextoSalvo } from '../../../api/_painel/comum'
+import type { SiteSalvo } from '../../../api/_painel/site'
 
 /* Conversa do painel com as funções de api/painel/. */
 
-export type { Pedido, TextoSalvo }
+export type { Pedido, SiteSalvo, TextoSalvo }
 
 export class ErroPainel extends Error {
   constructor(
@@ -47,5 +48,9 @@ const textos = (rota: 'bilhetes' | 'registros') => ({
 })
 export const bilhetes = textos('bilhetes')
 export const registros = textos('registros')
+export const siteYml = {
+  abrir: () => comAcesso<SiteSalvo>('site'),
+  salvar: (pedido: SiteSalvo) => comAcesso<SiteSalvo>('site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) })
+}
 
 export const enderecoDaFoto = (caminho: string) => '/api/painel/imagem?' + new URLSearchParams({ caminho }).toString().replace(/[()]/g, encodeURIComponent)

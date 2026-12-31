@@ -10,6 +10,7 @@ import type { TextoSalvo } from './api'
 import { chaveDe, type Item } from './itens'
 import ListaRegistros from './ListaRegistros.vue'
 import RegistroEditor from './RegistroEditor.vue'
+import SiteEditor from './SiteEditor.vue'
 import { usePainel } from './usePainel'
 
 /* Painel para escrever pelo navegador (/admin): entrada, uma aba para cada tipo de texto e o editor. */
@@ -17,16 +18,18 @@ const { estado, local, erro, itens, recarregar, trocar, sair } = usePainel()
 
 const aviso = shallowRef('')
 
-/* os nomes e a ordem do menu do site; os registros dos arquivos ficam na pasta posts/ */
-const ABAS = ['bilhetes', 'arquivos'] as const
+/* a aba site é o site.yml; as outras seguem os nomes e a ordem do menu do site, e os registros dos arquivos ficam na pasta posts/ */
+const ABAS = ['site', 'bilhetes', 'arquivos'] as const
 type Aba = (typeof ABAS)[number]
-const NOMES: Record<Aba, string> = { bilhetes: 'bilhete', arquivos: 'registro' }
+type Tipo = Exclude<Aba, 'site'>
+const NOMES: Record<Tipo, string> = { bilhetes: 'bilhete', arquivos: 'registro' }
 const aba = shallowRef<Aba>('bilhetes')
-const editando = shallowRef<{ tipo: Aba; original?: Item }>()
+const editando = shallowRef<{ tipo: Tipo; original?: Item }>()
 
 /* o editor entra no histórico, para o botão de voltar do celular fechar o editor e não o painel */
 const ANCORA = '#editar'
 function abrir(original?: Item) {
+  if (aba.value === 'site') return
   aviso.value = ''
   editando.value = { tipo: aba.value, original }
   if (location.hash !== ANCORA) location.hash = ANCORA
@@ -67,9 +70,10 @@ const parar = watch(estado, (e) => {
   parar()
   const l = lerLembrete()
   if (l) aba.value = l.aba
-  const original = l?.chave ? itens.value[l.aba].find((i) => i.chave === l.chave) : undefined
+  const tipo = l && l.aba !== 'site' ? l.aba : undefined
+  const original = tipo && l?.chave ? itens.value[tipo].find((i) => i.chave === l.chave) : undefined
   if (location.hash === ANCORA) {
-    if (l?.editando && (original || !l.chave)) editando.value = { tipo: l.aba, original }
+    if (tipo && l?.editando && (original || !l.chave)) editando.value = { tipo, original }
     else history.replaceState(history.state, '', location.pathname)
   }
   watch([aba, editando], () => lembrar())
@@ -78,6 +82,13 @@ const parar = watch(estado, (e) => {
 function aoMudar(sairam: string[], salvo?: TextoSalvo) {
   trocar(sairam, salvo)
   if (salvo) lembrar(chaveDe(salvo.caminho))
+}
+
+/* a aba site abre de novo, para buscar o arquivo */
+const vez = shallowRef(0)
+function atualizar() {
+  vez.value++
+  recarregar()
 }
 
 onMounted(() => {
@@ -104,7 +115,7 @@ function aoApagar() {
     <header class="topo">
       <Wordmark class="marca" />
       <template v-if="estado === 'dentro' && !editando">
-        <button type="button" class="linkbtn" @click="recarregar">atualizar</button>
+        <button type="button" class="linkbtn" @click="atualizar">atualizar</button>
         <button v-if="!local" type="button" class="linkbtn" @click="sair">sair</button>
       </template>
     </header>
@@ -121,13 +132,14 @@ function aoApagar() {
     <RegistroEditor v-else-if="editando" :original="editando.original" :todos="itens.arquivos" @fechar="fechar" @mudou="aoMudar" @publicado="aoPublicar" @apagado="aoApagar" />
 
     <main v-else>
-      <nav aria-label="tipo de texto">
+      <nav aria-label="o que editar">
         <button v-for="a in ABAS" :key="a" type="button" :aria-pressed="aba === a" @click="aba = a">{{ a }}</button>
-        <button type="button" class="linkbtn novo" @click="abrir()">
+        <button v-if="aba !== 'site'" type="button" class="linkbtn novo" @click="abrir()">
           {{ lerCopia(NOVO[aba]) ? 'continuar o' : '+ novo' }} {{ NOMES[aba] }}
         </button>
       </nav>
-      <ListaRegistros v-if="aba === 'arquivos'" :itens="itens.arquivos" @abrir="abrir" />
+      <SiteEditor v-if="aba === 'site'" :key="vez" :local="local" />
+      <ListaRegistros v-else-if="aba === 'arquivos'" :itens="itens.arquivos" @abrir="abrir" />
       <ListaBilhetes v-else :itens="itens.bilhetes" @abrir="abrir" />
     </main>
   </div>

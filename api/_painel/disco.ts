@@ -23,6 +23,11 @@ export function armazemDisco(raiz: string): Armazem {
         })
       return { base: '', arquivos }
     },
+    async texto(caminho) {
+      if (!fs.existsSync(abs(caminho))) return undefined
+      const bytes = fs.readFileSync(abs(caminho))
+      return { base: '', versao: versaoDe(bytes), texto: bytes.toString('utf8') }
+    },
     async imagem(caminho) {
       return fs.existsSync(abs(caminho)) ? new Uint8Array(fs.readFileSync(abs(caminho))) : undefined
     },

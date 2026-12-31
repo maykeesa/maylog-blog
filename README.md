@@ -86,7 +86,7 @@ maylog-blog/
 │   ├── posts/         ← um post por pasta, com o texto e as imagens
 │   ├── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
 │   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
-│   └── site.yml       ← textos, links e opções do site
+│   └── site.yml       ← textos, links e opções do site (os textos e links também se editam no painel)
 ├── api/               ← funções da Vercel: contador de visitas, artista mais ouvido e painel de escrita
 ├── scripts/           ← o que busca os textos antes do build e o que gera o ícone
 ├── public/            ← ícones e cores dos comentários
