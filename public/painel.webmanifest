@@ -1,0 +1,23 @@
+{
+  "id": "/admin",
+  "name": "maylog painel",
+  "short_name": "painel",
+  "description": "Onde os textos do maylog são escritos.",
+  "lang": "pt-BR",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "icons": [
+    {
+      "src": "/painel-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/painel-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

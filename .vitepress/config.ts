@@ -10,6 +10,7 @@ import { checkPosts } from './leitura/checkPosts'
 import { feedDevServer, writeFeed } from './saida/feed'
 import { painelDev } from './saida/painelDev'
 import { ogHead, pageInfo, writeOgImages } from './saida/og'
+import { telaInicial } from './saida/telaInicial'
 import { recuperar } from './saida/recuperar'
 import { writeStatic404 } from './saida/static404'
 import { codeTitle } from './markdown/codeTitle'
@@ -128,12 +129,11 @@ export default defineConfig({
     if (t) pageData.title = String(t)
     if (info.description) pageData.description = info.description
   },
-  /* prévia do link ao compartilhar (Open Graph) */
-  transformHead: ogHead,
+  /* prévia do link ao compartilhar (Open Graph), e o ícone e o nome na tela inicial do celular */
+  transformHead: (ctx) => [...ogHead(ctx), ...telaInicial(ctx.pageData.relativePath)],
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' }],
-    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     [

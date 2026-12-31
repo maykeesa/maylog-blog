@@ -1,20 +1,37 @@
 /*
   Favicon do maylog (opção 4a): um "m" arredondado vazado sobre um degradê pontilhado, 16×16.
   O mesmo desenho gera o SVG da aba (que troca de cor com o tema) e o PNG do celular.
+  O painel (/admin) tem um ícone próprio na tela inicial: o "m" com o cursor embaixo.
 */
 
 const M_ROUND = ['xx.xxx..xxx.', 'xxx..xxx..xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx']
+/* o "maylog_" do topo do painel, resumido: o "m" com o cursor embaixo */
+const M_CURSOR = [
+  'xxxxxx.xxxx.',
+  'xx..xxx..xx.',
+  'xx..xx...xx.',
+  'xx..xx...xx.',
+  'xx..xx...xx.',
+  'xx..xx...xx.',
+  '............',
+  '............',
+  'xxxxxxxxxxxx',
+  'xxxxxxxxxxxx'
+]
+const DESENHOS = { m: { linhas: M_ROUND, y: 4 }, cursor: { linhas: M_CURSOR, y: 3 } }
+type Desenho = keyof typeof DESENHOS
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 /* true = tinta, false = papel */
-export function faviconGrid(): boolean[][] {
+export function faviconGrid(desenho: Desenho = 'm'): boolean[][] {
+  const { linhas, y: topo } = DESENHOS[desenho]
   const g: boolean[][] = []
   for (let y = 0; y < 16; y++) {
     g.push([])
     for (let x = 0; x < 16; x++) g[y].push(0.15 + 0.85 * ((x + y) / 30) > (BAYER[y % 4][x % 4] + 0.5) / 16)
   }
   const letter = (x: number, y: number) => {
-    const r = M_ROUND[y - 4]
+    const r = linhas[y - topo]
     return !!r && x >= 2 && x < 14 && r[x - 2] === 'x'
   }
   for (let y = 0; y < 16; y++)
@@ -30,8 +47,8 @@ export function faviconGrid(): boolean[][] {
   return g
 }
 
-export function faviconSvg(ink: string, paper: string): string {
-  const g = faviconGrid()
+export function faviconSvg(ink: string, paper: string, desenho?: Desenho): string {
+  const g = faviconGrid(desenho)
   let rects = ''
   for (let y = 0; y < 16; y++) {
     let x = 0
