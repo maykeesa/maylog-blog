@@ -10,6 +10,14 @@ Antes, fechar e abrir o site, para pegar a versão nova.
 
 - [ ] Seleção nos bilhetes: selecionar um trecho e tocar em "imagem para stories". No topo da imagem deve aparecer "trecho de um bilhete". Se vier o bilhete inteiro, o Safari está desfazendo a seleção no toque.
 - [ ] Impressão: tocar em "imprimir ou pdf" pelo atalho da tela inicial, em um post e em um bilhete. Se a janela não abrir ali, tentar pelo Safari.
+- [ ] Tema: trocar o tema no painel e ver se o site acompanha, abrindo cada um pelo seu atalho da tela inicial. Pelo navegador é um tema só para os dois; nos atalhos, o iPhone pode guardar um para cada.
+
+## testar no painel do site
+
+Em `maylog.net/admin`, porque só lá dá para ver o salvamento pelo GitHub.
+
+- [ ] Aba site: mudar algo pequeno no "agora" (como o humor) e publicar. Em um ou dois minutos, a home deve mostrar o texto novo e a data de hoje no canto do bloco.
+- [ ] Terminar de testar os registros: publicar um novo, mudar o título antes de publicar, tirar do site e apagar. Criar um rascunho e editar um publicado já funcionaram lá; ao salvar o próximo rascunho, ver se o campo "início" veio preenchido.
 
 ## quando houver a primeira série
 
@@ -39,7 +47,6 @@ As séries já funcionam pelo campo `serie` no topo do post. Outras melhorias de
 
 ## pontos técnicos conhecidos
 
-- [ ] Terminar de testar os registros no painel do site: publicar um novo, mudar o título antes de publicar, tirar do site e apagar em `maylog.net/admin`. Criar um rascunho e editar um publicado já funcionaram lá; ao salvar o próximo rascunho, ver se o campo "início" veio preenchido.
 - [ ] Conferir a validade da chave `CONTENT_TOKEN` no GitHub e anotar a data aqui. Se ela vencer, o site continua no ar, mas nada novo é publicado: o build para e avisa que não conseguiu baixar o `maylog-content`.
 - [ ] Testes automáticos das regras do painel (`api/_painel/`): data que não muda, rascunho ao lado do publicado, número e endereço do registro, fotos que mudam de pasta. Até agora foram conferidas com testes temporários, que não ficaram no projeto.
 - [ ] Contador de visitas sem os robôs: hoje `api/contador.ts` não olha quem está visitando, então o número inclui os robôs que rodam JavaScript.
