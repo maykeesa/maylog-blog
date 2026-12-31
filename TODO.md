@@ -4,10 +4,6 @@ O que ficou para depois. Apague o item quando terminar.
 
 O site está em https://maylog.net (domínio no Squarespace, `www` redirecionando para ele; hospedagem, contador e painel na Vercel), publicado sozinho a cada `git push` e a cada mudança no `maylog-content` que não seja só de rascunho. É lá que o painel (`/admin`) grava.
 
-## melhorias combinadas
-
-- [ ] Versão para imprimir (a próxima, ainda não começada): só o texto e as imagens do post, sem menus, comentários nem rodapé, para ler no papel ou salvar em PDF.
-
 ## quando houver a primeira série
 
 As séries já funcionam pelo campo `serie` no topo do post. Outras melhorias devem aparecer com o uso.
