@@ -31,6 +31,7 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 - [ ] Blog técnico em `dev.maylog.net`, em português e inglês, quando houver o primeiro texto para ele. Repositório próprio e outro projeto na Vercel; o subdomínio não precisa de outro domínio.
   - Ponto de partida: a tag `com-ingles` deste repositório, a última versão com os dois idiomas. Os textos em inglês do `site.yml` estão no `maylog-content`, no commit `1afd11b`.
+  - A tag não recebe as mudanças feitas depois dela. Se já houver muitas, vale partir do blog atual e usar a tag só como referência para recolocar o inglês (`git diff com-ingles`).
 
 ## pontos técnicos conhecidos
 
