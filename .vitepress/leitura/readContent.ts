@@ -50,7 +50,7 @@ const toRede = (r: Raw): Rede => ({
 
 const IMAGENS = ['pontilhado', 'foto', 'foto-pb'] as const satisfies readonly Site['previa']['imagem'][]
 
-const PERIODOS: Record<string, Periodo> = { '4 semanas': 'weeks', '6 meses': 'months', sempre: 'lifetime' }
+const PERIODOS: Record<string, Periodo> = { '7 dias': 'days', '4 semanas': 'weeks', '6 meses': 'months', sempre: 'lifetime' }
 
 /* item do bloco agora; sem período, valem 4 semanas */
 function toAgora(p: Raw, avisos: string[]): ItemAgora {

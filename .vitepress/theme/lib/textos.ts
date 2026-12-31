@@ -138,6 +138,7 @@ const TEXTOS = {
   'toc.intro': 'introdução',
   'toc.contents': 'sumário',
   'toc.top': 'voltar ao topo',
+  'statsfm.days': 'o mais ouvido nos últimos 7 dias, pelo stats.fm',
   'statsfm.weeks': 'o mais ouvido nas últimas 4 semanas, pelo stats.fm',
   'statsfm.months': 'o mais ouvido nos últimos 6 meses, pelo stats.fm',
   'statsfm.lifetime': 'o mais ouvido desde sempre, pelo stats.fm',

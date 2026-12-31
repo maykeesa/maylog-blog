@@ -15,8 +15,8 @@ export interface Par {
   valor: string
 }
 
-/* períodos do stats.fm: 4 semanas, 6 meses e desde sempre */
-export type Periodo = 'weeks' | 'months' | 'lifetime'
+/* períodos do stats.fm: 7 dias, 4 semanas, 6 meses e desde sempre */
+export type Periodo = 'days' | 'weeks' | 'months' | 'lifetime'
 
 export interface Statsfm {
   usuario: string

@@ -1,12 +1,12 @@
 /*
   Artista mais ouvido no período, para o "ouvindo" do bloco agora. Função da Vercel em maylog.net/api/ouvindo.
-    GET ?usuario=maykeesa&periodo=weeks  → {"artista": "ANGRA"}
+    GET ?usuario=maykeesa&periodo=days  → {"artista": "ANGRA"}
   O usuário e o período vêm do conteudo/site.yml. Os dados são do stats.fm, que não pede chave, mas não
   documenta a API: se ela mudar, a página volta sozinha para o texto do conteudo/site.yml.
   A resposta certa fica guardada por um dia na Vercel; um erro, por no máximo 5 minutos.
 */
 
-const PERIODOS = ['weeks', 'months', 'lifetime']
+const PERIODOS = ['days', 'weeks', 'months', 'lifetime']
 const DIA = 86400
 
 function fail(status: number, erro: string) {
