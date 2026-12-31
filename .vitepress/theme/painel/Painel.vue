@@ -137,14 +137,21 @@ function aoApagar() {
 /* peças que o editor também usa */
 .painel .botao {
   display: inline-block;
-  min-height: 44px;
-  padding: 9px 16px;
-  font: 400 14px/24px var(--mono);
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 400 13px/22px var(--mono);
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--ink);
   text-decoration: none;
   cursor: pointer;
+}
+/* no toque, um pouco mais alto, para o dedo acertar */
+@media (pointer: coarse) {
+  .painel .botao {
+    min-height: 40px;
+    padding-block: 8px;
+  }
 }
 .painel .botao.forte {
   color: var(--bg);
