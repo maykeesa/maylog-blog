@@ -9,6 +9,7 @@ import Section from '../components/Section.vue'
 import LogList from '../components/LogList.vue'
 import SceneArt from '../components/SceneArt.vue'
 import BilheteResumo from '../components/BilheteResumo.vue'
+import AoAcaso from '../components/AoAcaso.vue'
 import TopArtist from '../components/TopArtist.vue'
 
 const RECENTES = 6
@@ -43,6 +44,7 @@ onMounted(() => {
     <LogList v-if="posts.length" :posts="recentes" head />
     <p v-if="posts.length" class="more">
       <a :href="withBase('/arquivos')">{{ t('home.all') }} ({{ ultimo }} → {{ primeiro }})</a>
+      <AoAcaso />
     </p>
   </Section>
 
@@ -80,6 +82,10 @@ onMounted(() => {
   font-family: var(--mono);
   font-size: 13px;
   margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
 .empty {
   color: var(--muted);

@@ -71,6 +71,8 @@ const TEXTOS = {
   'log.topic': 'tema',
   'log.title': 'título',
 
+  'acaso.go': 'me surpreenda →',
+  'acaso.title': 'abre um registro ao acaso',
   'arch.title': 'arquivos',
   'arch.showing': 'mostrando {a} de {b}',
   'arch.sort': 'ordem',
