@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vitepress'
 import Section from './Section.vue'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { highlightTarget, smoothScrollTo } from '../composables/useSmoothScroll'
 import { MIN_SECOES } from '../lib/sumario'
 import { currentZoom } from '../composables/useZoom'
@@ -25,7 +25,6 @@ const popOpen = shallowRef(false)
 const progress = shallowRef(0)
 const wrap = useTemplateRef<HTMLElement>('wrap')
 const route = useRoute()
-const { t } = useI18n()
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const hasToc = computed(() => heads.value.length >= MIN_SECOES)

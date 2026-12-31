@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef } from 'vue'
 import { data as site } from '../data/site.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 
 /*
   Contador retrô em formato de botão 88×31: seis dígitos que rolam como um odômetro.
@@ -14,8 +14,6 @@ const count = shallowRef<number | null>(null)
 const visits = shallowRef<number | null>(null)
 const mine = shallowRef<number | null>(null)
 const rolled = shallowRef(false)
-const { t, lang } = useI18n()
-const locale = computed(() => (lang.value === 'en' ? 'en-US' : 'pt-BR'))
 
 const SESSION = 'maylog-counted'
 const VISITOR = 'maylog-visitor'
@@ -90,7 +88,7 @@ const digits = computed(() => String(count.value ?? 0).padStart(6, '0').slice(-6
 /* "você é o visitante nº 1 ✦ · 2 visitantes · 5 visitas" (o total de visitantes some quando é igual à posição) */
 const tip = computed(() => {
   if (!count.value) return ''
-  const n = (x: number) => x.toLocaleString(locale.value)
+  const n = (x: number) => x.toLocaleString('pt-BR')
   const parts: string[] = []
   if (mine.value) parts.push(t('count.you', { n: n(mine.value) }))
   if (mine.value !== count.value) parts.push(t(count.value === 1 ? 'count.visitorN' : 'count.visitorsN', { n: n(count.value) }))
@@ -101,7 +99,7 @@ const tip = computed(() => {
 
 <template>
   <span class="badge-cnt" :title="tip">
-    <span class="odo" role="img" :aria-label="count ? `${count.toLocaleString(locale)} ${t('count.visitors')}` : t('count.visitors')">
+    <span class="odo" role="img" :aria-label="count ? `${count.toLocaleString('pt-BR')} ${t('count.visitors')}` : t('count.visitors')">
       <span v-for="(d, i) in digits" :key="i" class="dg" aria-hidden="true">
         <span class="col" :style="{ transform: rolled ? `translateY(${-d * 1.6}em)` : 'none', transitionDelay: `${i * 90}ms` }">
           <span v-for="k in 10" :key="k">{{ k - 1 }}</span>

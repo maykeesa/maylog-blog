@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, shallowRef } from 'vue'
 import type { Statsfm } from '../site'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { topArtist } from '../lib/topArtist'
 
 /*
@@ -10,7 +10,6 @@ import { topArtist } from '../lib/topArtist'
   No npm run dev as funções de api/ não rodam, então aparece sempre o texto.
 */
 const { statsfm, fallback } = defineProps<{ statsfm: Statsfm; fallback: string }>()
-const { t } = useI18n()
 const artist = shallowRef<string>()
 
 onMounted(async () => {

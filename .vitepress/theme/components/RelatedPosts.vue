@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
-import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
+import { data as posts, type Post } from '../data/posts.data'
+import { t } from '../lib/textos'
 import Section from './Section.vue'
 import PostArt from './PostArt.vue'
 
 /* Até 3 posts parecidos: cada tag em comum vale 3 pontos, o mesmo tema vale 2; empate vai para a data mais próxima.
    As outras partes da mesma série ficam de fora, porque já aparecem no post. */
 const { post } = defineProps<{ post: Post }>()
-const { t, posts } = useI18n()
 
 const related = computed(() =>
-  posts.value
+  posts
     .filter((p) => p.url !== post.url && !(post.serieId && p.serieId === post.serieId))
     .map((p) => {
       const shared = p.tags.filter((tag) => post.tags.includes(tag))

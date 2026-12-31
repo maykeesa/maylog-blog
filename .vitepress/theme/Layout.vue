@@ -3,7 +3,8 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch } fro
 import { startAnchorScroll, startSmoothScroll, stopAnchorScroll, stopSmoothScroll } from './composables/useSmoothScroll'
 import { Content, useData, useRoute } from 'vitepress'
 import { useSearch } from './composables/useSearch'
-import { useI18n } from './composables/useI18n'
+import { t, entries } from './lib/textos'
+import { data as posts } from './data/posts.data'
 import { useSiteAtualizado } from './composables/useSiteAtualizado'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
@@ -23,12 +24,11 @@ const Painel = defineAsyncComponent(() => import('./painel/Painel.vue'))
 const { frontmatter, page } = useData()
 const route = useRoute()
 const { query, clear } = useSearch()
-const { t, lang, entries, posts } = useI18n()
 
 const layout = computed(() => {
   if (frontmatter.value.layout) return frontmatter.value.layout
   const rel = page.value.relativePath
-  return rel.startsWith('posts/') || rel.startsWith('en/posts/') ? 'post' : 'page'
+  return rel.startsWith('posts/') ? 'post' : 'page'
 })
 useSiteAtualizado()
 
@@ -50,12 +50,12 @@ watch(
 )
 
 /* "desde AAAA" sai do primeiro post; "última atualização" sai do mais recente */
-const since = computed(() => posts.value[posts.value.length - 1]?.ano)
+const since = computed(() => posts[posts.length - 1]?.ano)
 const footline = computed(() => {
-  const last = posts.value[0]
-  const date = last ? (lang.value === 'en' ? last.dataLog : last.data.split('-').reverse().join('.')) : ''
+  const last = posts[0]
+  const date = last ? last.data.split('-').reverse().join('.') : ''
   const upd = last ? `${t('foot.updated')}: ${date} · ` : ''
-  return `${upd}${entries(posts.value.length)} · ${t('foot.privacy')}`
+  return `${upd}${entries(posts.length)} · ${t('foot.privacy')}`
 })
 </script>
 

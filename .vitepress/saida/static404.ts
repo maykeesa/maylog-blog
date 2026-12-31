@@ -7,7 +7,7 @@ import postsLoader from '../theme/data/posts.data'
   O VitePress sempre gera o 404.html com a página vazia (a 404 do tema é montada no navegador,
   porque só lá se sabe qual endereço a pessoa tentou abrir). Para quem está com o JavaScript
   desligado, este passo coloca no 404.html uma versão simples, dentro de <noscript>:
-  aviso em português e inglês, os três posts mais recentes e os links de volta.
+  aviso, os três posts mais recentes e os links de volta.
   Com JavaScript ligado, o <noscript> é ignorado e a 404 completa aparece como sempre.
 */
 
@@ -36,10 +36,9 @@ function fallback(config: SiteConfig): string {
 <p style="margin:0;font-family:var(--mono);font-weight:700"><a href="${base}" style="color:var(--ink);text-decoration:none">maylog_</a></p>
 <h1 style="font-family:var(--mono);font-weight:700;font-size:72px;line-height:1;letter-spacing:-0.05em;margin:8px 0 0">404</h1>
 <p style="margin:0;max-width:34em">Esta página não existe. Talvez tenha mudado de endereço, ou o link veio com um erro de digitação.</p>
-<p lang="en" style="margin:0;max-width:34em;color:var(--muted)">This page doesn't exist. Maybe it moved, or the link came with a typo.</p>
-${posts ? `<p style="margin:8px 0 0;font-family:var(--mono);font-size:13px">▸ os mais recentes · the latest</p><ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${posts}</ul>` : ''}
+${posts ? `<p style="margin:8px 0 0;font-family:var(--mono);font-size:13px">▸ os mais recentes</p><ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${posts}</ul>` : ''}
 <p style="font-family:var(--mono);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0">
-<a href="${base}">← voltar ao log</a><span style="color:var(--muted)">·</span><a href="${base}arquivos">ver arquivos</a><span style="color:var(--muted)">·</span><a href="${base}en/" lang="en">english</a>
+<a href="${base}">← voltar ao log</a><span style="color:var(--muted)">·</span><a href="${base}arquivos">ver arquivos</a>
 </p></div></noscript>`
 }
 

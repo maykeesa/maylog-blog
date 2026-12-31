@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { Content } from 'vitepress'
-import { par } from '../site'
 import { data as site } from '../data/site.data'
 import { decodeMail } from '../lib/mail'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
+import { data as posts } from '../data/posts.data'
 import { useFlash } from '../composables/useFlash'
 import { REDES, useSections } from '../composables/useSections'
 import Section from '../components/Section.vue'
 import SceneArt from '../components/SceneArt.vue'
 import { smoothScrollTo } from '../composables/useSmoothScroll'
 
-const { t, lang, posts } = useI18n()
-const since = computed(() => posts.value[posts.value.length - 1]?.ano ?? '')
-const ficha = computed(() => site.ficha.map((f) => par(f, lang.value)))
-const colofao = computed(() => site.colofao.map((f) => par(f, lang.value)))
+const since = computed(() => posts[posts.length - 1]?.ano ?? '')
 const { message: copied, flash } = useFlash()
 const copyLabel = computed(() => copied.value || t('about.copy'))
 const mailEl = useTemplateRef<HTMLElement>('mail')
@@ -28,10 +25,7 @@ const mailEl = useTemplateRef<HTMLElement>('mail')
 const email = decodeMail(site.contato.codigo)
 const revealed = shallowRef(false)
 onMounted(() => (revealed.value = true))
-const masked = computed(() => {
-  const [at, dot] = lang.value === 'en' ? [' [at] ', ' [dot] '] : [' [arroba] ', ' [ponto] ']
-  return email.replace('@', at).replace(/\./g, dot)
-})
+const masked = email.replace('@', ' [arroba] ').replace(/\./g, ' [ponto] ')
 
 async function copyMail() {
   try {
@@ -69,7 +63,7 @@ async function goRedes() {
         <figcaption>{{ t('about.photo') }}</figcaption>
       </figure>
       <dl class="ficha">
-        <template v-for="f in ficha" :key="f.rotulo">
+        <template v-for="f in site.ficha" :key="f.rotulo">
           <dt>{{ f.rotulo }}</dt>
           <dd>{{ f.valor }}</dd>
         </template>
@@ -99,7 +93,7 @@ async function goRedes() {
 
   <Section id="colofao" :label="t('about.colophon')" :side="t('about.colophonSide')">
     <dl class="ficha">
-      <template v-for="f in colofao" :key="f.rotulo">
+      <template v-for="f in site.colofao" :key="f.rotulo">
         <dt>{{ f.rotulo }}</dt>
         <dd>{{ f.valor }}</dd>
       </template>

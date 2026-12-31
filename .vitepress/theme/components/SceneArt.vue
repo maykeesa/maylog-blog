@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from 'vue'
 import { HOME_SCENES, sceneUrl } from '../lib/scenes'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import BannerArt from './BannerArt.vue'
 
 /*
@@ -24,11 +24,10 @@ const {
 
 const LAST_KEY = 'maylog-last-scene'
 const picked = shallowRef('')
-const { t, cena } = useI18n()
 
 const name = computed(() => fixedScene ?? picked.value)
 const url = computed(() => (name.value ? sceneUrl(name.value) : undefined))
-const captionText = computed(() => `${t('art.scene')}: ${name.value ? cena(name.value.replace(/^.*\//, '')) : '—'}`)
+const captionText = computed(() => `${t('art.scene')}: ${name.value ? name.value.replace(/^.*\//, '') : '—'}`)
 
 /* sorteia uma cena diferente da última que o leitor viu (lembrada só nesta aba) */
 function pickRandom() {

@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplate
 import { useRoute } from 'vitepress'
 import { drawStory, type StoryLayout, type StorySubject, type StoryTheme } from '../lib/story'
 import { data as site } from '../data/site.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { pauseSmoothScroll } from '../composables/useSmoothScroll'
 
 /* bilhete: só existe o formato de citação, com o texto inteiro */
@@ -16,7 +16,6 @@ const { post, url, quote, fromSelection, bilhete, theme: initialTheme } = define
   theme: StoryTheme
 }>()
 const emit = defineEmits<{ close: [] }>()
-const { t } = useI18n()
 
 /* valores iniciais vindos de quem abriu a janela; depois o leitor troca à vontade */
 const layout = shallowRef<StoryLayout>(fromSelection ? 'citacao' : 'capa')

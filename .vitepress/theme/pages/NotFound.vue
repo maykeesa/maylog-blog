@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from 'vue'
 import { withBase } from 'vitepress'
-import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
+import { data as posts, type Post } from '../data/posts.data'
+import { t } from '../lib/textos'
 import { safeDecode } from '../lib/safeDecode'
 import SceneArt from '../components/SceneArt.vue'
 import LogList from '../components/LogList.vue'
@@ -10,10 +10,6 @@ import LogList from '../components/LogList.vue'
 const path = shallowRef('')
 const stamp = shallowRef('')
 
-/* a 404 é uma página só; o idioma sai do endereço que a pessoa tentou abrir */
-const { t, href, posts } = useI18n(() => (path.value.startsWith('/en/') || path.value === '/en' ? 'en' : 'pt'))
-const home = computed(() => href('/'))
-const archive = computed(() => href('/arquivos'))
 
 onMounted(() => {
   path.value = safeDecode(location.pathname)
@@ -24,7 +20,7 @@ onMounted(() => {
 
 const log = computed(() =>
   path.value
-    ? `${stamp.value} GET ${path.value}\n${stamp.value} ${t('e404.searching', { n: posts.value.length })}\n${stamp.value} ${t('e404.error')}`
+    ? `${stamp.value} GET ${path.value}\n${stamp.value} ${t('e404.searching', { n: posts.length })}\n${stamp.value} ${t('e404.error')}`
     : ''
 )
 
@@ -48,14 +44,14 @@ function similar(a: string, b: string) {
 const guesses = computed<Post[]>(() => {
   const target = slug(path.value.split('/').filter(Boolean).pop() || '')
   if (!target) return []
-  return posts.value
+  return posts
     .map((p) => ({ p, s: Math.max(similar(target, slug(p.titulo)), similar(target, slug(p.slug.replace(/^\d+-/, '')))) }))
     .filter((x) => x.s > 0.35)
     .sort((a, b) => b.s - a.s)
     .slice(0, 2)
     .map((x) => x.p)
 })
-const suggestions = computed(() => (guesses.value.length ? guesses.value : posts.value.slice(0, 3)))
+const suggestions = computed(() => (guesses.value.length ? guesses.value : posts.slice(0, 3)))
 
 function focusSearch() {
   window.scrollTo(0, 0)
@@ -74,7 +70,7 @@ function focusSearch() {
     </h2>
     <LogList :posts="suggestions" />
     <p class="err-actions">
-      <a :href="withBase(home)">{{ t('e404.back') }}</a><span>·</span><a :href="withBase(archive)">{{ t('e404.archive') }}</a><span>·</span
+      <a :href="withBase('/')">{{ t('e404.back') }}</a><span>·</span><a :href="withBase('/arquivos')">{{ t('e404.archive') }}</a><span>·</span
       ><button type="button" class="linkbtn" @click="focusSearch">{{ t('e404.search') }}</button>
     </p>
   </section>

@@ -11,14 +11,13 @@ import Comments from '../components/Comments.vue'
 import { data as site } from '../data/site.data'
 import { computed } from 'vue'
 import { bannerOf } from '../lib/banners'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 
 const { post, newer, older } = useCurrentPost()
-const { t, href, lang } = useI18n()
 const banner = computed(() => (post.value ? bannerOf(post.value) : undefined))
 
 /* link para os arquivos já filtrados (ex.: /arquivos?tag=java) */
-const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/arquivos')}?${key}=${encodeURIComponent(value)}`)
+const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${'/arquivos'}?${key}=${encodeURIComponent(value)}`)
 </script>
 
 <template>
@@ -35,7 +34,6 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
       <span class="post-tags-h">{{ t('post.tags') }}</span>
       <a v-for="tg in post.tags" :key="tg" :href="archiveLink('tag', tg)">#{{ tg }}</a>
     </p>
-    <p v-if="post.ptOnly" class="langnote" lang="en">{{ t('post.ptOnly') }}</p>
 
     <figure v-if="banner?.dither" class="post-banner">
       <BannerArt :src="banner.dither" :original="banner.original" :alt="post.titulo" />
@@ -46,7 +44,7 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
 
     <PostToc :title="post.titulo" />
 
-    <div class="post-body" :lang="post.ptOnly ? 'pt-BR' : undefined">
+    <div class="post-body">
       <Content />
     </div>
 
@@ -56,11 +54,11 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
 
     <RelatedPosts :post="post" />
 
-    <Comments v-if="site.comentarios.ativo && post.comentarios" :key="`${post.slug}-${lang}`" :slug="post.slug" />
+    <Comments v-if="site.comentarios.ativo && post.comentarios" :key="post.slug" :slug="post.slug" />
 
     <nav class="pager" aria-label="Entradas">
       <a v-if="older" :href="withBase(older.url)">← {{ older.n }} {{ older.titulo }}</a>
-      <a :href="withBase(href('/'))">{{ t('post.back') }}</a>
+      <a :href="withBase('/')">{{ t('post.back') }}</a>
       <a v-if="newer" :href="withBase(newer.url)">{{ newer.n }} {{ newer.titulo }} →</a>
     </nav>
   </article>
@@ -111,13 +109,6 @@ const archiveLink = (key: 'tag' | 'tema', value: string) => withBase(`${href('/a
   color: var(--muted);
   font-size: 20px;
   margin: 0 0 28px;
-}
-.langnote {
-  font-family: var(--mono);
-  font-size: 12px;
-  background: var(--sel);
-  padding: 6px 10px;
-  margin: 0 0 24px;
 }
 .post-banner .banner {
   border-radius: 4px;

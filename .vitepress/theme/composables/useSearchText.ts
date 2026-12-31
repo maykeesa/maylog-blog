@@ -1,11 +1,10 @@
 import { readonly, shallowRef } from 'vue'
-import type { SearchText } from '../data/searchText.data'
 
 /*
   Texto completo dos posts para a busca, baixado só quando alguém usa o campo de busca.
   Até chegar, a busca procura em título, tema e tags; quando chega, passa a procurar no texto também.
 */
-const texts = shallowRef<Record<string, SearchText> | null>(null)
+const texts = shallowRef<Record<string, string> | null>(null)
 const failed = shallowRef(false)
 let loading: Promise<void> | null = null
 

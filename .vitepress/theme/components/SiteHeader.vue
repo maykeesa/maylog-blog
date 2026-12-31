@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { THEMES, useTheme } from '../composables/useTheme'
 import { ZOOM_CHOICES, useZoom } from '../composables/useZoom'
-import { useI18n } from '../composables/useI18n'
-import { useCurrentPost } from '../composables/usePosts'
+import { t } from '../lib/textos'
 import { data as site } from '../data/site.data'
 import { data as bilhetes } from '../data/bilhetes.data'
 import Wordmark from './Wordmark.vue'
@@ -12,14 +11,9 @@ import Wordmark from './Wordmark.vue'
 const { since } = defineProps<{ since?: string }>()
 const { theme, setTheme } = useTheme()
 const { choice: zoom, setZoom, autoPercent } = useZoom()
-const { page, frontmatter } = useData()
-const { t, lang, href } = useI18n()
-const { post } = useCurrentPost()
+const { frontmatter } = useData()
 
 const topText = computed(() => (since ? `${t('weblog')} · ${t('since')} ${since}` : t('weblog')))
-const frase = computed(() => (lang.value === 'en' ? site.fraseEn : site.frase))
-
-const isPost = computed(() => /^(en\/)?posts\//.test(page.value.relativePath))
 
 /* qual item do menu está ativo */
 const current = computed(() => {
@@ -32,37 +26,19 @@ const current = computed(() => {
 })
 
 const nav = computed(() => [
-  { key: 'log', label: t('nav.log'), href: href('/') },
+  { key: 'log', label: t('nav.log'), href: '/' },
   /* só entra no menu depois do primeiro bilhete */
-  ...(bilhetes.length ? [{ key: 'bilhetes', label: t('nav.bilhetes'), href: href('/bilhetes') }] : []),
-  { key: 'arquivos', label: t('nav.arquivos'), href: href('/arquivos') },
-  { key: 'sobre', label: t('nav.sobre'), href: href('/sobre') }
+  ...(bilhetes.length ? [{ key: 'bilhetes', label: t('nav.bilhetes'), href: '/bilhetes' }] : []),
+  { key: 'arquivos', label: t('nav.arquivos'), href: '/arquivos' },
+  { key: 'sobre', label: t('nav.sobre'), href: '/sobre' }
 ])
 
-/* endereço da mesma página no outro idioma; num post sem inglês, o "en" fica indisponível */
-const switchTo = computed(() => {
-  if (isPost.value && post.value) {
-    return { pt: post.value.url.startsWith('/en/') ? `/posts/${post.value.slug}/` : post.value.url, en: post.value.enUrl }
-  }
-  const layout = frontmatter.value.layout
-  const path = layout === 'arquivo' ? '/arquivos' : layout === 'bilhetes' ? '/bilhetes' : layout === 'sobre' ? '/sobre' : '/'
-  return { pt: path, en: path === '/' ? '/en/' : `/en${path}` }
-})
-const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!post.value && !post.value.en)
 </script>
 
 <template>
   <div class="top">
     <span class="top-txt">{{ topText }}</span>
     <div class="top-ctl">
-      <div class="langs" role="group" :aria-label="t('aria.lang')">
-        <a v-if="lang !== 'pt'" :href="withBase(switchTo.pt)" lang="pt-BR" hreflang="pt-BR">pt</a>
-        <span v-else class="on" aria-current="true">pt</span>
-        <span v-if="lang === 'en'" class="on" aria-current="true">en</span>
-        <span v-else-if="enUnavailable" class="off" :title="t('lang.noen')" aria-disabled="true">en</span>
-        <a v-else :href="withBase(switchTo.en)" lang="en" hreflang="en">en</a>
-      </div>
-      <span class="ctl-sep" aria-hidden="true">|</span>
       <div class="themes" role="group" :aria-label="t('aria.theme')">
         <button v-for="th in THEMES" :key="th" type="button" :aria-pressed="theme === th" @click="setTheme(th)">{{ th }}</button>
       </div>
@@ -82,9 +58,9 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
 
   <header class="mast">
     <Wordmark />
-    <p class="tagline">{{ frase }}</p>
+    <p class="tagline">{{ site.frase }}</p>
     <div class="navrow">
-      <nav class="main" :aria-label="lang === 'en' ? 'Main' : 'Principal'">
+      <nav class="main" aria-label="Principal">
         <a
           v-for="item in nav"
           :key="item.key"
@@ -119,16 +95,12 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
 .ctl-sep {
   color: var(--rule);
 }
-.langs,
 .themes,
 .zoom {
   display: flex;
   gap: 1px;
   align-items: baseline;
 }
-.langs a,
-.langs a:visited,
-.langs span,
 .themes button,
 .zoom button {
   font: inherit;
@@ -139,10 +111,6 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
   padding: 2px 3px;
   text-decoration: none;
 }
-.langs a:hover {
-  color: var(--ink);
-}
-.langs .on,
 .themes button[aria-pressed='true'],
 .zoom button[aria-pressed='true'] {
   color: var(--ink);
@@ -152,12 +120,10 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
 .themes button[aria-pressed='true'] {
   cursor: pointer;
 }
-.langs .on::before,
 .themes button[aria-pressed='true']::before,
 .zoom button[aria-pressed='true']::before {
   content: '[';
 }
-.langs .on::after,
 .themes button[aria-pressed='true']::after,
 .zoom button[aria-pressed='true']::after {
   content: ']';
@@ -167,11 +133,6 @@ const enUnavailable = computed(() => lang.value === 'pt' && isPost.value && !!po
   .zoom-only {
     display: none;
   }
-}
-.langs .off {
-  opacity: 0.45;
-  cursor: not-allowed;
-  text-decoration: line-through;
 }
 
 .mast {

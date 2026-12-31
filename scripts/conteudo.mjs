@@ -35,7 +35,8 @@ function tirarRascunhos(raiz) {
     const alteracao = path.join(dir, '_index.md')
     if (!fs.existsSync(alteracao)) continue
     fs.rmSync(alteracao)
-    const noAr = ['index.md', 'index.en.md'].map((f) => path.join(dir, f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+    const publicado = path.join(dir, 'index.md')
+    const noAr = fs.existsSync(publicado) ? fs.readFileSync(publicado, 'utf8') : ''
     for (const f of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
       const nome = path.basename(f)
       if (/\.(jpe?g|png|webp|gif)$/i.test(nome) && !noAr.includes(nome) && !noAr.includes(encodeURI(nome))) fs.rmSync(path.join(dir, f))

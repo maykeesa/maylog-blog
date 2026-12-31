@@ -1,4 +1,0 @@
----
-layout: arquivo
-titulo: archive
----

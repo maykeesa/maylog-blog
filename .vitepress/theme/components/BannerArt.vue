@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'v
 import { loadBits } from '../lib/banners'
 import { paintBits } from '../lib/dither'
 import { useTheme } from '../composables/useTheme'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 
 /*
   Banner pontilhado recolorido com a tinta do tema atual.
@@ -19,7 +19,6 @@ const { src, original, alt, cover = false } = defineProps<{
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const showOriginal = shallowRef(false)
 const { onThemeChange } = useTheme()
-const { t } = useI18n()
 
 /* só o desenho mais recente vale: a imagem pode trocar enquanto a anterior ainda carrega */
 let latest = 0

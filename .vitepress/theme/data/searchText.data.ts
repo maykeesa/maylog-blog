@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import { plain } from './plainText'
 import { readPost } from '../../leitura/readPost'
@@ -9,26 +8,18 @@ import { readPost } from '../../leitura/readPost'
   este arquivo quando alguém usa o campo de busca (ver composables/useSearchText.ts).
 */
 
-export interface SearchText {
-  pt: string
-  en?: string
-}
-
-declare const data: Record<string, SearchText>
+declare const data: Record<string, string>
 export { data }
 
-const read = (file: string) => (fs.existsSync(file) ? plain(readPost(file).content) : undefined)
-
 export default {
-  watch: ['../../../conteudo/posts/*/index.md', '../../../conteudo/posts/*/index.en.md'],
-  load(files: string[]): Record<string, SearchText> {
-    const out: Record<string, SearchText> = {}
-    for (const file of files.filter((f) => /[\\/]index\.md$/.test(f))) {
-      const dir = path.dirname(file)
-      const folder = path.basename(dir)
+  watch: ['../../../conteudo/posts/*/index.md'],
+  load(files: string[]): Record<string, string> {
+    const out: Record<string, string> = {}
+    for (const file of files) {
+      const folder = path.basename(path.dirname(file))
       if (folder.startsWith('_')) continue
       const n = (folder.match(/^(\d+)-/) || [])[1] || '000'
-      out[n] = { pt: read(file) ?? '', en: read(path.join(dir, 'index.en.md')) }
+      out[n] = plain(readPost(file).content)
     }
     return out
   }

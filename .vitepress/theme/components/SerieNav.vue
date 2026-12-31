@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { useSerie } from '../composables/useSerie'
 
 /* No fim do texto: a parte anterior e a próxima da série. */
 const { post } = defineProps<{ post: Post }>()
-const { t } = useI18n()
 const { partes, indice, anterior, proxima } = useSerie(() => post)
 </script>
 

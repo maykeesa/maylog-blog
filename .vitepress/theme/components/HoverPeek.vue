@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vitepress'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
+import { data as posts } from '../data/posts.data'
 import PostArt from './PostArt.vue'
 import { currentZoom } from '../composables/useZoom'
 
@@ -12,16 +13,11 @@ import { currentZoom } from '../composables/useZoom'
 const n = shallowRef<string | null>(null)
 const pos = shallowRef({ left: 0, top: 0 })
 const box = useTemplateRef<HTMLElement>('box')
-const { t, posts } = useI18n()
 const route = useRoute()
 
-const post = computed(() => posts.value.find((p) => p.n === n.value))
-/* nome do arquivo na barra: "012.md", ou "012.en.md" na versão traduzida */
-const fileName = computed(() => {
-  const p = post.value
-  if (!p) return ''
-  return `${p.n}${p.url.startsWith('/en/') && !p.ptOnly ? '.en' : ''}.md`
-})
+const post = computed(() => posts.find((p) => p.n === n.value))
+/* nome do arquivo na barra: "012.md" */
+const fileName = computed(() => (post.value ? `${post.value.n}.md` : ''))
 const boxStyle = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.top}px` }))
 
 let enabled = false
@@ -86,7 +82,7 @@ watch(() => route.path, hide)
         <p class="peek-t">{{ post.titulo }}</p>
         <p class="peek-ex">{{ post.resumo }}</p>
         <p class="peek-m">
-          {{ post.minutos }} min · {{ post.tema }}<template v-if="post.ptOnly"> · {{ t('log.ptOnly') }}</template> · {{ t('peek.read') }}
+          {{ post.minutos }} min · {{ post.tema }} · {{ t('peek.read') }}
         </p>
       </div>
     </div>

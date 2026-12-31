@@ -3,13 +3,12 @@ import { computed, onMounted, shallowRef } from 'vue'
 import type { Post } from '../data/posts.data'
 import { data as site } from '../data/site.data'
 import { useTheme } from '../composables/useTheme'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { useFlash } from '../composables/useFlash'
 import StoryModal from './StoryModal.vue'
 
 const { post } = defineProps<{ post: Post }>()
 const { theme } = useTheme()
-const { t } = useI18n()
 
 const url = computed(() => site.url.replace(/\/$/, '') + post.url)
 const wa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(`${post.titulo} — ${url.value}`))

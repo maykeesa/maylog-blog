@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { data as site } from '../data/site.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { REDES } from '../composables/useSections'
 import Section from './Section.vue'
 import VisitCounter from './VisitCounter.vue'
 
 defineProps<{ footline?: string }>()
-const { t, lang, assunto, href } = useI18n()
 /* colunas da grade das redes: 4 ou 3, a que fecha as linhas sem sobra (8 → 4×2, 9 → 3×3) */
 const n = site.redes.length
 const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4
@@ -17,9 +16,9 @@ const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4
     <Section :id="REDES" :label="t('foot.findMe')" :side="`${site.redes.length} ${t('foot.networks')}`">
       <div class="sgrid" :style="{ '--cols': cols }">
         <a v-for="r in site.redes" :key="r.url" :href="r.url" rel="me noopener" target="_blank">
-          <span class="cat">{{ assunto(r.assunto) }}</span>
+          <span class="cat">{{ r.assunto }}</span>
           <b>{{ r.nome }}</b>
-          <span class="h">{{ lang === 'en' && r.usuarioEn ? r.usuarioEn : r.usuario }}</span>
+          <span class="h">{{ r.usuario }}</span>
         </a>
       </div>
     </Section>
@@ -27,8 +26,8 @@ const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4
     <span v-if="footline" class="footline">{{ footline }}</span>
 
     <div class="badges">
-      <a class="badge" :href="href('/feed.xml')" target="_blank" rel="noopener"><span>rss</span><span>{{ t('badge.rss') }}</span></a>
-      <a class="badge" :href="href('/feed.json')" target="_blank" rel="noopener"><span>json</span><span>{{ t('badge.json') }}</span></a>
+      <a class="badge" href="/feed.xml" target="_blank" rel="noopener"><span>rss</span><span>{{ t('badge.rss') }}</span></a>
+      <a class="badge" href="/feed.json" target="_blank" rel="noopener"><span>json</span><span>{{ t('badge.json') }}</span></a>
       <span class="badge"><span>vue</span><span>{{ t('badge.vue') }}</span></span>
       <span class="badge"><span>.md</span><span>{{ t('badge.md') }}</span></span>
       <span class="badge"><span>www</span><span>{{ t('badge.www') }}</span></span>

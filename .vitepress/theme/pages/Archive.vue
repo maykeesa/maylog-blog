@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useRouter } from 'vitepress'
-import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
-import type { I18nKey } from '../lib/i18n'
+import { data as posts, type Post } from '../data/posts.data'
+import { t, entries, type Chave } from '../lib/textos'
 import Section from '../components/Section.vue'
 import LogList from '../components/LogList.vue'
 import LogRow from '../components/LogRow.vue'
@@ -11,7 +10,6 @@ import FilterDropdown, { type Option } from '../components/FilterDropdown.vue'
 
 type Sort = 'recentes' | 'antigos' | 'az' | 'curtos'
 
-const { t, lang, entries, posts } = useI18n()
 const sort = shallowRef<Sort>('recentes')
 const tema = shallowRef<string | null>(null)
 const tag = shallowRef<string | null>(null)
@@ -25,30 +23,30 @@ function counted(values: string[]): [string, number][] {
 const byCount = (a: [string, number], b: [string, number]) => b[1] - a[1] || a[0].localeCompare(b[0])
 
 const sortOptions = computed<Option[]>(() =>
-  (['recentes', 'antigos', 'az', 'curtos'] as const).map((v) => ({ value: v, label: t(`sort.${v}` as I18nKey) }))
+  (['recentes', 'antigos', 'az', 'curtos'] as const).map((v) => ({ value: v, label: t(`sort.${v}` as Chave) }))
 )
 const temaOptions = computed<Option[]>(() => [
-  { value: null, label: t('arch.allM'), count: posts.value.length },
-  ...counted(posts.value.map((p) => p.tema)).sort(byCount).map(([v, n]) => ({ value: v, label: v, count: n }))
+  { value: null, label: t('arch.allM'), count: posts.length },
+  ...counted(posts.map((p) => p.tema)).sort(byCount).map(([v, n]) => ({ value: v, label: v, count: n }))
 ])
 const tagOptions = computed<Option[]>(() => [
-  { value: null, label: t('arch.allF'), count: posts.value.length },
-  ...counted(posts.value.flatMap((p) => p.tags)).sort(byCount).map(([v, n]) => ({ value: v, label: '#' + v, count: n }))
+  { value: null, label: t('arch.allF'), count: posts.length },
+  ...counted(posts.flatMap((p) => p.tags)).sort(byCount).map(([v, n]) => ({ value: v, label: '#' + v, count: n }))
 ])
 const anoOptions = computed<Option[]>(() => [
-  { value: null, label: t('arch.allM'), count: posts.value.length },
-  ...counted(posts.value.map((p) => p.ano))
+  { value: null, label: t('arch.allM'), count: posts.length },
+  ...counted(posts.map((p) => p.ano))
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([v, n]) => ({ value: v, label: v, count: n }))
 ])
 
 const filtered = computed(() => {
-  const list = posts.value.filter(
+  const list = posts.filter(
     (p) => (!tema.value || p.tema === tema.value) && (!tag.value || p.tags.includes(tag.value)) && (!ano.value || p.ano === ano.value)
   )
   return [...list].sort((a, b) => {
     if (sort.value === 'antigos') return a.n.localeCompare(b.n)
-    if (sort.value === 'az') return a.titulo.localeCompare(b.titulo, lang.value === 'en' ? 'en' : 'pt')
+    if (sort.value === 'az') return a.titulo.localeCompare(b.titulo, 'pt')
     if (sort.value === 'curtos') return a.minutos - b.minutos || b.n.localeCompare(a.n)
     return b.n.localeCompare(a.n)
   })
@@ -68,9 +66,9 @@ const groups = computed(() => {
 
 const hasFilter = computed(() => !!(tema.value || tag.value || ano.value))
 const countText = computed(() =>
-  filtered.value.length === posts.value.length
-    ? entries(posts.value.length)
-    : t('arch.showing', { a: filtered.value.length, b: posts.value.length })
+  filtered.value.length === posts.length
+    ? entries(posts.length)
+    : t('arch.showing', { a: filtered.value.length, b: posts.length })
 )
 
 function clear() {
@@ -108,8 +106,8 @@ function writeUrl() {
 }
 
 /*
-  O endereço também muda com a página já aberta: pelo menu, pela troca de idioma (os temas
-  têm outro nome em inglês) e pelo voltar do navegador. O VitePress avisa nos três casos.
+  O endereço também muda com a página já aberta: pelo menu e pelo voltar do
+  navegador. O VitePress avisa nos dois casos.
 */
 const router = useRouter()
 onMounted(() => {

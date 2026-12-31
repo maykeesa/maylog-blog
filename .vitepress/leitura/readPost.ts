@@ -4,7 +4,7 @@ import matter from 'gray-matter'
 import { yesNo } from './yesNo'
 
 /*
-  Leitor único do topo dos posts (index.md e index.en.md). Lista, janelinha, feed, busca e
+  Leitor único do topo dos posts (index.md). Lista, janelinha, feed, busca e
   prévia do link passam por aqui, então todos entendem os campos do mesmo jeito.
   O que não dá para entender vira um aviso em `avisos`, ou um erro em `erro` quando o post não
   pode ser publicado assim. Quem mostra os dois é o checkPosts.ts.

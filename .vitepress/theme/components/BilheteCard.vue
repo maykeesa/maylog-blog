@@ -2,7 +2,7 @@
 import { computed, shallowRef } from 'vue'
 import type { Bilhete } from '../data/bilhetes.data'
 import { data as site } from '../data/site.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { useFlash } from '../composables/useFlash'
 import { useTheme } from '../composables/useTheme'
 import { midiaResto } from '../lib/midias'
@@ -12,18 +12,17 @@ import StoryModal from './StoryModal.vue'
 
 /* Um bilhete: o papelzinho com o texto, a data (que é o link dele) e o compartilhar. Na prévia do painel, sem o compartilhar. */
 const { bilhete } = defineProps<{ bilhete: Bilhete; previa?: boolean }>()
-const { t, lang, href } = useI18n()
 const { theme } = useTheme()
 const { message: copied, flash } = useFlash()
 
-const url = computed(() => `${site.url.replace(/\/$/, '')}${href('/bilhetes')}#${bilhete.id}`)
+const url = computed(() => `${site.url.replace(/\/$/, '')}${'/bilhetes'}#${bilhete.id}`)
 const story = shallowRef(false)
 
 /* assinatura da imagem: a primeira mídia ou, sem mídia, o autor que fecha a citação */
 const assinatura = computed(() => {
   const m = bilhete.midias[0]
   if (!m) return bilhete.autor ?? ''
-  return m.titulo + midiaResto({ ...m, autor: m.autor ?? bilhete.autor }, lang.value)
+  return m.titulo + midiaResto({ ...m, autor: m.autor ?? bilhete.autor })
 })
 
 /* o que a imagem para stories precisa saber; sem foto no bilhete, ela usa uma das cenas pontilhadas */

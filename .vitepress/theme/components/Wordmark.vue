@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
-import { useI18n } from '../composables/useI18n'
 
 /* O logo maylog_, com o cursor piscando, que leva para a home. O tamanho vem de quem usa. */
-const { href } = useI18n()
 </script>
 
 <template>
   <p class="wordmark">
-    <a :href="withBase(href('/'))">may<span class="log">log</span><span class="cursor" aria-hidden="true"></span></a>
+    <a :href="withBase('/')">may<span class="log">log</span><span class="cursor" aria-hidden="true"></span></a>
   </p>
 </template>
 

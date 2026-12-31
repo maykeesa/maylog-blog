@@ -6,9 +6,9 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 ## melhorias combinadas
 
-- [ ] Painel (`/admin`), etapa 3: versão em inglês (`index.en.md`) e colar do Obsidian sem converter nada.
+- [ ] Painel (`/admin`), etapa 3: colar do Obsidian sem converter nada.
   - `![[imagem.jpg]]` e `![[imagem.png|475]]` viram imagem da pasta `imagens/` (com largura, se tiver), e a citação `> “Título” de Autor (ano)` logo depois de uma imagem vira a legenda. Nomes com espaço, como `Pasted image 2026….png`, precisam funcionar.
-- [ ] Livro de visitas: uma página `/visitas` (e `/en/`) para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
+- [ ] Livro de visitas: uma página `/visitas` para deixar recados, como nos sites antigos. Usa o Giscus que já existe, com uma conversa só para ela.
 - [ ] Página para cada série (como `/series/caderno-da-solidao`): nome, as partes em ordem com data e resumo, e o link para ela na faixa que os posts já mostram. As séries em si já funcionam, pelo campo `serie` no topo do post.
 - [ ] Versão para imprimir: só o texto e as imagens do post, sem menus, comentários nem rodapé, para ler no papel ou salvar em PDF.
 - [ ] Post ao acaso: um link "me surpreenda" no menu. Fazer quando houver uns 10 posts.
@@ -29,13 +29,15 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 - [ ] Aviso de link quebrado: checagem semanal dos links dos posts pelo GitHub Actions. Sem pressa, faz sentido com mais posts.
 - [ ] Backup dos comentários: tarefa semanal que salva as conversas do Giscus num arquivo, para uma migração futura. Sem pressa, faz sentido com mais comentários.
 
+- [ ] Blog técnico em `dev.maylog.net`, em português e inglês, quando houver o primeiro texto para ele. Repositório próprio e outro projeto na Vercel; o subdomínio não precisa de outro domínio.
+  - Ponto de partida: a tag `com-ingles` deste repositório, a última versão com os dois idiomas. Os textos em inglês do `site.yml` estão no `maylog-content`, no commit `1afd11b`.
+
 ## pontos técnicos conhecidos
 
 - [ ] Testar os registros no painel do site: criar, salvar rascunho, mudar o título, salvar de novo, publicar e apagar em `maylog.net/admin`. Os bilhetes já foram testados lá; os registros, só no computador e com um GitHub simulado.
 - [ ] Conferir a validade da chave `CONTENT_TOKEN` no GitHub e anotar a data aqui. Se ela vencer, o site continua no ar, mas nada novo é publicado: o build para e avisa que não conseguiu baixar o `maylog-content`.
 - [ ] Testes automáticos das regras do painel (`api/_painel/`): data que não muda, rascunho ao lado do publicado, número e endereço do registro, fotos que mudam de pasta. Até agora foram conferidas com testes temporários, que não ficaram no projeto.
 - [ ] Contador de visitas sem os robôs: hoje `api/contador.ts` não olha quem está visitando, então o número inclui os robôs que rodam JavaScript.
-- [ ] Tema novo sem tradução: o painel aceita qualquer tema, mas o nome em inglês depende de `TEMAS_EN`, em `.vitepress/theme/lib/i18n.ts`. Sem ele, o tema aparece em português nas páginas em inglês. Uma saída é levar essa lista para o `conteudo/site.yml`.
 - [ ] Série terminada: o painel sugere continuar qualquer série, porque não há como marcar que uma acabou. Só vale a pena quando houver várias.
 - [ ] No `npm run dev`, criar ou publicar um registro recarrega a tela do painel. O texto aberto volta sozinho, e no site isso não acontece.
 - [ ] "ouvindo" do bloco agora também no `npm run dev`: um pequeno plugin que atenda `/api/ouvindo` chamando a função de `api/ouvindo.ts`, como o `painelDev` já faz com o painel. Hoje aparece o texto de reserva do `conteudo/site.yml`. O contador fica de fora, para as visitas de teste não contarem.

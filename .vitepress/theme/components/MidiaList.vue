@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { midiaResto, TIPOS, type Midia } from '../lib/midias'
 
 /* As mídias citadas num bilhete: tipo, título (com link, se houver) e onde está o trecho. */
 defineProps<{ midias: Midia[] }>()
-const { t, lang } = useI18n()
 </script>
 
 <template>
   <ul class="midias" :aria-label="t('bil.midias')">
     <li v-for="(m, i) in midias" :key="i">
-      <span class="tipo">{{ TIPOS[m.tipo][lang] }}</span>
+      <span class="tipo">{{ TIPOS[m.tipo] }}</span>
       <span>
         <a v-if="m.link" :href="m.link" target="_blank" rel="noopener">{{ m.titulo }}</a>
-        <template v-else>{{ m.titulo }}</template>{{ midiaResto(m, lang) }}
+        <template v-else>{{ m.titulo }}</template>{{ midiaResto(m) }}
       </span>
     </li>
   </ul>

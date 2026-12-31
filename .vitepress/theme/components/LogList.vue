@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import LogRow from './LogRow.vue'
 
 /* Lista no formato de log. Com o slot, quem usa monta as linhas (ex.: agrupadas por ano). */
@@ -8,7 +8,6 @@ const { posts = [], head = false } = defineProps<{
   posts?: Post[]
   head?: boolean
 }>()
-const { t } = useI18n()
 </script>
 
 <template>
@@ -68,13 +67,6 @@ const { t } = useI18n()
   transform: translateY(-4px);
   min-width: 12px;
   font-style: normal;
-}
-.ptb {
-  font-size: 10px;
-  color: var(--muted);
-  border: 1px solid var(--rule);
-  padding: 0 3px;
-  flex: none;
 }
 .loghead {
   font-family: var(--mono);

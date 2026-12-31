@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { data as site } from '../data/site.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { useTheme } from '../composables/useTheme'
 import Section from './Section.vue'
 
 /*
   Comentários do post pelo Giscus: ficam nas Discussions do repositório no GitHub, uma conversa por post.
-  A conversa é achada pelo nome da pasta (slug), então português e inglês mostram a mesma.
+  A conversa é achada pelo nome da pasta (slug).
   O Giscus só é baixado quando o leitor chega perto daqui.
-  Quem usa passa :key com o post e o idioma: trocar de um ou de outro monta tudo de novo.
+  Quem usa passa :key com o post: trocar de post monta tudo de novo.
 */
 const { slug } = defineProps<{ slug: string }>()
 
 const GISCUS = 'https://giscus.app'
-const { t, lang } = useI18n()
 const { theme } = useTheme()
 const box = useTemplateRef<HTMLElement>('box')
 const state = shallowRef<'waiting' | 'ready' | 'failed'>('waiting')
@@ -48,7 +47,7 @@ function load() {
     emitMetadata: '0',
     inputPosition: 'top',
     theme: applied,
-    lang: lang.value
+    lang: 'pt'
   })
   s.src = `${GISCUS}/client.js`
   s.async = true

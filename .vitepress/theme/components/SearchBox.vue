@@ -2,12 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useSearch } from '../composables/useSearch'
 import { useSearchText } from '../composables/useSearchText'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 
 const { query, clear } = useSearch()
 /* começa a baixar o texto dos posts assim que o campo recebe o foco, antes de a pessoa terminar de digitar */
 const { load: preloadText } = useSearchText()
-const { t } = useI18n()
 const input = useTemplateRef<HTMLInputElement>('searchInput')
 
 const examples = computed(() => [

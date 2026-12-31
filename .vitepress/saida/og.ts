@@ -15,7 +15,7 @@ const site = readContent()
   - No build, gera og/<pasta> (1200×630) para cada post: o banner ou a primeira imagem do texto,
     em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo/site.yml, ou a
     cena fixa do post quando não há imagem, com a marca maylog_ no canto. og/site.png serve as outras páginas.
-  - Em cada página, escreve as tags Open Graph: título, descrição, imagem, endereço e idioma.
+  - Em cada página, escreve as tags Open Graph: título, descrição, imagem e endereço.
 */
 
 const OG_W = 1200
@@ -42,15 +42,13 @@ function read(file: string): ParsedPost | undefined {
   return post
 }
 
-function meta(folder: string, lang: 'pt' | 'en'): Meta {
-  const pt = read(path.join(postsDir, folder, 'index.md'))
-  const en = lang === 'en' ? read(path.join(postsDir, folder, 'index.en.md')) : undefined
-  const pick = (k: 'titulo' | 'subtitulo' | 'resumo') => en?.campos[k] ?? pt?.campos[k]
+function meta(folder: string): Meta {
+  const post = read(path.join(postsDir, folder, 'index.md'))
   return {
-    titulo: pick('titulo') ?? folder,
-    descricao: pick('subtitulo') ?? pick('resumo') ?? site.frase,
+    titulo: post?.campos.titulo ?? folder,
+    descricao: post?.campos.subtitulo ?? post?.campos.resumo ?? site.frase,
     n: (folder.match(/^(\d+)-/) || [])[1] || '000',
-    capa: pt && coverOf(path.join(postsDir, folder), pt.content, pt.campos.banner)
+    capa: post && coverOf(path.join(postsDir, folder), post.content, post.campos.banner)
   }
 }
 
@@ -165,12 +163,9 @@ async function card(art: { bits: Uint8Array; w: number; h: number }, label: stri
 }
 
 /* título e descrição da página (usados na aba e no <meta name="description"> do VitePress) */
-export function pageInfo(relativePath: string, params?: Record<string, unknown>): { title?: string; description?: string } {
-  let folder = ''
-  if (relativePath.startsWith('posts/')) folder = relativePath.split('/')[1]
-  else if (relativePath.startsWith('en/posts/')) folder = String(params?.slug ?? '')
-  if (!folder) return {}
-  const m = meta(folder, relativePath.startsWith('en/') ? 'en' : 'pt')
+export function pageInfo(relativePath: string): { title?: string; description?: string } {
+  if (!relativePath.startsWith('posts/')) return {}
+  const m = meta(relativePath.split('/')[1])
   return { title: m.titulo, description: m.descricao }
 }
 
@@ -182,7 +177,7 @@ export async function writeOgImages(config: SiteConfig) {
   if (!fs.existsSync(postsDir)) return
   for (const folder of fs.readdirSync(postsDir)) {
     if (folder.startsWith('_') || !fs.existsSync(path.join(postsDir, folder, 'index.md'))) continue
-    const m = meta(folder, 'pt')
+    const m = meta(folder)
     const label = `maylog_ · nº ${m.n}`
     const photo = photoOf(folder, m)
     if (photo) await photoCard(photo, label, path.join(dir, `${folder}.jpg`))
@@ -194,29 +189,23 @@ export async function writeOgImages(config: SiteConfig) {
 export function ogHead({ pageData }: TransformContext): HeadConfig[] {
   const base = site.url.replace(/\/$/, '')
   const rel = pageData.relativePath
-  const isEn = rel.startsWith('en/')
-  const lang = isEn ? 'en' : 'pt'
+  const folder = rel.startsWith('posts/') ? rel.split('/')[1] : ''
 
-  let folder = ''
-  if (rel.startsWith('posts/')) folder = rel.split('/')[1]
-  else if (rel.startsWith('en/posts/')) folder = String(pageData.params?.slug ?? '')
-
-  const frase = isEn ? site.fraseEn : site.frase
   /* "título · maylog", sem repetir o nome quando o título já tem a palavra maylog */
   const withSite = (t: string) => (t.toLowerCase().includes(site.nome.toLowerCase()) ? t : `${t} · ${site.nome}`)
   let title = site.nome
-  let description = frase
+  let description = site.frase
   let image = `${base}/og/site.png`
   let type = 'website'
   let pathName = '/' + rel.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
 
   if (folder) {
-    const m = meta(folder, lang)
+    const m = meta(folder)
     title = withSite(m.titulo)
     description = m.descricao
     image = `${base}/og/${folder}.${photoOf(folder, m) ? 'jpg' : 'png'}`
     type = 'article'
-    pathName = isEn ? `/en/posts/${folder}` : `/posts/${folder}/`
+    pathName = `/posts/${folder}/`
   } else if (pageData.frontmatter.titulo) {
     title = withSite(String(pageData.frontmatter.titulo))
   }
@@ -231,9 +220,9 @@ export function ogHead({ pageData }: TransformContext): HeadConfig[] {
     ['meta', { property: 'og:image', content: image }],
     ['meta', { property: 'og:image:width', content: String(OG_W) }],
     ['meta', { property: 'og:image:height', content: String(OG_H) }],
-    ['meta', { property: 'og:locale', content: isEn ? 'en_US' : 'pt_BR' }],
+    ['meta', { property: 'og:locale', content: 'pt_BR' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['link', { rel: 'canonical', href: url }],
-    ...feedLinks(isEn)
+    ...feedLinks()
   ]
 }

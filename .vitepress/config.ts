@@ -14,7 +14,6 @@ import { telaInicial } from './saida/telaInicial'
 import { recuperar } from './saida/recuperar'
 import { writeStatic404 } from './saida/static404'
 import { codeTitle } from './markdown/codeTitle'
-import { containerLabels } from './markdown/containerLabels'
 import { imageDimensions } from './markdown/imageSize'
 import { figures } from './markdown/figures'
 
@@ -73,13 +72,9 @@ export default defineConfig({
   appearance: false,
   /* rascunhos (conteudo/posts/_algo/) abrem no npm run dev, mas não viram página no site publicado;
      _index.md é a alteração em rascunho de um registro, que só o painel lê */
-  srcExclude: ['README.md', 'TODO.md', 'conteudo/bilhetes/**', '**/index.en.md', 'conteudo/posts/*/_index.md', ...(process.env.NODE_ENV === 'production' ? ['conteudo/posts/_*/**'] : [])],
+  srcExclude: ['README.md', 'TODO.md', 'conteudo/bilhetes/**', 'conteudo/posts/*/_index.md', ...(process.env.NODE_ENV === 'production' ? ['conteudo/posts/_*/**'] : [])],
   /* os textos ficam juntos em conteudo/, e o endereço continua /posts/<pasta>/ (os comentários dependem dele) */
   rewrites: { 'conteudo/posts/:slug/index.md': 'posts/:slug/index.md' },
-  locales: {
-    root: { label: 'pt', lang: 'pt-BR' },
-    en: { label: 'en', lang: 'en', link: '/en/', description: 'notes on whatever feels worth writing.' }
-  },
   vite: {
     plugins: [checkPosts(), ditherBanners(), feedDevServer(), bilheteImagesDev(), painelDev()]
   },
@@ -99,7 +94,6 @@ export default defineConfig({
     config(md) {
       md.use(footnote)
       md.use(codeTitle)
-      md.use(containerLabels)
       md.use(imageDimensions, process.cwd())
       md.use(figures)
     }
@@ -120,11 +114,11 @@ export default defineConfig({
       `User-agent: *\nAllow: /\n\nSitemap: ${site.url.replace(/\/$/, '')}/sitemap.xml\n`
     )
   },
-  /* título da aba e descrição vêm do post (titulo e subtitulo), nos dois idiomas */
+  /* título da aba e descrição vêm do post (titulo e subtitulo) */
   transformPageData(pageData) {
     /* post criado com o npm run dev já ligado: o VitePress ainda não o conhece em "rewrites" e o trataria como página comum */
     pageData.relativePath = pageData.relativePath.replace(/^conteudo\/posts\//, 'posts/')
-    const info = pageInfo(pageData.relativePath, pageData.params)
+    const info = pageInfo(pageData.relativePath)
     const t = info.title ?? pageData.frontmatter.titulo
     if (t) pageData.title = String(t)
     if (info.description) pageData.description = info.description

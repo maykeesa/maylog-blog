@@ -11,7 +11,7 @@
 
 <br>
 
-O maylog é um weblog no sentido antigo: um registro. Cada post tem número, data, tema e título, e o site lista tudo como um arquivo de log. Os textos são arquivos Markdown, e o resultado é um site estático em português e inglês, feito com VitePress, Vue e TypeScript.
+O maylog é um weblog no sentido antigo: um registro. Cada post tem número, data, tema e título, e o site lista tudo como um arquivo de log. Os textos são arquivos Markdown, e o resultado é um site estático feito com VitePress, Vue e TypeScript.
 
 <p align="center">
   <img src=".github/prints/inicio.webp" width="720" alt="Página inicial do maylog no tema claro, com um vulcão pontilhado, o último bilhete e a lista das entradas recentes"/>
@@ -24,7 +24,6 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 * Três temas: white, dark e sepia
 * Tamanho da página ajustado à tela, ou escolhido pelo leitor
 * Sumário com progresso de leitura
-* Versão em inglês do site, com tradução opcional por post
 
 <p align="center">
   <img src=".github/prints/temas.webp" alt="O mesmo post nos temas white, dark e sepia, lado a lado"/>
@@ -87,7 +86,6 @@ maylog-blog/
 │   ├── bilhetes/      ← textos curtos, um arquivo por bilhete, em pastas por ano
 │   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
 │   └── site.yml       ← textos, links e opções do site
-├── en/                ← páginas em inglês
 ├── api/               ← funções da Vercel: contador de visitas, artista mais ouvido e painel de escrita
 ├── scripts/           ← o que busca os textos antes do build e o que gera o ícone
 ├── public/            ← ícones e cores dos comentários

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
 import type { Bilhete } from '../data/bilhetes.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import BilheteInfo from './BilheteInfo.vue'
 import MidiaList from './MidiaList.vue'
 
@@ -11,12 +11,11 @@ import MidiaList from './MidiaList.vue'
   o que tem foto, com uma miniatura em preto e branco ao lado. O resto fica na página dos bilhetes.
 */
 const { bilhete } = defineProps<{ bilhete: Bilhete }>()
-const { t, href } = useI18n()
 
 const CURTO = 200
 const curto = computed(() => bilhete.letras <= CURTO)
 const inteiro = computed(() => curto.value && !bilhete.fotos)
-const link = computed(() => withBase(`${href('/bilhetes')}#${bilhete.id}`))
+const link = computed(() => withBase(`${'/bilhetes'}#${bilhete.id}`))
 </script>
 
 <template>

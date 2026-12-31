@@ -26,7 +26,7 @@ const POR_TIPO: Record<TipoMidia, CampoMidia[]> = {
   site: ['autor', 'link'],
   link: ['link']
 }
-const OPCOES: Option[] = Object.entries(TIPOS).map(([value, nomes]) => ({ value, label: nomes.pt }))
+const OPCOES: Option[] = Object.entries(TIPOS).map(([value, label]) => ({ value, label }))
 const tipo = computed<string | null>({
   get: () => midia.value.tipo,
   set: (v) => {

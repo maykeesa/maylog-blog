@@ -10,7 +10,7 @@ import { dataValida, enderecoValido, TOPO } from './regras.js'
     posts/003-meu-texto/_index.md   alteração em rascunho: o site continua com o index.md
     posts/_003-meu-texto/index.md   saiu do site; ao voltar, recupera o mesmo número e o mesmo endereço
   O número e a data são dados na primeira publicação. As fotos ficam em imagens/ e banner/, dentro da pasta, e
-  mudam de lugar com ela. A versão em inglês (index.en.md) acompanha a pasta, e o painel não mexe no texto dela.
+  mudam de lugar com ela.
 */
 
 const PASTA = 'posts'

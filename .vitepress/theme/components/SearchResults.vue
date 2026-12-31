@@ -1,29 +1,22 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
-import type { Post } from '../data/posts.data'
+import { data as posts, type Post } from '../data/posts.data'
 import { parse, search, segments, snippet, termsFor, type Field } from '../lib/search'
 import { useSearch } from '../composables/useSearch'
 import { useSearchText } from '../composables/useSearchText'
-import { useI18n } from '../composables/useI18n'
-import type { I18nKey } from '../lib/i18n'
+import { t, entries, type Chave } from '../lib/textos'
 import HighlightText from './HighlightText.vue'
 
 const { query, clear } = useSearch()
 const { texts, failed, load } = useSearchText()
-const { t, entries, href, posts, lang } = useI18n()
 
 const q = computed(() => query.value.trim())
-const fieldName = (f: Field) => t(`f.${f}` as I18nKey)
+const fieldName = (f: Field) => t(`f.${f}` as Chave)
 /* sem o texto completo (ainda carregando, ou sem conexão), avisa que a busca não olha dentro dos posts */
 const notice = computed(() => (texts.value !== null ? '' : t(failed.value ? 'res.failed' : 'res.loading')))
 
-/* texto completo do post no idioma mostrado (em inglês, a tradução quando existe) */
-function textOf(p: Post): string {
-  const entry = texts.value?.[p.n]
-  if (!entry) return ''
-  return lang.value === 'en' && !p.ptOnly && entry.en ? entry.en : entry.pt
-}
+const textOf = (p: Post) => texts.value?.[p.n] ?? ''
 
 onMounted(load)
 
@@ -36,7 +29,7 @@ const rows = computed(() => {
     tags: termsFor(crit, 'tags'),
     texto: termsFor(crit, 'texto')
   }
-  return search(posts.value, query.value, textOf).map(({ post, where }) => ({
+  return search(posts, query.value, textOf).map(({ post, where }) => ({
     post,
     dateHit: where.includes('data'),
     tema: segments(post.tema, terms.tema),
@@ -70,7 +63,7 @@ const rows = computed(() => {
       </li>
     </ul>
     <p v-if="!rows.length" class="empty">
-      {{ t('res.none', { q }) }} <a :href="withBase(href('/arquivos'))">{{ t('res.archive') }}</a>.
+      {{ t('res.none', { q }) }} <a :href="withBase('/arquivos')">{{ t('res.archive') }}</a>.
     </p>
   </section>
 </template>

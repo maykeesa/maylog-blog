@@ -7,15 +7,12 @@ export interface Rede {
   assunto: string
   nome: string
   usuario: string
-  usuarioEn?: string
   url: string
 }
 
 export interface Par {
   rotulo: string
   valor: string
-  rotuloEn?: string
-  valorEn?: string
 }
 
 /* períodos do stats.fm: 4 semanas, 6 meses e desde sempre */
@@ -36,7 +33,6 @@ export interface Site {
   autor: string
   url: string
   frase: string
-  fraseEn: string
   agora: { atualizado: string; itens: ItemAgora[] }
   previa: { imagem: 'pontilhado' | 'foto' | 'foto-pb' }
   acompanho: { nome: string; onde: string; url: string }[]
@@ -46,9 +42,4 @@ export interface Site {
   comentarios: { ativo: boolean; repo: string; repoId: string; categoria: string; categoriaId: string }
   ficha: Par[]
   colofao: Par[]
-}
-
-/* escolhe o rótulo e o valor no idioma pedido */
-export function par(p: Par, lang: 'pt' | 'en') {
-  return lang === 'en' ? { rotulo: p.rotuloEn ?? p.rotulo, valor: p.valorEn ?? p.valor } : { rotulo: p.rotulo, valor: p.valor }
 }

@@ -22,7 +22,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /* imagens citadas no post com % no nome: o Vite não consegue publicar arquivos assim */
 function badImageNames(dir: string): string[] {
-  const texts = ['index.md', 'index.en.md'].map((f) => path.join(dir, f)).filter((f) => fs.existsSync(f))
+  const texts = [path.join(dir, 'index.md')].filter((f) => fs.existsSync(f))
   const all = texts.map((f) => fs.readFileSync(f, 'utf8')).join('\n')
   return fs
     .readdirSync(dir, { recursive: true, encoding: 'utf8' })

@@ -38,16 +38,13 @@ function list<T>(v: unknown, name: string, to: (item: Raw) => T): T[] {
 
 const toPar = (p: Raw): Par => ({
   rotulo: str(p.rotulo),
-  valor: str(p.valor),
-  rotuloEn: opt(p.rotulo_en),
-  valorEn: opt(p.valor_en)
+  valor: str(p.valor)
 })
 
 const toRede = (r: Raw): Rede => ({
   assunto: str(r.assunto),
   nome: str(r.nome),
   usuario: str(r.usuario),
-  usuarioEn: opt(r.usuario_en),
   url: str(r.url)
 })
 
@@ -91,7 +88,6 @@ function parse(raw: Raw): { site: Site; avisos: string[] } {
     autor: str(s.autor),
     url: str(s.url),
     frase: str(s.frase),
-    fraseEn: str(s.frase_en || s.frase),
     agora: { atualizado: str(agora.atualizado), itens: list(agora.itens, 'agora.itens', (p) => toAgora(p, avisos)) },
     previa: { imagem: imagem ?? 'pontilhado' },
     acompanho: list(raw.acompanhando, 'acompanhando', (c) => ({ nome: str(c.nome), onde: str(c.onde), url: str(c.url) })),

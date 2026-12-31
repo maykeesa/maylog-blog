@@ -2,14 +2,13 @@
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
 import type { Post } from '../data/posts.data'
-import { useI18n } from '../composables/useI18n'
+import { t } from '../lib/textos'
 import { useSerie } from '../composables/useSerie'
 import Section from './Section.vue'
 
 /* No começo do post: o nome da série e a lista das partes. Com uma parte só, fica apenas a barra.
    Se o post também tem sumário, a lista começa fechada, para o texto não ficar lá embaixo. */
 const { post } = defineProps<{ post: Post }>()
-const { t } = useI18n()
 const { partes, indice } = useSerie(() => post)
 
 const nome = computed(() => `${t('serie.name')} ${post.serie}`)
