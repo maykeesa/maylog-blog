@@ -2,7 +2,7 @@ import { createMarkdownRenderer, type SiteConfig } from 'vitepress'
 import { readBilhetes } from '../../leitura/readBilhetes'
 import { renderBilhete } from '../../saida/bilhetes'
 import { semImagens, separarAutor } from '../lib/bilheteTexto'
-import { plain } from './plainText'
+import { plain, plainComQuebras } from './plainText'
 import type { Midia } from '../lib/midias'
 
 export interface Bilhete {
@@ -10,7 +10,7 @@ export interface Bilhete {
   data: string
   hora: string
   html: string
-  texto: string // texto puro, para a imagem dos stories
+  texto: string // texto puro, com as quebras de linha, para a imagem dos stories
   letras: number // tamanho do texto, sem contar imagens e legendas
   autor?: string // de uma citação que termina com "— autor"
   midias: Midia[]
@@ -48,7 +48,7 @@ export default {
           data: b.data,
           hora: b.hora,
           html: await renderBilhete(md, b),
-          texto: plain(corpo),
+          texto: plainComQuebras(corpo),
           letras: [...plain(texto)].length,
           autor: autor && plain(autor),
           midias: b.midias,

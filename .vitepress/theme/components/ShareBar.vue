@@ -4,6 +4,7 @@ import type { Post } from '../data/posts.data'
 import { data as site } from '../data/site.data'
 import { useImpressao } from '../composables/useImpressao'
 import { useTheme } from '../composables/useTheme'
+import { arrumarQuebras } from '../data/plainText'
 import { trechoSelecionado } from '../lib/selecao'
 import Compartilhar from './Compartilhar.vue'
 import StoryModal from './StoryModal.vue'
@@ -20,7 +21,8 @@ const story = shallowRef<{ quote: string; fromSelection: boolean } | null>(null)
 /* se o leitor selecionou um trecho do post antes de clicar, ele vira a citação */
 function openStory() {
   const trecho = trechoSelecionado(texto())
-  const bq = texto()?.querySelector('blockquote')?.textContent?.trim()
+  /* innerText: as quebras como aparecem na página, não as do HTML */
+  const bq = arrumarQuebras(texto()?.querySelector('blockquote')?.innerText ?? '')
   story.value = { quote: trecho || bq || post.subtitulo || post.resumo, fromSelection: !!trecho }
 }
 </script>

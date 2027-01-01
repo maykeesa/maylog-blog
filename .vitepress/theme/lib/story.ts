@@ -149,30 +149,49 @@ export interface StoryLabels {
 /* a área entre a barra cinza e o rodapé */
 const M = 72, W = 1080 - 2 * M, TOPO = 462, BASE = 1520
 
-/* quebra o texto em linhas cuja largura depende da altura em que estão, para ele contornar a foto */
+/* entre parágrafos, a linha vazia ocupa só metade da altura de uma linha */
+const VAZIA = 0.5
+const altura = (lines: string[], lh: number) => lines.reduce((h, l) => h + (l ? lh : lh * VAZIA), 0)
+
+/*
+  Quebra o texto em linhas, mantendo as quebras e os parágrafos de quem escreveu (uma linha vazia entre eles).
+  A largura depende da altura em que a linha está, para o texto contornar a foto.
+*/
 function contornar(ctx: CanvasRenderingContext2D, text: string, lh: number, inicio: number, larguraEm: (y: number) => number) {
   const lines: string[] = []
-  let cur = ''
   let cabe = true
-  for (const w of text.split(/[^\S\u00a0]+/)) {
-    const larguraDaLinha = () => larguraEm(inicio + lines.length * lh)
-    const t = cur ? `${cur} ${w}` : w
-    if (cur && ctx.measureText(t).width > larguraDaLinha()) {
-      lines.push(cur)
-      cur = w
-    } else cur = t
-    if (ctx.measureText(cur).width > larguraDaLinha()) cabe = false
+  if (!text) return { lines, cabe }
+  for (const linha of text.split('\n')) {
+    const larguraDaLinha = () => larguraEm(inicio + altura(lines, lh))
+    let cur = ''
+    /* o espaço \u00a0 não separa palavras */
+    for (const w of linha.split(/[^\S\u00a0]+/)) {
+      const t = cur ? `${cur} ${w}` : w
+      if (cur && ctx.measureText(t).width > larguraDaLinha()) {
+        lines.push(cur)
+        cur = w
+      } else cur = t
+      if (ctx.measureText(cur).width > larguraDaLinha()) cabe = false
+    }
+    lines.push(cur)
   }
-  if (cur) lines.push(cur)
   return { lines, cabe }
 }
+
+/* escreve as linhas a partir de `y`, a base da primeira */
+function escrever(ctx: CanvasRenderingContext2D, lines: string[], y: number, lh: number) {
+  lines.forEach((l, i) => ctx.fillText(l, M, y + altura(lines.slice(0, i), lh)))
+}
+
+/* texto corrido, para quando as quebras não deixam o texto caber inteiro */
+const corrido = (texto: string) => texto.replace(/\n+/g, ' ')
 
 /*
   Bilhete com foto, que sai sempre inteira:
     - quadrada, 4:3 ou em pé: fica à direita, e o texto contorna, ao lado e depois embaixo dela
     - larga: ocupa a largura toda, com o texto em cima
     - sem texto: a foto ocupa o espaço todo
-  O texto usa a maior letra que cabe.
+  O texto usa a maior letra que cabe; se nem na menor couber com as quebras, sai corrido.
 */
 function drawBilheteFoto(ctx: CanvasRenderingContext2D, foto: HTMLCanvasElement, o: { texto: string; aspas: boolean; assinatura: string[]; cores: (typeof T)[StoryTheme] }) {
   const prop = foto.width / foto.height
@@ -191,32 +210,34 @@ function drawBilheteFoto(ctx: CanvasRenderingContext2D, foto: HTMLCanvasElement,
   const larga = prop >= 1.5
   const VAO = larga ? 64 : 44
   const larguras = larga ? [Math.min(W, maxW)] : [480, 440, 400, 360].map((w) => Math.min(w, maxW, 620 * prop))
-  type Plano = { size: number; lh: number; lines: string[]; fw: number; fh: number; textoH: number; altura: number }
-  const planejar = (size: number, fw: number): Plano & { cabe: boolean } => {
+  type Plano = { size: number; lh: number; lines: string[]; fw: number; fh: number; textoH: number; total: number }
+  const planejar = (texto: string, size: number, fw: number): Plano & { cabe: boolean } => {
     ctx.font = `italic 400 ${size}px ${SERIF}`
     const lh = Math.round(size * 1.3)
     const fh = fw / prop
     /* a linha só volta à largura toda quando passa da foto com folga */
     const larguraEm = (y: number) => (!larga && y < fh + 30 ? W - fw - VAO : W)
-    const { lines, cabe } = contornar(ctx, o.texto, lh, aspas, larguraEm)
-    const textoH = aspas + lines.length * lh
-    const altura = larga ? textoH + VAO + fh : Math.max(textoH, fh)
-    return { size, lh, lines, fw, fh, textoH, altura, cabe: cabe && altura <= livre }
+    const { lines, cabe } = contornar(ctx, texto, lh, aspas, larguraEm)
+    const textoH = aspas + altura(lines, lh)
+    const total = larga ? textoH + VAO + fh : Math.max(textoH, fh)
+    return { size, lh, lines, fw, fh, textoH, total, cabe: cabe && total <= livre }
   }
   let plano: Plano | undefined
-  for (let size = 72; !plano && size >= 34; size -= 2) {
-    plano = larguras.map((fw) => planejar(size, fw)).find((x) => x.cabe)
+  for (const texto of [o.texto, corrido(o.texto)]) {
+    for (let size = 72; !plano && size >= 34; size -= 2) {
+      plano = larguras.map((fw) => planejar(texto, size, fw)).find((x) => x.cabe)
+    }
   }
   if (!plano) {
-    plano = planejar(34, larguras[larguras.length - 1])
+    plano = planejar(corrido(o.texto), 34, larguras[larguras.length - 1])
     const paraTexto = livre - aspas - (larga ? VAO + plano.fh : 0)
     plano.lines = cortar(ctx, plano.lines, Math.floor(paraTexto / plano.lh), W)
-    plano.textoH = aspas + plano.lines.length * plano.lh
-    plano.altura = livre
+    plano.textoH = aspas + altura(plano.lines, plano.lh)
+    plano.total = livre
   }
 
-  const { size, lh, lines, fw, fh, textoH, altura } = plano
-  const y0 = TOPO + (livre - altura) / 2
+  const { size, lh, lines, fw, fh, textoH, total } = plano
+  const y0 = TOPO + (livre - total) / 2
   /* ao lado de uma foto mais alta, o texto curto fica no meio dela */
   const textoY = y0 + (!larga && textoH < fh ? (fh - textoH) / 2 : 0)
   if (o.aspas) {
@@ -226,11 +247,11 @@ function drawBilheteFoto(ctx: CanvasRenderingContext2D, foto: HTMLCanvasElement,
   }
   ctx.fillStyle = o.cores.ink
   ctx.font = `italic 400 ${size}px ${SERIF}`
-  lines.forEach((l, i) => ctx.fillText(l, M, textoY + aspas + lh * (i + 0.78)))
-  if (larga) ctx.drawImage(foto, M + (W - fw) / 2, y0 + altura - fh, fw, fh)
+  escrever(ctx, lines, textoY + aspas + lh * 0.78, lh)
+  if (larga) ctx.drawImage(foto, M + (W - fw) / 2, y0 + total - fh, fw, fh)
   /* o topo da foto acompanha o topo das letras */
   else ctx.drawImage(foto, M + W - fw, y0 + (textoH < fh ? 0 : lh * 0.12), fw, fh)
-  assinar(y0 + altura)
+  assinar(y0 + total)
 
   function assinar(y: number) {
     ctx.fillStyle = o.cores.muted
@@ -362,23 +383,29 @@ export async function drawStory(
     let lines: string[] = [], lh = 100
     /* maior letra em que o texto cabe na altura pedida, até a menor de todas */
     let fonte = ''
-    const fit = (height: number, size = 78) => {
+    const fit = (texto: string, height: number, size: number, menor: number) => {
       do {
         ctx.font = fonte = `italic 400 ${size}px ${SERIF}`
         lh = Math.round(size * 1.28)
-        lines = wrap(ctx, opts.quote, W)
+        lines = contornar(ctx, texto, lh, 0, () => W).lines
         size -= 4
-      } while (lines.length * lh > height && size >= 46)
-      return lines.length * lh <= height
+      } while (altura(lines, lh) > height && size >= menor)
+      return altura(lines, lh) <= height
     }
     const extra = Math.max(0, assinatura.length - 1) * 44
     let room = 480 - extra
-    const withArt = opts.imagem && (fit(room) || !opts.bilhete)
-    if (!withArt) fit((room = 790 - extra), opts.imagem ? 78 : 94)
+    /* se as quebras não deixam caber, o texto sai corrido; sem a imagem, antes disso a letra ainda diminui */
+    const comQuebras = opts.imagem && fit(opts.quote, room, 78, 46)
+    const withArt = comQuebras || (opts.imagem && !opts.bilhete)
+    if (!withArt) {
+      room = 790 - extra
+      const maior = opts.imagem ? 78 : 94
+      if (!fit(opts.quote, room, maior, 34)) fit(corrido(opts.quote), room, maior, 34)
+    } else if (!comQuebras) fit(corrido(opts.quote), room, 78, 46)
     /* trecho longo demais mesmo na letra menor: termina em "…" antes da imagem */
-    lines = cortar(ctx, lines, Math.floor(room / lh), W)
+    if (altura(lines, lh) > room) lines = cortar(ctx, lines, Math.floor(room / lh), W)
     /* sem a imagem, o conjunto fica no meio do espaço */
-    const desce = withArt ? 0 : Math.max(0, (room - lines.length * lh) / 2 - 20)
+    const desce = withArt ? 0 : Math.max(0, (room - altura(lines, lh)) / 2 - 20)
     if (opts.quote) {
       ctx.fillStyle = c.link
       ctx.font = `700 240px ${SERIF}`
@@ -387,10 +414,8 @@ export async function drawStory(
     let qy = (opts.quote ? 690 : 440) + desce
     ctx.font = fonte
     ctx.fillStyle = c.ink
-    for (const l of lines) {
-      ctx.fillText(l, M, qy)
-      qy += lh
-    }
+    escrever(ctx, lines, qy, lh)
+    qy += altura(lines, lh)
     ctx.fillStyle = c.muted
     ctx.font = `400 32px ${MONO}`
     assinatura.forEach((l, i) => ctx.fillText(l, M, qy + 30 + i * 44))

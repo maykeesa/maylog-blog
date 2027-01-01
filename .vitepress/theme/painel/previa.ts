@@ -3,7 +3,7 @@ import type { MarkdownRenderer } from 'vitepress'
 import { IMAGEM } from '../../../api/_painel/regras'
 import { figures } from '../../markdown/figures'
 import type { Bilhete } from '../data/bilhetes.data'
-import { plain } from '../data/plainText'
+import { plain, plainComQuebras } from '../data/plainText'
 import { galerias, semImagens, separarAutor, withBreaks } from '../lib/bilheteTexto'
 import { conferir } from './formulario'
 import { emOutraAba } from './emOutraAba'
@@ -34,7 +34,7 @@ export function montarPrevia(arquivo: string, caminho: string | undefined, quand
     bilhete: {
       ...quando,
       html: emOutraAba(galerias(md.render(withBreaks(comFotos(corpo, pasta))))),
-      texto: plain(semAutor),
+      texto: plainComQuebras(semAutor),
       letras: [...plain(texto)].length,
       autor: autor && plain(autor),
       midias,
