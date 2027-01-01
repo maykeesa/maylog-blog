@@ -8,7 +8,6 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 Antes, fechar e abrir o site, para pegar a versão nova.
 
-- [ ] Seleção nos bilhetes: selecionar um trecho e tocar em "imagem para stories". No topo da imagem deve aparecer "trecho de um bilhete". Se vier o bilhete inteiro, o Safari está desfazendo a seleção no toque.
 - [ ] Impressão: tocar em "imprimir ou pdf" pelo atalho da tela inicial, em um post e em um bilhete. Se a janela não abrir ali, tentar pelo Safari.
 - [ ] Tema: trocar o tema no painel e ver se o site acompanha, abrindo cada um pelo seu atalho da tela inicial. Pelo navegador é um tema só para os dois; nos atalhos, o iPhone pode guardar um para cada.
 
