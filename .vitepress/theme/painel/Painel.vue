@@ -23,7 +23,7 @@ const ABAS = ['site', 'bilhetes', 'arquivos'] as const
 type Aba = (typeof ABAS)[number]
 type Tipo = Exclude<Aba, 'site'>
 const NOMES: Record<Tipo, string> = { bilhetes: 'bilhete', arquivos: 'registro' }
-const aba = shallowRef<Aba>('bilhetes')
+const aba = shallowRef<Aba>('site')
 const editando = shallowRef<{ tipo: Tipo; original?: Item }>()
 
 /* o editor entra no histórico, para o botão de voltar do celular fechar o editor e não o painel */
