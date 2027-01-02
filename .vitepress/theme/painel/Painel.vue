@@ -234,9 +234,7 @@ function aoApagar() {
 .painel .marca {
   margin-right: auto;
   font-size: 28px;
-}
-.marca :deep(.log) {
-  font-size: 11px;
+  --log: 0.389em;
 }
 /* o mesmo menu do site: a aba atual em negrito, com » */
 nav {

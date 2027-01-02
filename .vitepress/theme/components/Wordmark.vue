@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 
-/* O logo maylog_, com o cursor piscando, que leva para a home. O tamanho vem de quem usa. */
+/* O logo maylog_, com o cursor piscando, que leva para a home. O tamanho vem de quem usa, e o "log" é sempre pequeno ao lado do "may". */
 </script>
 
 <template>
@@ -26,6 +26,7 @@ import { withBase } from 'vitepress'
 }
 .wordmark .log {
   font-weight: 400;
+  font-size: var(--log, 0.318em);
 }
 .cursor {
   display: inline-block;
@@ -43,6 +44,7 @@ import { withBase } from 'vitepress'
 }
 @media (max-width: 560px) {
   .wordmark {
+    --log: 0.389em;
     font-size: 36px;
   }
 }

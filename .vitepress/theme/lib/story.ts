@@ -293,12 +293,12 @@ export async function drawStory(
   ctx.fillStyle = c.bg
   ctx.fillRect(0, 0, 1080, 1920)
 
-  /* logo */
+  /* logo: o "log" pequeno, como no topo do site */
   ctx.fillStyle = c.ink
   ctx.font = `700 64px ${MONO}`
   ctx.fillText('may', M, 300)
   const w1 = ctx.measureText('may').width
-  ctx.font = `400 64px ${MONO}`
+  ctx.font = `400 25px ${MONO}`
   ctx.fillText('log', M + w1, 300)
   ctx.fillRect(M + w1 + ctx.measureText('log').width + 6, 306, 34, 7)
 
