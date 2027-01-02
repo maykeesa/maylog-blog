@@ -20,8 +20,8 @@ await sharp(Buffer.from(svg), { density: 300 }).resize(32, 32, { kernel: 'neares
 
 /* tela inicial: 180 para o iPhone, 192 e 512 para os manifests */
 const inicial = (desenho, tamanho, arquivo) => sharp(Buffer.from(desenho), { density: 1200 }).resize(tamanho, tamanho, { kernel: 'nearest' }).png().toFile(`public/${arquivo}.png`)
-/* o do painel é o "m" com o cursor */
-const painel = faviconSvg(ink, paper, 'cursor')
+/* o do painel é a janela com "m_" */
+const painel = faviconSvg(ink, paper, 'janela')
 await inicial(painel, 180, 'painel-touch-icon')
 for (const t of [192, 512]) {
   await inicial(svg, t, `icone-${t}`)

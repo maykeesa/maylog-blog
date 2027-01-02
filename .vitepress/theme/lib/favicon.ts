@@ -1,30 +1,32 @@
 /*
   Favicon do maylog (opção 4a): um "m" arredondado vazado sobre um degradê pontilhado, 16×16.
   O mesmo desenho gera o SVG da aba (que troca de cor com o tema) e o PNG do celular.
-  O painel (/admin) tem um ícone próprio na tela inicial: o "m" com o cursor embaixo.
+  O painel (/admin) tem um ícone próprio na tela inicial: uma janela com "m_" dentro, sobre o mesmo pontilhado.
 */
 
 const M_ROUND = ['xx.xxx..xxx.', 'xxx..xxx..xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx', 'xx...xx...xx']
-/* o "maylog_" do topo do painel, resumido: o "m" com o cursor embaixo */
-const M_CURSOR = [
-  'xxxxxx.xxxx.',
-  'xx..xxx..xx.',
-  'xx..xx...xx.',
-  'xx..xx...xx.',
-  'xx..xx...xx.',
-  'xx..xx...xx.',
-  '............',
-  '............',
+/* uma janela com "m_" dentro: o maylog visto pelo lado de quem escreve */
+const JANELA = [
   'xxxxxxxxxxxx',
+  'x.x.xxxxxxxx',
+  'xxxxxxxxxxxx',
+  'x..........x',
+  'x.xxxxx....x',
+  'x.x.x.x....x',
+  'x.x.x.x....x',
+  'x.x.x.x....x',
+  'x.x.x.x.xx.x',
+  'x..........x',
   'xxxxxxxxxxxx'
 ]
-const DESENHOS = { m: { linhas: M_ROUND, y: 4 }, cursor: { linhas: M_CURSOR, y: 3 } }
+/* fechado: o pontilhado fica só em volta, sem entrar no desenho */
+const DESENHOS = { m: { linhas: M_ROUND, y: 4, fechado: false }, janela: { linhas: JANELA, y: 3, fechado: true } }
 type Desenho = keyof typeof DESENHOS
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 /* true = tinta, false = papel */
 export function faviconGrid(desenho: Desenho = 'm'): boolean[][] {
-  const { linhas, y: topo } = DESENHOS[desenho]
+  const { linhas, y: topo, fechado } = DESENHOS[desenho]
   const g: boolean[][] = []
   for (let y = 0; y < 16; y++) {
     g.push([])
@@ -40,7 +42,7 @@ export function faviconGrid(desenho: Desenho = 'm'): boolean[][] {
         g[y][x] = false
         continue
       }
-      let near = false
+      let near = fechado && x >= 2 && x < 14 && !!linhas[y - topo]
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (letter(x + dx, y + dy)) near = true
       if (near) g[y][x] = true
     }
