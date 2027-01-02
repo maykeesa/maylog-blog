@@ -8,7 +8,8 @@
     "dev": "vitepress dev",
     "build": "node scripts/conteudo.mjs && vitepress build",
     "preview": "vitepress preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node scripts/testar.mjs"
   },
   "repository": {
     "type": "git",

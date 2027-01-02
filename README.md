@@ -88,7 +88,8 @@ maylog-blog/
 │   ├── cenas/         ← imagens da página inicial, da 404 e da página sobre
 │   └── site.yml       ← textos, links e opções do site (os textos e links também se editam no painel)
 ├── api/               ← funções da Vercel: contador de visitas, artista mais ouvido e painel de escrita
-├── scripts/           ← o que busca os textos antes do build e o que gera o ícone
+├── scripts/           ← o que busca os textos antes do build, o que gera os ícones e o que roda os testes
+├── testes/            ← testes das regras do painel e do contador (npm test)
 ├── public/            ← ícones e cores dos comentários
 └── .vitepress/
     ├── config.ts      ← configuração do site
