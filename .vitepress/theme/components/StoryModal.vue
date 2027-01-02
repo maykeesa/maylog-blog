@@ -165,21 +165,24 @@ const tip = computed(() => {
   z-index: 30;
   background: rgba(0, 0, 0, 0.45);
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
 }
 .modal {
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--ink);
   border: 1px solid var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
   width: min(720px, 100%);
   max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
 }
+/* a barra com o × fica parada; só o conteúdo rola */
 .modal-bar {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -200,6 +203,9 @@ const tip = computed(() => {
   grid-template-columns: auto 1fr;
   gap: 20px;
   padding: 16px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .story-prev img,
 .story-prev:empty {
