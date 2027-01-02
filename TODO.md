@@ -4,19 +4,6 @@ O que ficou para depois. Apague o item quando terminar.
 
 O site está em https://maylog.net (domínio no Squarespace, `www` redirecionando para ele; hospedagem, contador e painel na Vercel), publicado sozinho a cada `git push` e a cada mudança no `maylog-content` que não seja só de rascunho. É lá que o painel (`/admin`) grava.
 
-## testar no iPhone
-
-Antes, fechar e abrir o site, para pegar a versão nova.
-
-- [ ] Tema: trocar o tema no painel e ver se o site acompanha, abrindo cada um pelo seu atalho da tela inicial. Pelo navegador é um tema só para os dois; nos atalhos, o iPhone pode guardar um para cada.
-
-## testar no painel do site
-
-Em `maylog.net/admin`, porque só lá dá para ver o salvamento pelo GitHub.
-
-- [ ] Aba site: mudar algo pequeno no "agora" (como o humor) e publicar. Em um ou dois minutos, a home deve mostrar o texto novo e a data de hoje no canto do bloco.
-- [ ] Terminar de testar os registros: publicar um novo, mudar o título antes de publicar, tirar do site e apagar. Criar um rascunho e editar um publicado já funcionaram lá; ao salvar o próximo rascunho, ver se o campo "início" veio preenchido.
-
 ## quando houver a primeira série
 
 As séries já funcionam pelo campo `serie` no topo do post. Outras melhorias devem aparecer com o uso.
