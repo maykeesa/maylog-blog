@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { ehRobo } from './_robos.js'
 
 /*
   Contador de visitas do rodapé, rodando como função da Vercel em maylog.net/api/contador.
@@ -6,6 +7,7 @@ import { Redis } from '@upstash/redis'
     POST ?novo=1            → soma uma visita e um visitante (primeira vez daquele navegador)
     POST ?novo=1&visita=0   → soma só o visitante (a visita desta sessão já tinha sido contada)
     GET                     → só lê os totais
+  Os robôs que se identificam (_robos.ts) recebem os totais, mas não contam.
   Sempre devolve {"count": visitantes, "visitas": visitas}.
 
   Quem decide se o visitante é novo é o próprio navegador (um sinal no localStorage),
@@ -30,6 +32,7 @@ function reply(visitantes: unknown, visitas: unknown) {
 }
 
 export async function POST(request: Request) {
+  if (ehRobo(request.headers.get('user-agent'))) return GET()
   const params = new URL(request.url).searchParams
   const novo = params.get('novo') === '1'
   const visita = params.get('visita') !== '0'
