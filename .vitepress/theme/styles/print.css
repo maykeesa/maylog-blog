@@ -34,6 +34,12 @@
   html {
     zoom: 1 !important;
   }
+  /* o iPhone amplia a página em 16% e usa margens maiores: reduzido, cabe por página o mesmo que no PC */
+  @supports (-webkit-touch-callout: none) {
+    html {
+      zoom: 0.8 !important;
+    }
+  }
   body {
     font-size: 11.5pt;
     line-height: 1.55;
@@ -62,9 +68,10 @@
   .bilhete .share {
     display: none !important;
   }
-  .a-imprimir {
-    padding: 0;
-    outline: 0;
+  /* o Safari imprime a cor de fundo; o contorno é o de quem chegou pelo link do bilhete */
+  .bilhete.a-imprimir {
+    background: none !important;
+    outline: 0 !important;
   }
   .a-imprimir > .wordmark {
     margin-bottom: 20pt;
