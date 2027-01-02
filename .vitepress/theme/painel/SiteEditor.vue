@@ -92,7 +92,7 @@ async function publicar() {
     <Section id="painel-geral" class="secao" label="geral" fechada>
       <CampoLinha v-model="form.frase" nome="frase" placeholder="embaixo da logo" />
       <div class="extra">
-        <FilterDropdown v-model="form.imagem" label="imagem dos posts" title="nas prévias e nos stories" :options="OPCOES_IMAGEM" />
+        <FilterDropdown v-model="form.imagem" label="imagem dos posts" title="nas prévias, nos stories e no link dos bilhetes" :options="OPCOES_IMAGEM" />
       </div>
     </Section>
 

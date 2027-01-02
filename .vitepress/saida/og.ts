@@ -3,7 +3,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
 import { readContent } from '../leitura/readContent'
-import { ditherOutput, previewOutput } from './banners'
+import { bestCrop, bestDither } from './autoDither'
+import { BANNER_H, BANNER_W, ditherOutput, previewOutput } from './banners'
 import { coverOf } from '../leitura/postCover'
 import { readPost, type ParsedPost } from '../leitura/readPost'
 import { bilheteFiles, bilhetePorId, readBilhetes, type BilheteFile } from '../leitura/readBilhetes'
@@ -18,7 +19,7 @@ const site = readContent()
   - No build, gera og/<pasta> (1200×630) para cada post: o banner ou a primeira imagem do texto,
     em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo/site.yml, ou a
     cena fixa do post quando não há imagem, com a marca maylog_ no canto. og/site.png serve as outras páginas.
-  - Para cada bilhete, gera og/bilhete-<id>: a primeira foto dele, em cores, ou uma cena.
+  - Para cada bilhete, gera og/bilhete-<id>: a primeira foto dele, no mesmo estilo dos posts, ou uma cena.
   - Em cada página, escreve as tags Open Graph: título, descrição, imagem e endereço.
 */
 
@@ -66,7 +67,7 @@ function metaBilhete(b: BilheteFile) {
   return {
     titulo: comeco(texto, 60) || `bilhete de ${b.data.split('-').reverse().join('.')}`,
     descricao: comeco(texto, 200) || aspasCurvas(foto?.alt ?? '') || site.frase,
-    imagem: `bilhete-${b.id}.${foto ? 'jpg' : 'png'}`,
+    imagem: `bilhete-${b.id}.${foto && site.previa.imagem !== 'pontilhado' ? 'jpg' : 'png'}`,
     foto: foto?.file
   }
 }
@@ -116,6 +117,13 @@ async function postBits(folder: string, m: Meta): Promise<Bits> {
   return cenaFixa(m.n)
 }
 
+/* a foto do bilhete em pontilhado, com o corte escolhido como nos banners */
+async function fotoBits(file: string): Promise<Bits> {
+  const foto = await sharp(file).rotate().resize(1400, 1400, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
+  const { bits } = await bestDither(foto, await bestCrop(foto, BANNER_W / BANNER_H), BANNER_W, BANNER_H)
+  return { bits, w: BANNER_W, h: BANNER_H }
+}
+
 /* sempre a mesma cena para o mesmo número */
 async function cenaFixa(numero: string): Promise<Bits> {
   const list = homeScenes()
@@ -128,10 +136,9 @@ function hex(c: string) {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
 }
 
-/* a marca maylog_, com o "log" pequeno como no topo do site, e o que vier depois dela */
-const LETRA = 34 * 0.6, LOG = 13
-const marca = (label: string) => `may<tspan font-size="${LOG}" font-weight="400">log</tspan>_${label}`
-const larguraDaMarca = (label: string) => Math.round(36 + (4 + label.length) * LETRA + 3 * LOG * 0.6)
+/* a marca maylog_ e o que vier depois dela; aqui o "log" não é pequeno como no site, porque sumiria na prévia do WhatsApp */
+const marca = (label: string) => `maylog_${label}`
+const larguraDaMarca = (label: string) => Math.round(36 + (7 + label.length) * 34 * 0.6)
 
 const badge = (label: string) =>
   Buffer.from(
@@ -142,11 +149,11 @@ const badge = (label: string) =>
   )
 
 /* foto real: em JPG, porque um PNG ficaria pesado demais para a prévia dos aplicativos */
-async function photoCard(file: string, label: string, out: string, pb = site.previa.imagem === 'foto-pb') {
+async function photoCard(file: string, label: string, out: string) {
   const photo = await sharp(file)
     .rotate()
     .resize(OG_W, OG_H, { fit: 'cover' })
-    .grayscale(pb)
+    .grayscale(site.previa.imagem === 'foto-pb')
     .toColourspace('srgb')
     .png()
     .toBuffer()
@@ -217,8 +224,8 @@ export async function writeOgImages(config: SiteConfig) {
   for (const b of readBilhetes(bilheteFiles(root))) {
     const { imagem, foto } = metaBilhete(b)
     const out = path.join(dir, imagem)
-    if (foto) await photoCard(foto, ' · bilhete', out, false)
-    else await card(await cenaFixa(b.id.replace(/-/g, '')), ' · bilhete', out)
+    if (foto && site.previa.imagem !== 'pontilhado') await photoCard(foto, ' · bilhete', out)
+    else await card(foto ? await fotoBits(foto) : await cenaFixa(b.id.replace(/-/g, '')), ' · bilhete', out)
   }
   if (!fs.existsSync(postsDir)) return
   for (const folder of fs.readdirSync(postsDir)) {
