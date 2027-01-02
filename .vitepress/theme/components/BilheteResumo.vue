@@ -15,7 +15,7 @@ const { bilhete } = defineProps<{ bilhete: Bilhete }>()
 const CURTO = 200
 const curto = computed(() => bilhete.letras <= CURTO)
 const inteiro = computed(() => curto.value && !bilhete.fotos)
-const link = computed(() => withBase(`${'/bilhetes'}#${bilhete.id}`))
+const link = computed(() => withBase(`/bilhetes/${bilhete.id}`))
 </script>
 
 <template>

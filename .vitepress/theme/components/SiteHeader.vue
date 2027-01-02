@@ -18,7 +18,7 @@ const topText = computed(() => (since ? `${t('weblog')} · ${t('since')} ${since
 const current = computed(() => {
   const layout = frontmatter.value.layout
   if (layout === 'home') return 'log'
-  if (layout === 'bilhetes') return 'bilhetes'
+  if (layout === 'bilhetes' || layout === 'bilhete') return 'bilhetes'
   if (layout === 'arquivo') return 'arquivos'
   if (layout === 'sobre') return 'sobre'
   return ''

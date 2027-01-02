@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
+import { data as bilhetes } from '../data/bilhetes.data'
 import { data as posts, type Post } from '../data/posts.data'
+import { midiaResto } from '../lib/midias'
 import { parse, search, segments, snippet, termsFor, type Field } from '../lib/search'
 import { useSearch } from '../composables/useSearch'
 import { useSearchText } from '../composables/useSearchText'
@@ -39,13 +41,39 @@ const rows = computed(() => {
     onde: where.map(fieldName).join(', ')
   }))
 })
+
+/* um bilhete não tem título, tema nem tags: a busca olha o texto, a data, o autor e as mídias citadas */
+const fontes = bilhetes.map((b) => ({
+  n: b.id,
+  titulo: '',
+  subtitulo: [b.autor, ...b.midias.map((m) => m.titulo + midiaResto(m))].filter(Boolean).join(' · '),
+  tema: '',
+  tags: [],
+  dataLog: `${b.data.replace(/-/g, '.')} ${b.hora}`,
+  texto: b.texto.replace(/\n+/g, ' '),
+  resumo: b.resumo
+}))
+const doBilhete = computed(() => {
+  const terms = termsFor(parse(query.value), 'texto')
+  return search(fontes, query.value, (b) => b.texto).map(({ post: b, where }) => ({
+    id: b.n,
+    dataLog: b.dataLog,
+    dateHit: where.includes('data'),
+    trecho: segments(snippet(b.texto, terms) || b.resumo, terms),
+    fonte: segments(b.subtitulo, terms)
+  }))
+})
+const total = computed(() => {
+  const n = doBilhete.value.length
+  return [rows.value.length || !n ? entries(rows.value.length) : '', n ? t(n === 1 ? 'res.bil' : 'res.bils', { n }) : ''].filter(Boolean).join(' · ')
+})
 </script>
 
 <template>
   <section class="results">
     <h2 class="bar">
       <span class="rlbl">▸ {{ t('res.for') }} “{{ q }}”</span>
-      <span class="side">{{ entries(rows.length) }}</span>
+      <span class="side">{{ total }}</span>
     </h2>
     <p v-if="notice" class="loading">{{ notice }}</p>
     <ul class="res">
@@ -61,8 +89,18 @@ const rows = computed(() => {
           <span class="rw">{{ t('res.found') }}: {{ r.onde }} · tags: <HighlightText :parts="r.tags" /></span>
         </a>
       </li>
+      <li v-for="b in doBilhete" :key="b.id">
+        <a :href="withBase(`/bilhetes/${b.id}`)" @click="clear">
+          <span class="rm">
+            {{ t('bil.one') }} ·
+            <mark v-if="b.dateHit">{{ b.dataLog }}</mark><template v-else>{{ b.dataLog }}</template>
+          </span>
+          <span class="rs rb"><HighlightText :parts="b.trecho" /></span>
+          <span v-if="b.fonte.length" class="rw"><HighlightText :parts="b.fonte" /></span>
+        </a>
+      </li>
     </ul>
-    <p v-if="!rows.length" class="empty">
+    <p v-if="!rows.length && !doBilhete.length" class="empty">
       {{ t('res.none', { q }) }} <a :href="withBase('/arquivos')">{{ t('res.archive') }}</a>.
     </p>
   </section>
@@ -112,6 +150,13 @@ const rows = computed(() => {
 .rs {
   font-size: 15px;
   line-height: 1.5;
+}
+.rb {
+  color: var(--link);
+}
+.res a:hover .rb {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rw {
   font-family: var(--mono);

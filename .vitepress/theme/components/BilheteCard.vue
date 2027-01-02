@@ -17,7 +17,7 @@ import Wordmark from './Wordmark.vue'
 const { bilhete } = defineProps<{ bilhete: Bilhete; previa?: boolean }>()
 const { theme } = useTheme()
 
-const url = computed(() => `${site.url.replace(/\/$/, '')}${'/bilhetes'}#${bilhete.id}`)
+const url = computed(() => `${site.url.replace(/\/$/, '')}/bilhetes/${bilhete.id}`)
 const texto = useTemplateRef<HTMLElement>('texto')
 const story = shallowRef<{ quote: string; fromSelection: boolean; assinada: boolean }>()
 

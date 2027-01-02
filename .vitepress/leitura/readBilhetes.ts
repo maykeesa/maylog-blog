@@ -64,3 +64,5 @@ export function readBilhetes(files: string[]): BilheteFile[] {
     .filter((b, _, todos) => b.rascunho || !todos.some((o) => o.rascunho && o.id === b.id))
     .sort((a, b) => b.id.localeCompare(a.id))
 }
+
+export const bilhetePorId = (root: string, id: string): BilheteFile | undefined => readBilhetes(bilheteFiles(root).filter((f) => parseName(f)?.id === id))[0]

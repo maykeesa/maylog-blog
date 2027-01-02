@@ -5,7 +5,7 @@ import type { Plugin } from 'vite'
 import { readContent } from '../leitura/readContent'
 import { readPost } from '../leitura/readPost'
 import { bilheteFiles, readBilhetes } from '../leitura/readBilhetes'
-import { semImagens } from '../theme/lib/bilheteTexto'
+import { comeco, semImagens } from '../theme/lib/bilheteTexto'
 import { renderBilhete } from './bilhetes'
 import { plain } from '../theme/data/plainText'
 import { midiaResto, TIPOS, type Midia } from '../theme/lib/midias'
@@ -26,6 +26,7 @@ const base = () => site.url.replace(/\/$/, '')
 
 interface Item {
   url: string
+  id?: string // só quando não é o próprio endereço
   title: string
   summary: string
   html: string
@@ -83,8 +84,10 @@ async function loadBilhetes(): Promise<Item[]> {
       .map(async (b) => {
         const resumo = plain(semImagens(b.texto)) || b.imagens[0]?.alt || 'imagem'
         return {
-          url: `${base()}/bilhetes#${b.id}`,
-          title: resumo.length > 70 ? resumo.slice(0, 70).replace(/\s+\S*$/, '') + '…' : resumo,
+          url: `${base()}/bilhetes/${b.id}`,
+          /* o endereço antigo continua como identificação: quem já assina não recebe tudo de novo */
+          id: `${base()}/bilhetes#${b.id}`,
+          title: comeco(resumo, 70),
           summary: '',
           html: (await renderBilhete(md, b, base())) + midiasHtml(b.midias),
           date: new Date(`${b.data}T${b.hora}:00-03:00`),
@@ -125,7 +128,7 @@ function toXml(items: Item[], canal = { titulo: site.nome, pagina: '/', arquivo:
       (i) => `    <item>
       <title>${esc(i.title)}</title>
       <link>${i.url}</link>
-      <guid isPermaLink="true">${i.url}</guid>
+      <guid isPermaLink="${!i.id}">${i.id ?? i.url}</guid>
       <pubDate>${i.date.toUTCString()}</pubDate>
 ${i.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
       <description>${cdata(i.html)}</description>

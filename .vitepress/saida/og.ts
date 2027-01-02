@@ -6,6 +6,9 @@ import { readContent } from '../leitura/readContent'
 import { ditherOutput, previewOutput } from './banners'
 import { coverOf } from '../leitura/postCover'
 import { readPost, type ParsedPost } from '../leitura/readPost'
+import { bilheteFiles, bilhetePorId, readBilhetes, type BilheteFile } from '../leitura/readBilhetes'
+import { plain } from '../theme/data/plainText'
+import { comeco, semImagens } from '../theme/lib/bilheteTexto'
 import { feedLinks } from './feed'
 
 const site = readContent()
@@ -15,6 +18,7 @@ const site = readContent()
   - No build, gera og/<pasta> (1200×630) para cada post: o banner ou a primeira imagem do texto,
     em pontilhado (.png) ou na foto real (.jpg), conforme "previa.imagem" no conteudo/site.yml, ou a
     cena fixa do post quando não há imagem, com a marca maylog_ no canto. og/site.png serve as outras páginas.
+  - Para cada bilhete, gera og/bilhete-<id>: a primeira foto dele, em cores, ou uma cena.
   - Em cada página, escreve as tags Open Graph: título, descrição, imagem e endereço.
 */
 
@@ -50,6 +54,26 @@ function meta(folder: string): Meta {
     n: (folder.match(/^(\d+)-/) || [])[1] || '000',
     capa: post && coverOf(path.join(postsDir, folder), post.content, post.campos.banner)
   }
+}
+
+/* o VitePress escreve a descrição no HTML sem proteger as aspas retas, que a cortariam no meio */
+const aspasCurvas = (s: string) => s.replace(/"([^"]*)"/g, '“$1”').replace(/"/g, '“')
+
+/* bilhete não tem título: vale o começo do texto */
+function metaBilhete(b: BilheteFile) {
+  const texto = aspasCurvas(plain(semImagens(b.texto)))
+  const foto = b.imagens[0]
+  return {
+    titulo: comeco(texto, 60) || `bilhete de ${b.data.split('-').reverse().join('.')}`,
+    descricao: comeco(texto, 200) || aspasCurvas(foto?.alt ?? '') || site.frase,
+    imagem: `bilhete-${b.id}.${foto ? 'jpg' : 'png'}`,
+    foto: foto?.file
+  }
+}
+const idDoBilhete = (rel: string) => rel.match(/^bilhetes\/([^/[]+)\.md$/)?.[1]
+const bilheteDe = (rel: string) => {
+  const id = idDoBilhete(rel)
+  return id ? bilhetePorId(root, id) : undefined
 }
 
 type Bits = { bits: Uint8Array; w: number; h: number }
@@ -89,8 +113,13 @@ async function postBits(folder: string, m: Meta): Promise<Bits> {
     const fromPost = await readBits(ditherOutput(path.join(postsDir, folder, m.capa)))
     if (fromPost) return fromPost
   }
+  return cenaFixa(m.n)
+}
+
+/* sempre a mesma cena para o mesmo número */
+async function cenaFixa(numero: string): Promise<Bits> {
   const list = homeScenes()
-  const n = parseInt(m.n, 10) || 0
+  const n = parseInt(numero, 10) || 0
   return (list.length && (await sceneBits(list[n % list.length]))) || blank()
 }
 
@@ -99,19 +128,25 @@ function hex(c: string) {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
 }
 
+/* a marca maylog_, com o "log" pequeno como no topo do site, e o que vier depois dela */
+const LETRA = 34 * 0.6, LOG = 13
+const marca = (label: string) => `may<tspan font-size="${LOG}" font-weight="400">log</tspan>_${label}`
+const larguraDaMarca = (label: string) => Math.round(36 + (4 + label.length) * LETRA + 3 * LOG * 0.6)
+
 const badge = (label: string) =>
   Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
-      <rect x="40" y="40" width="${36 + label.length * 21}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-      <text x="58" y="89" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${label}</text>
+      <rect x="40" y="40" width="${larguraDaMarca(label)}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
+      <text x="58" y="89" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${marca(label)}</text>
     </svg>`
   )
 
 /* foto real: em JPG, porque um PNG ficaria pesado demais para a prévia dos aplicativos */
-async function photoCard(file: string, label: string, out: string) {
+async function photoCard(file: string, label: string, out: string, pb = site.previa.imagem === 'foto-pb') {
   const photo = await sharp(file)
+    .rotate()
     .resize(OG_W, OG_H, { fit: 'cover' })
-    .grayscale(site.previa.imagem === 'foto-pb')
+    .grayscale(pb)
     .toColourspace('srgb')
     .png()
     .toBuffer()
@@ -139,8 +174,8 @@ async function card(art: { bits: Uint8Array; w: number; h: number }, label: stri
     const frame = Buffer.from(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
         <rect x="${left - 6}" y="${top - 6}" width="${w + 12}" height="${h + 12}" fill="none" stroke="${INK}" stroke-width="3"/>
-        <rect x="${left - 6}" y="${labelTop}" width="${36 + label.length * 21}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-        <text x="${left + 12}" y="${labelTop + 49}" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${label}</text>
+        <rect x="${left - 6}" y="${labelTop}" width="${larguraDaMarca(label)}" height="72" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
+        <text x="${left + 12}" y="${labelTop + 49}" font-family="IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace" font-size="34" font-weight="700" fill="${INK}">${marca(label)}</text>
       </svg>`
     )
     await sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: PAPER } })
@@ -164,21 +199,32 @@ async function card(art: { bits: Uint8Array; w: number; h: number }, label: stri
 
 /* título e descrição da página (usados na aba e no <meta name="description"> do VitePress) */
 export function pageInfo(relativePath: string): { title?: string; description?: string } {
+  const bilhete = bilheteDe(relativePath)
+  if (bilhete) {
+    const { titulo, descricao } = metaBilhete(bilhete)
+    return { title: titulo, description: descricao }
+  }
   if (!relativePath.startsWith('posts/')) return {}
   const m = meta(relativePath.split('/')[1])
-  return { title: m.titulo, description: m.descricao }
+  return { title: m.titulo, description: aspasCurvas(m.descricao) }
 }
 
 /* no fim do build */
 export async function writeOgImages(config: SiteConfig) {
   const dir = path.join(config.outDir, 'og')
   fs.mkdirSync(dir, { recursive: true })
-  await card((await sceneBits('mar')) || blank(), 'maylog_', path.join(dir, 'site.png'))
+  await card((await sceneBits('mar')) || blank(), '', path.join(dir, 'site.png'))
+  for (const b of readBilhetes(bilheteFiles(root))) {
+    const { imagem, foto } = metaBilhete(b)
+    const out = path.join(dir, imagem)
+    if (foto) await photoCard(foto, ' · bilhete', out, false)
+    else await card(await cenaFixa(b.id.replace(/-/g, '')), ' · bilhete', out)
+  }
   if (!fs.existsSync(postsDir)) return
   for (const folder of fs.readdirSync(postsDir)) {
     if (folder.startsWith('_') || !fs.existsSync(path.join(postsDir, folder, 'index.md'))) continue
     const m = meta(folder)
-    const label = `maylog_ · nº ${m.n}`
+    const label = ` · nº ${m.n}`
     const photo = photoOf(folder, m)
     if (photo) await photoCard(photo, label, path.join(dir, `${folder}.jpg`))
     else await card(await postBits(folder, m), label, path.join(dir, `${folder}.png`))
@@ -199,7 +245,14 @@ export function ogHead({ pageData }: TransformContext): HeadConfig[] {
   let type = 'website'
   let pathName = '/' + rel.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
 
-  if (folder) {
+  const bilhete = bilheteDe(rel)
+  if (bilhete) {
+    const m = metaBilhete(bilhete)
+    title = withSite(m.titulo)
+    description = m.descricao
+    image = `${base}/og/${m.imagem}`
+    type = 'article'
+  } else if (folder) {
     const m = meta(folder)
     title = withSite(m.titulo)
     description = m.descricao

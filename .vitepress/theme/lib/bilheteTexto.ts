@@ -15,3 +15,6 @@ export function separarAutor(texto: string): { corpo: string; autor?: string } {
 /* imagens seguidas viram uma galeria */
 export const galerias = (html: string) =>
   html.replace(/(?:<figure>(?:(?!<\/figure>)[\s\S])*<\/figure>\s*){2,}/g, (g) => `<div class="galeria">${g}</div>\n`)
+
+/* o começo do texto, sem partir uma palavra */
+export const comeco = (texto: string, max: number) => (texto.length > max ? texto.slice(0, max).replace(/\s+\S*$/, '') + '…' : texto)

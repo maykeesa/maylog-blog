@@ -36,11 +36,11 @@ O maylog é um weblog no sentido antigo: um registro. Cada post tem número, dat
 
 **Navegação**
 
-* Busca em título, tema, tags e texto, com filtros como `tag:solidão` ou `data:2026.11`
+* Busca em título, tema, tags e texto dos posts e nos bilhetes, com filtros como `tag:solidão` ou `data:2026.11`
 * Arquivo com filtros por tema, tag e ano, que ficam no endereço e podem ser compartilhados
 * Posts relacionados por tema e tags
 * Séries: textos em partes, ligados entre si
-* Bilhetes: textos de poucas linhas entre um post e outro, com feed próprio
+* Bilhetes: textos de poucas linhas entre um post e outro, cada um com a sua página, e feed próprio
 
 **Escrita**
 

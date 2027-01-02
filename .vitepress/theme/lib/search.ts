@@ -11,8 +11,10 @@ export interface Criterion {
   f: Field | null
   t: string
 }
-export interface Result {
-  post: Post
+/* o que a busca olha: um post, ou um bilhete com os campos que ele tem */
+export type Buscavel = Pick<Post, 'n' | 'titulo' | 'subtitulo' | 'tema' | 'tags' | 'dataLog'>
+export interface Result<T extends Buscavel> {
+  post: T
   where: Field[]
   score: number
 }
@@ -59,14 +61,14 @@ export function termsFor(crit: Criterion[], field: Field): string[] {
 }
 
 /* textOf: texto completo do post (baixado à parte); enquanto não chega, procura só no subtítulo */
-function fields(p: Post, textOf: (p: Post) => string): Record<Exclude<Field, 'data'>, string> {
+function fields<T extends Buscavel>(p: T, textOf: (p: T) => string): Record<Exclude<Field, 'data'>, string> {
   return { título: p.titulo, tema: p.tema, tags: p.tags.join(' '), texto: `${p.subtitulo} ${textOf(p)}` }
 }
 
-export function search(posts: Post[], q: string, textOf: (p: Post) => string = () => ''): Result[] {
+export function search<T extends Buscavel>(posts: T[], q: string, textOf: (p: T) => string = () => ''): Result<T>[] {
   const crit = parse(q)
   if (!crit.length) return []
-  const out: Result[] = []
+  const out: Result<T>[] = []
   for (const p of posts) {
     const fs = fields(p, textOf)
     const where: Field[] = []
