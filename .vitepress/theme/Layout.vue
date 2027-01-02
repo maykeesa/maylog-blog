@@ -3,6 +3,8 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch } fro
 import { startAnchorScroll, startSmoothScroll, stopAnchorScroll, stopSmoothScroll } from './composables/useSmoothScroll'
 import { Content, useData, useRoute } from 'vitepress'
 import { useSearch } from './composables/useSearch'
+import { useTheme } from './composables/useTheme'
+import { applyFavicon } from './lib/favicon'
 import { t, entries } from './lib/textos'
 import { data as posts } from './data/posts.data'
 import { useSiteAtualizado } from './composables/useSiteAtualizado'
@@ -31,6 +33,12 @@ const layout = computed(() => {
   return rel.startsWith('posts/') ? 'post' : 'page'
 })
 useSiteAtualizado()
+
+/* o ícone da aba segue o tema e muda ao entrar no painel ou sair dele */
+const { theme } = useTheme()
+const trocarIcone = () => applyFavicon(theme.value, layout.value === 'painel' ? 'janela' : 'm')
+onMounted(trocarIcone)
+watch([theme, layout], trocarIcone)
 
 const searching = computed(() => query.value.trim().length > 0)
 

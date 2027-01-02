@@ -1,5 +1,5 @@
 /*
-  Gera os ícones fixos em public/: os da aba (tema white) e os da tela inicial do celular, do site e do painel (/admin).
+  Gera os ícones fixos em public/: os da aba (tema white) e os da tela inicial do celular, um par para o site e outro para o painel (/admin).
   Rode de novo se mudar o desenho em .vitepress/theme/lib/favicon.ts:
     node scripts/favicon.mjs
 */
@@ -22,6 +22,8 @@ await sharp(Buffer.from(svg), { density: 300 }).resize(32, 32, { kernel: 'neares
 const inicial = (desenho, tamanho, arquivo) => sharp(Buffer.from(desenho), { density: 1200 }).resize(tamanho, tamanho, { kernel: 'nearest' }).png().toFile(`public/${arquivo}.png`)
 /* o do painel é a janela com "m_" */
 const painel = faviconSvg(ink, paper, 'janela')
+fs.writeFileSync('public/painel-favicon.svg', painel)
+await inicial(painel, 32, 'painel-favicon-32')
 /*
   O iPhone pinta um degradê por cima deste ícone quando as cores são lisas. Com cada ponto variando até 6 tons,
   o que quase não se vê, ele deixa o desenho como está. Testado no aparelho: com 2 tons, o degradê volta.

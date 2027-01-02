@@ -123,11 +123,9 @@ export default defineConfig({
     if (t) pageData.title = String(t)
     if (info.description) pageData.description = info.description
   },
-  /* prévia do link ao compartilhar (Open Graph), e o ícone e o nome na tela inicial do celular */
+  /* prévia do link ao compartilhar (Open Graph), e os ícones da aba e da tela inicial do celular */
   transformHead: (ctx) => [...ogHead(ctx), ...telaInicial(ctx.pageData.relativePath)],
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     [
