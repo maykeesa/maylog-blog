@@ -13,6 +13,7 @@ As séries já funcionam pelo campo `serie` no topo do post. Outras melhorias de
 
 ## para mais adiante
 
+- [ ] Google Search Console: cadastrar o `maylog.net` e enviar o `https://maylog.net/sitemap.xml`, para o Google encontrar os posts e os bilhetes.
 - [ ] Newsletter por e-mail, com um serviço próprio em Java que outros sistemas também possam usar para enviar e-mails (repositório separado do blog).
   - O serviço organiza (modelos, fila, novas tentativas, histórico) e um provedor entrega (Amazon SES, Resend, Brevo…). Começar com um só, atrás de uma interface `EmailProvider`, para poder trocar depois.
   - Spring Boot e PostgreSQL, com a fila no próprio banco. Cada sistema com chave de API, remetente, modelos e inscritos próprios.
