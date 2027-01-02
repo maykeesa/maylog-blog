@@ -8,7 +8,6 @@ O site está em https://maylog.net (domínio no Squarespace, `www` redirecionand
 
 Antes, fechar e abrir o site, para pegar a versão nova.
 
-- [ ] Impressão: tocar em "imprimir ou pdf" pelo atalho da tela inicial, em um post e em um bilhete. Se a janela não abrir ali, tentar pelo Safari.
 - [ ] Tema: trocar o tema no painel e ver se o site acompanha, abrindo cada um pelo seu atalho da tela inicial. Pelo navegador é um tema só para os dois; nos atalhos, o iPhone pode guardar um para cada.
 
 ## testar no painel do site
